@@ -28,6 +28,8 @@ export const TILE_WIDTH = 0.42;
 export const TILE_HEIGHT = 0.13;
 export const TILE_DEPTH = 0.62;
 const HAND_TILE_SPACING = 0.41;
+const DISCARD_COL_SPACING = 0.38;
+const DISCARD_ROW_SPACING = 0.52;
 
 export const seatConfig: Record<Seat, SeatConfig> = {
   east: {
@@ -44,8 +46,8 @@ export const seatConfig: Record<Seat, SeatConfig> = {
     concealedStart: [1.2, 0.17, 2.28],
     concealedStep: [0.43, 0, 0],
     discardOrigin: [-1.35, 0.17, 1.14],
-    discardColStep: [0.45, 0, 0],
-    discardRowStep: [0, 0, 0.64],
+    discardColStep: [DISCARD_COL_SPACING, 0, 0],
+    discardRowStep: [0, 0, DISCARD_ROW_SPACING],
     discardRotation: 0,
     labelPosition: [0, 0.11, 3.92],
     labelRotation: 0,
@@ -65,8 +67,8 @@ export const seatConfig: Record<Seat, SeatConfig> = {
     concealedStart: [3.03, 0.17, 1.06],
     concealedStep: [0, 0, 0.41],
     discardOrigin: [1.72, 0.17, -1.16],
-    discardColStep: [0, 0, 0.45],
-    discardRowStep: [0.62, 0, 0],
+    discardColStep: [0, 0, DISCARD_COL_SPACING],
+    discardRowStep: [DISCARD_ROW_SPACING, 0, 0],
     discardRotation: Math.PI / 2,
     labelPosition: [4.72, 0.11, 0],
     labelRotation: Math.PI / 2,
@@ -86,8 +88,8 @@ export const seatConfig: Record<Seat, SeatConfig> = {
     concealedStart: [-1.2, 0.17, -2.28],
     concealedStep: [-0.43, 0, 0],
     discardOrigin: [1.35, 0.17, -1.14],
-    discardColStep: [-0.45, 0, 0],
-    discardRowStep: [0, 0, -0.64],
+    discardColStep: [-DISCARD_COL_SPACING, 0, 0],
+    discardRowStep: [0, 0, -DISCARD_ROW_SPACING],
     discardRotation: Math.PI,
     labelPosition: [0, 0.11, -3.92],
     labelRotation: Math.PI,
@@ -107,8 +109,8 @@ export const seatConfig: Record<Seat, SeatConfig> = {
     concealedStart: [-3.03, 0.17, -1.06],
     concealedStep: [0, 0, -0.41],
     discardOrigin: [-1.72, 0.17, 1.16],
-    discardColStep: [0, 0, -0.45],
-    discardRowStep: [-0.62, 0, 0],
+    discardColStep: [0, 0, -DISCARD_COL_SPACING],
+    discardRowStep: [-DISCARD_ROW_SPACING, 0, 0],
     discardRotation: -Math.PI / 2,
     labelPosition: [-4.72, 0.11, 0],
     labelRotation: -Math.PI / 2,

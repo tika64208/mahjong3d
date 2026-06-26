@@ -73,6 +73,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - `.gitlab-ci.yml` contains test, build, and Pages jobs.
 - `npm test`, `npm run build`, and `npm run verify:static` pass locally.
 - Current rules tests cover flower Kong scoring for dealer, non-dealer, and duplicate-prevention cases.
+- Current rules tests cover gold reveal reroll when the indicator is a flower.
 - Current rules tests cover immediate score-delta logs for Kong and flower-Kong scoring.
 - Current win tests distinguish standard and seven-pairs patterns for settlement.
 - Current response-window tests cover Hu priority over lower-priority claims and open-Kong priority over Peng-only claims.
@@ -86,6 +87,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The in-HUD scenario switcher includes a deterministic concealed-Kong scoring demo.
 - The in-HUD scenario switcher includes a deterministic added-Kong scoring demo.
 - The in-HUD scenario switcher includes a deterministic flower Kong scoring demo.
+- The in-HUD scenario switcher includes a deterministic gold-flower reroll demo.
 - The opponent hidden-hand racks are tightened and pulled inward from the table edge for a more believable 3D table layout.
 - `npm run verify:static` checks relative asset paths, required screenshots, and JavaScript bundle budgets.
 - README screenshots exist for the main table, rob-kong response, three-gold settlement, Qiang Jin response, and wall-draw settlement.

@@ -13,6 +13,7 @@ import {
   createEastSelfHuDemoGame,
   createEastThreeGoldDemoGame,
   createEastYouJinDemoGame,
+  createGoldFlowerRerollDemoGame,
   createWallDrawDemoGame,
 } from "./scenarios";
 
@@ -186,6 +187,27 @@ describe("deterministic demo scenarios", () => {
     expect(afterFlower.players.west.score).toBe(102);
     expect(afterFlower.players.north.score).toBe(86);
     expect(afterFlower.logs.some((entry) => entry.text.includes("花杠 春夏秋冬"))).toBe(true);
+  });
+
+  it("creates a gold flower reroll scenario that assigns the flower to dealer and reveals a non-flower gold", () => {
+    const state = createGoldFlowerRerollDemoGame();
+
+    expect(state.phase).toBe("goldReveal");
+    expect(state.currentSeat).toBe("east");
+    expect(getLegalActions(state).map((action) => action.label)).toEqual(["翻金"]);
+
+    const afterReveal = reduceGame(state, { type: "revealGold" });
+
+    expect(afterReveal.phase).toBe("dealerDiscard");
+    expect(afterReveal.goldTile?.honor).toBe("red");
+    expect(afterReveal.players.east.flowers.map((tile) => tile.flower)).toEqual(["summer", "autumn", "winter", "spring"]);
+    expect(afterReveal.players.east.flowerKongSets).toEqual(["season"]);
+    expect(afterReveal.players.east.score).toBe(126);
+    expect(afterReveal.players.south.score).toBe(94);
+    expect(afterReveal.players.west.score).toBe(102);
+    expect(afterReveal.players.north.score).toBe(86);
+    expect(afterReveal.logs.some((entry) => entry.text.includes("翻到花牌 春"))).toBe(true);
+    expect(afterReveal.logs.some((entry) => entry.text.includes("翻金为 红中"))).toBe(true);
   });
 
   it("creates an East rob-kong scenario with a legal Hu choice", () => {

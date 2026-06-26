@@ -40,6 +40,7 @@ The current implementation supports:
 - Opening flower replacement
 - Flower Kong scoring for `春夏秋冬` and `梅兰竹菊`
 - Gold reveal
+- Gold reveal rerolls flower indicators and assigns those flowers to the dealer
 - White dragon replacement for the original gold tile in win checks
 - Draw and discard loop
 - Basic standard-hand and seven-pairs Hu detection with pattern-tagged settlement
@@ -68,6 +69,8 @@ The current implementation supports:
 - Deterministic seven-pairs Hu settlement demo scenario
 - Deterministic concealed-Kong scoring demo scenario
 - Deterministic added-Kong scoring demo scenario
+- Deterministic flower Kong scoring demo scenario
+- Deterministic gold-flower reroll demo scenario
 - Replay import/export helpers for deterministic action traces
 - MVP win/draw/Kong score settlement, dealer continuation, dealer rotation, and next-round flow
 - Settlement panel with per-seat score deltas and scoring reasons
@@ -141,7 +144,7 @@ Then open:
 http://localhost:5173/
 ```
 
-The right-side HUD includes an `演示场景` switcher for the normal round, response window, Peng, open Kong, self-Hu, seven-pairs Hu, concealed Kong, added Kong, You Jin, flower Kong, three-gold, Qiang Jin, rob-kong, and wall-draw demos.
+The right-side HUD includes an `演示场景` switcher for the normal round, response window, Peng, open Kong, self-Hu, seven-pairs Hu, concealed Kong, added Kong, You Jin, flower Kong, gold-flower reroll, three-gold, Qiang Jin, rob-kong, and wall-draw demos.
 
 To open the deterministic response-window demo:
 
@@ -201,6 +204,12 @@ To open a deterministic flower Kong scoring demo:
 
 ```text
 http://localhost:5173/?scenario=east-flower-kong
+```
+
+To open a deterministic gold-flower reroll demo:
+
+```text
+http://localhost:5173/?scenario=gold-flower-reroll
 ```
 
 To open a deterministic Qiang Jin response demo:
@@ -313,6 +322,7 @@ Completed:
 - Deterministic concealed-Kong scoring demo scenario
 - Deterministic added-Kong scoring demo scenario
 - Deterministic flower Kong scoring demo scenario
+- Deterministic gold-flower reroll demo scenario
 - Deterministic wall-draw settlement scenario
 - Replay import/export helpers for deterministic action traces
 - MVP win/draw/Kong/flower-Kong score settlement and next-round flow

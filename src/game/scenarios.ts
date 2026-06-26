@@ -465,6 +465,68 @@ export function createEastRobKongDemoGame(): GameState {
   };
 }
 
+export function createGoldFlowerRerollDemoGame(): GameState {
+  const deck = createLongyanDeck();
+  const flowerIndicator = takeTileByCode(deck, "spring");
+  const goldTile = takeTileByCode(deck, "red");
+  const existingFlowers = ["summer", "autumn", "winter"].map((code) => takeTileByCode(deck, code));
+  const eastTiles = ["1m", "2m", "4m", "5m", "7m", "8m", "1p", "2p", "4p", "5p", "7p", "8p", "east", "south"].map((code) =>
+    takeTileByCode(deck, code),
+  );
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+  return {
+    ...state,
+    goldTile: undefined,
+    goldIndicator: undefined,
+    phase: "goldReveal",
+    currentSeat: "east",
+    pendingResponses: [],
+    pendingSpecialWins: [],
+    pendingAddedKong: undefined,
+    lastDiscard: undefined,
+    wall: [flowerIndicator, goldTile, ...deck],
+    logs: [{ id: state.step + 1, text: "系统：翻金花牌重翻演示，先翻春，归庄家后继续翻金。" }],
+    players: {
+      ...state.players,
+      east: {
+        ...state.players.east,
+        hand: sortTiles(eastTiles),
+        drawnTile: undefined,
+        flowers: existingFlowers,
+        flowerKongSets: [],
+        melds: [],
+        discards: [],
+        hosted: false,
+      },
+      south: {
+        ...state.players.south,
+        hand: [],
+        drawnTile: undefined,
+        melds: [],
+        discards: [],
+        hosted: true,
+      },
+      west: {
+        ...state.players.west,
+        hand: [],
+        drawnTile: undefined,
+        melds: [],
+        discards: [],
+        hosted: true,
+      },
+      north: {
+        ...state.players.north,
+        hand: [],
+        drawnTile: undefined,
+        melds: [],
+        discards: [],
+        hosted: true,
+      },
+    },
+  };
+}
+
 export function createWallDrawDemoGame(): GameState {
   const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
   return reduceGame(

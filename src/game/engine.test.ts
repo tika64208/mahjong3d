@@ -119,6 +119,56 @@ describe("rules engine state machine", () => {
     expect(state.players.east.drawnTile && isFlower(state.players.east.drawnTile)).toBe(false);
   });
 
+  it("rerolls flower tiles revealed during gold reveal and assigns them to the dealer", () => {
+    const deck = createLongyanDeck();
+    const spring = takeTileByCode(deck, "spring");
+    const red = takeTileByCode(deck, "red");
+    const existingFlowers = ["summer", "autumn", "winter"].map((code) => takeTileByCode(deck, code));
+    const eastTiles = ["1m", "2m", "4m", "5m", "7m", "8m", "1p", "2p", "4p", "5p", "7p", "8p", "east", "south"].map((code) =>
+      takeTileByCode(deck, code),
+    );
+    const base = advanceSystemUntilDecision(createGame(hosted, 20260715));
+    const state = {
+      ...base,
+      phase: "goldReveal" as const,
+      currentSeat: "east" as const,
+      goldTile: undefined,
+      goldIndicator: undefined,
+      pendingResponses: [],
+      pendingSpecialWins: [],
+      lastDiscard: undefined,
+      wall: [spring, red],
+      players: {
+        ...base.players,
+        east: {
+          ...base.players.east,
+          hand: eastTiles,
+          drawnTile: undefined,
+          flowers: existingFlowers,
+          flowerKongSets: [],
+        },
+        south: { ...base.players.south, hand: [], drawnTile: undefined, melds: [], discards: [] },
+        west: { ...base.players.west, hand: [], drawnTile: undefined, melds: [], discards: [] },
+        north: { ...base.players.north, hand: [], drawnTile: undefined, melds: [], discards: [] },
+      },
+    };
+
+    const afterReveal = reduceGame(state, { type: "revealGold" });
+
+    expect(afterReveal.phase).toBe("dealerDiscard");
+    expect(afterReveal.goldTile).toMatchObject({ honor: "red" });
+    expect(afterReveal.goldIndicator).toMatchObject({ honor: "red" });
+    expect(afterReveal.players.east.flowers.map(tileLabel)).toEqual(["夏", "秋", "冬", "春"]);
+    expect(afterReveal.players.east.flowerKongSets).toEqual(["season"]);
+    expect(afterReveal.players.east.score).toBe(126);
+    expect(afterReveal.players.south.score).toBe(94);
+    expect(afterReveal.players.west.score).toBe(102);
+    expect(afterReveal.players.north.score).toBe(86);
+    expect(afterReveal.logs.some((entry) => entry.text.includes("翻到花牌 春"))).toBe(true);
+    expect(afterReveal.logs.some((entry) => entry.text.includes("花杠 春夏秋冬"))).toBe(true);
+    expect(afterReveal.logs.some((entry) => entry.text.includes("翻金为 红中"))).toBe(true);
+  });
+
   it("scores a non-dealer flower Kong when a flower group is completed", () => {
     const deck = createLongyanDeck();
     const spring = takeTileByCode(deck, "spring");

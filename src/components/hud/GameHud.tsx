@@ -16,7 +16,7 @@ import type { GameView, PlayerView } from "../../game/presentation";
 import type { Seat } from "../../game/types";
 import { SEAT_ORDER } from "../../game/tiles";
 
-const actionLabels = ["摸牌", "出牌", "碰", "公杠", "暗杠", "补杠", "游金", "双游", "三游", "胡", "过", "下一局"];
+const actionLabels = ["摸牌", "翻金", "出牌", "碰", "公杠", "暗杠", "补杠", "游金", "双游", "三游", "胡", "过", "下一局"];
 const hostedSpeedLabels = ["慢", "中", "快"] as const;
 type HostedSpeedLabel = (typeof hostedSpeedLabels)[number];
 
@@ -73,7 +73,7 @@ function ActionButton({
   onClick: () => void;
 }) {
   const icon =
-    label === "胡" ? (
+    label === "胡" || label === "翻金" ? (
       <Sparkles size={17} />
     ) : label === "下一局" ? (
       <RotateCcw size={17} />

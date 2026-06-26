@@ -86,13 +86,7 @@ function canFormMelds(counts: Map<string, number>, goldCount: number, meldsRemai
     if (canFormMelds(nextCounts, goldCount - tripletNeed, meldsRemaining - 1)) return true;
   }
 
-  const pattern = parseKey(key);
-  if (pattern.rank && ["wan", "tong", "tiao"].includes(pattern.suit) && pattern.rank <= 7) {
-    const sequenceKeys = [
-      tileTypeKey({ suit: pattern.suit, rank: pattern.rank }),
-      tileTypeKey({ suit: pattern.suit, rank: pattern.rank + 1 }),
-      tileTypeKey({ suit: pattern.suit, rank: pattern.rank + 2 }),
-    ];
+  for (const sequenceKeys of collectSequenceOptions(parseKey(key))) {
     const missing = sequenceKeys.filter((sequenceKey) => (counts.get(sequenceKey) ?? 0) <= 0).length;
     if (missing <= goldCount) {
       const nextCounts = new Map(counts);
@@ -104,6 +98,17 @@ function canFormMelds(counts: Map<string, number>, goldCount: number, meldsRemai
   }
 
   return false;
+}
+
+function collectSequenceOptions(pattern: TilePattern): string[][] {
+  if (!pattern.rank || !["wan", "tong", "tiao"].includes(pattern.suit)) return [];
+
+  const starts = [pattern.rank - 2, pattern.rank - 1, pattern.rank].filter((start) => start >= 1 && start <= 7);
+  return starts.map((start) => [
+    tileTypeKey({ suit: pattern.suit, rank: start }),
+    tileTypeKey({ suit: pattern.suit, rank: start + 1 }),
+    tileTypeKey({ suit: pattern.suit, rank: start + 2 }),
+  ]);
 }
 
 function countTiles(tiles: Tile[], goldTile?: Tile): Map<string, number> {

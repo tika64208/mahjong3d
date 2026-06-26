@@ -26,6 +26,13 @@ describe("winning hand detection", () => {
     expect(canWin(hand, [], gold)).toBe(true);
   });
 
+  it("uses gold as an edge wait below the first natural sequence tile", () => {
+    const gold = tile("5p");
+    const hand = [...tiles(["8m", "9m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "red"]), gold];
+
+    expect(canWin(hand, [], gold)).toBe(true);
+  });
+
   it("uses White as the original gold tile when the gold tile is not White", () => {
     const gold = tile("8p");
     const hand = tiles(["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "6p", "7p", "white", "east", "east"]);

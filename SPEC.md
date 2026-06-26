@@ -94,6 +94,7 @@ Confirmed implementation behavior:
 
 - The revealed tile determines the gold tile.
 - Gold functions as a wildcard for winning checks.
+- Gold can complete sequence waits from either side, including edge waits such as `8-9 + gold`.
 - Gold cannot be used for Peng or Gang.
 - If a flower is revealed as the gold indicator, the game must reveal again according to the selected rule variant.
 - White dragon behavior follows Longyan-style rules:

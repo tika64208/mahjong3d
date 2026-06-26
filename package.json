@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
+    "assets:faces": "node scripts/generate-tile-face-atlas.mjs",
     "assets:glb": "node scripts/generate-glb-assets.mjs",
     "verify:static": "node scripts/verify-static-build.mjs",
     "deploy:check": "npm run build && npm run verify:static",

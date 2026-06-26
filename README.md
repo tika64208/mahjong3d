@@ -103,6 +103,7 @@ The current implementation supports:
 - Basic 3D tile drop-in and position-smoothing animation when tile zones change
 - Debug reveal toggle for robot private hands and concealed Kongs
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
+- Non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style table felt, wood grain, brushed gold trim, hidden tile-back maps, and focused table lighting
 
@@ -280,9 +281,10 @@ http://localhost:5173/?scenario=wall-draw
 npm run build
 ```
 
-Regenerate committed GLB demo assets after changing the scripted model source:
+Regenerate committed demo assets after changing the scripted model source:
 
 ```bash
+npm run assets:faces
 npm run assets:glb
 ```
 
@@ -407,6 +409,7 @@ Completed:
 - Animated current-player table focus ring
 - Animated 3D action cue for major game actions
 - Basic 3D tile drop-in and position-smoothing animation
+- Non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style texture maps for table felt, wood, brushed gold trim, and hidden tile backs
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table

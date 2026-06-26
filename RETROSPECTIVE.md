@@ -57,6 +57,7 @@ The workflow so far:
 - A static deployment check script is cheap insurance for GitLab Pages because it catches absolute asset paths and missing README screenshots before CI.
 - UI screenshots should be regenerated after changing scenario controls; otherwise documentation can drift even when tests pass.
 - Separating GLB geometry from PBR map assignment lets the implementation improve visual fidelity without coupling the rules layer to asset details.
+- Replacing runtime font-drawn tile labels with a non-text atlas made the Mahjong table feel more like a physical set without changing game-state semantics.
 
 ## Estimated AI-Generated Code
 

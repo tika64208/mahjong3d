@@ -20,7 +20,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
   - Tile wall accessories
 - Add Blender-based asset workflow.
 - Replace the current generated GLB placeholders and static PBR-style texture maps with Blender-authored GLB/PBR assets.
-- Add tile face textures with higher fidelity.
+- Upgrade the new non-text tile-face atlas to production PBR / normal / height-map face assets.
 - Refine the new GLB tile-back relief into a carved or embossed production asset.
 - Further refine wood, gold trim, and fabric materials from authored assets.
 - Retune focused table lighting after final GLB assets are in place.
@@ -90,6 +90,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The 3D scene shows a temporary responding discard tile in the discarder river slot until the response resolves.
 - The 3D scene shows a dedicated gold-reveal cue instead of the generic action cue when 翻金 happens.
 - The 3D scene shows a persistent settlement cue for Hu and wall-draw outcomes.
+- Face-up Mahjong tiles now use a non-text symbol atlas instead of runtime font-drawn contents.
 - The 3D table core is now loaded from a static GLB model instead of being assembled entirely from JSX meshes.
 - Hidden tile backs now use a GLB relief model for raised gold border and ring geometry.
 - The 3D table now uses static PBR-style texture maps for felt, wood, brushed gold trim, and hidden tile backs.

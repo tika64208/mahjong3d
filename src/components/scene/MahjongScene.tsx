@@ -21,6 +21,7 @@ import type { Seat } from "../../game/types";
 import { SEAT_ORDER } from "../../game/tiles";
 import { useSceneModelAssets, type SceneModelAssets } from "./modelAssets";
 import { useScenePbrAssets, type ScenePbrAssets } from "./pbrAssets";
+import { useTileFaceTexture } from "./tileFaceAtlas";
 
 function addVec(base: Vec3, step: Vec3, index: number): Vec3 {
   return [base[0] + step[0] * index, base[1] + step[1] * index, base[2] + step[2] * index];
@@ -96,87 +97,6 @@ function SceneModelProvider({ children }: { children: ReactNode }) {
 const TILE_BACK_NORMAL_SCALE = new Vector2(0.16, 0.16);
 const TABLE_WOOD_NORMAL_SCALE = new Vector2(0.16, 0.16);
 const FELT_NORMAL_SCALE = new Vector2(0.09, 0.09);
-
-function makeTileTexture(label: string, faceUp: boolean, kind: ViewTile["kind"] = "normal") {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 360;
-  const ctx = canvas.getContext("2d")!;
-
-  if (!faceUp) {
-    const gradient = ctx.createLinearGradient(0, 0, 256, 360);
-    gradient.addColorStop(0, "#2e8b71");
-    gradient.addColorStop(1, "#155444");
-    ctx.fillStyle = gradient;
-    drawRoundedRect(ctx, 12, 12, 232, 336, 22);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(232, 210, 148, 0.68)";
-    ctx.lineWidth = 8;
-    drawRoundedRect(ctx, 42, 50, 172, 260, 18);
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
-    ctx.lineWidth = 3;
-    for (let i = 0; i < 5; i += 1) {
-      ctx.beginPath();
-      ctx.arc(128, 180, 28 + i * 24, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-  } else {
-    ctx.fillStyle = kind === "gold" ? "#f6df94" : kind === "flower" ? "#fff1c9" : "#f8f0df";
-    drawRoundedRect(ctx, 10, 10, 236, 340, 20);
-    ctx.fill();
-    ctx.strokeStyle = kind === "gold" ? "#ba7a18" : kind === "flower" ? "#b45f77" : "#d3b985";
-    ctx.lineWidth = 9;
-    drawRoundedRect(ctx, 23, 23, 210, 314, 16);
-    ctx.stroke();
-
-    const suitColor = label.includes("万")
-      ? "#b42920"
-      : label.includes("筒")
-        ? "#155db3"
-        : label.includes("条")
-          ? "#147246"
-          : label === "金"
-            ? "#8c5200"
-            : label === "白"
-              ? "#3f4e55"
-              : label === "发财"
-                ? "#0c7b46"
-                : label === "红中"
-                  ? "#ba1f1a"
-                  : kind === "flower"
-                    ? "#a83c6c"
-                    : "#232a2b";
-
-    ctx.fillStyle = suitColor;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    const fontSize = label.length >= 3 ? 58 : label.length === 2 ? 82 : 112;
-    ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif`;
-
-    if (label.length === 1) {
-      ctx.fillText(label, 128, 178);
-    } else {
-      const chars = Array.from(label);
-      chars.forEach((char, index) => {
-        const offset = (index - (chars.length - 1) / 2) * (fontSize * 0.78);
-        ctx.fillText(char, 128, 178 + offset);
-      });
-    }
-
-    if (kind === "gold") {
-      ctx.fillStyle = "rgba(140, 82, 0, 0.13)";
-      ctx.beginPath();
-      ctx.arc(128, 178, 104, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
-}
 
 function makeLabelTexture(text: string, accent = "#f6e8b8") {
   const canvas = document.createElement("canvas");
@@ -397,19 +317,13 @@ function GoldRevealCue({ goldTile, latestLog, latestLogId }: { goldTile?: ViewTi
   const startTimeRef = useRef(0);
   const [visible, setVisible] = useState(false);
   const isGoldReveal = Boolean(goldTile && latestLog?.includes("翻金"));
-  const tileTexture = useMemo(() => (goldTile ? makeTileTexture(goldTile.label, true, "gold") : undefined), [goldTile?.id, goldTile?.label]);
+  const tileTexture = useTileFaceTexture(goldTile?.label, goldTile?.kind ?? "gold");
   const labelTexture = useMemo(() => makeLabelTexture("翻金", "#ffe37d"), []);
 
   useEffect(() => {
     startTimeRef.current = 0;
     setVisible(isGoldReveal);
   }, [isGoldReveal, latestLogId]);
-
-  useEffect(() => {
-    return () => {
-      tileTexture?.dispose();
-    };
-  }, [tileTexture]);
 
   useEffect(() => {
     return () => labelTexture.dispose();
@@ -512,17 +426,13 @@ function ResponseCue({ responseCue }: { responseCue?: ResponseCueView }) {
     () => (responseCue ? makeResponseLabelTexture(responseCue.title, responseCue.detail, accent) : undefined),
     [accent, responseCue?.detail, responseCue?.title],
   );
-  const tileTexture = useMemo(
-    () => (responseCue?.tile ? makeTileTexture(responseCue.tile.label, true, responseCue.tile.kind) : undefined),
-    [responseCue?.tile?.id, responseCue?.tile?.kind, responseCue?.tile?.label],
-  );
+  const tileTexture = useTileFaceTexture(responseCue?.tile?.label, responseCue?.tile?.kind ?? "normal");
 
   useEffect(() => {
     return () => {
       labelTexture?.dispose();
-      tileTexture?.dispose();
     };
-  }, [labelTexture, tileTexture]);
+  }, [labelTexture]);
 
   useFrame(({ clock }) => {
     if (!responseCue) return;
@@ -598,7 +508,7 @@ const TileMesh = memo(function TileMesh({
   const targetPositionRef = useRef(new Vector3(position[0], initialY, position[2]));
   const animatedScaleRef = useRef(scale * 0.92);
   const [hovered, setHovered] = useState(false);
-  const texture = useMemo(() => (faceUp ? makeTileTexture(tile.label, true, tile.kind) : undefined), [faceUp, tile.kind, tile.label]);
+  const texture = useTileFaceTexture(faceUp ? tile.label : undefined, tile.kind);
   const isStanding = posture === "standing";
   const baseColor = faceUp
     ? tile.kind === "gold"
@@ -610,10 +520,6 @@ const TileMesh = memo(function TileMesh({
   const lifted = selected ? 0.22 : interactive && hovered ? 0.12 : 0;
   const visualScale = interactive && hovered ? scale * 1.035 : scale;
   const facePlaneSize: [number, number] = faceUp ? [TILE_WIDTH * 0.82, TILE_DEPTH * 0.84] : [TILE_WIDTH * 0.94, TILE_DEPTH * 0.94];
-
-  useEffect(() => {
-    return () => texture?.dispose();
-  }, [texture]);
 
   useFrame(({ clock }, delta) => {
     const positionEase = Math.min(1, delta * 9);

@@ -96,6 +96,7 @@ The current implementation supports:
 - Hosted robot speed controls
 - Pause, resume, and single-step controls
 - Compact action history chips
+- Right-side HUD styled as a compact automatic-table control console with light bars and pressed controls
 - Visible gold tile indicator
 - Dedicated 3D gold-reveal cue when the gold tile is flipped
 - Animated current-player table focus ring
@@ -420,6 +421,7 @@ Completed:
 - Hosted robot speed controls
 - Conservative robot Peng/open-Kong heuristic that can pass low-value sequence-supporting claims
 - Compact action history chips
+- Right-side HUD styled as a compact automatic-table control console with light bars and pressed controls
 - Animated current-player table focus ring
 - Animated 3D action cue for major game actions
 - Basic 3D tile drop-in and position-smoothing animation

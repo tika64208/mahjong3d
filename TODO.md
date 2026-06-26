@@ -82,6 +82,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Current win tests distinguish standard, seven-pairs, and gold-completed seven-pairs patterns for settlement.
 - Current response-window tests cover Hu priority over lower-priority claims and open-Kong priority over Peng-only claims.
 - Current presentation tests cover settlement reason propagation, response-cue metadata, latest-action metadata, temporary responding discards, showdown type metadata, and settlement auto-reveal flags in the UI view model.
+- The right-side HUD now uses a compact automatic-table control-console skin with light bars, inset transport controls, and pressed-state buttons.
 - The HUD shows a contextual discard hint for selectable 3D hand tiles.
 - The human HUD discard action confirms the selected 3D hand tile instead of defaulting to the first tile.
 - Playable 3D hand tiles show idle gold cues, hover lift, and selected lift.

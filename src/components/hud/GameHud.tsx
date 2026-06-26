@@ -194,7 +194,12 @@ export function GameHud({
         </div>
       </aside>
 
-      <aside className="right-panel panel">
+      <aside className="right-panel panel table-console-panel">
+        <div className="console-lightbar" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
         <div className="panel-title">
           <span>控制</span>
           <button className="icon-button" onClick={onReset} aria-label="重置 demo">

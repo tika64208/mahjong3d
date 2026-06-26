@@ -66,6 +66,7 @@ The workflow so far:
 - Table guide lines were another high-leverage realism cue because they give wall stacks and discard grids a physical reference on the felt.
 - Wall trays made the table feel more like an automatic Mahjong machine because the wall now has a physical channel, not just guide marks.
 - Layering small hardware details over the GLB table was faster than regenerating the whole model and still improved the automatic-table read.
+- Restyling the right-side HUD as a control console helped the 2D overlay feel like part of the table instead of a separate web dashboard.
 - Expanding the skin model beyond tile colors was necessary: a realistic Mahjong reference needs table-frame material, trim material, center-console geometry, and lighting to change together.
 
 ## Estimated AI-Generated Code

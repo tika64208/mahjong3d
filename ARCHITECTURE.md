@@ -145,6 +145,8 @@ Responsibilities:
 - Full hosting, pause/resume, step, and debug reveal controls.
 - Action log.
 
+The right-side controls are styled as a compact automatic-table console with a light bar, metal edge treatment, inset transport controls, and pressed-state action buttons so the overlay reads closer to physical table hardware.
+
 The HUD calls the game controller. It should not mutate low-level game state directly.
 
 ## 8. Major Design Decisions

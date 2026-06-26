@@ -236,6 +236,67 @@ h1 {
   padding: 14px;
 }
 
+.table-console-panel {
+  overflow: hidden;
+  border-color: rgba(214, 204, 172, 0.58);
+  background:
+    linear-gradient(180deg, rgba(236, 229, 203, 0.14), rgba(10, 22, 19, 0.9) 18%, rgba(14, 28, 25, 0.94)),
+    var(--panel-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 224, 0.18),
+    inset 0 -5px 0 rgba(0, 0, 0, 0.24),
+    0 24px 64px rgba(0, 0, 0, 0.44);
+}
+
+.table-console-panel::before,
+.table-console-panel::after {
+  position: absolute;
+  right: 10px;
+  left: 10px;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, rgba(232, 218, 174, 0.72), transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.table-console-panel::before {
+  top: 7px;
+}
+
+.table-console-panel::after {
+  bottom: 7px;
+  opacity: 0.55;
+}
+
+.console-lightbar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: -3px 38px 10px;
+}
+
+.console-lightbar span {
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.console-lightbar span:first-child {
+  background: rgba(232, 198, 106, 0.72);
+  box-shadow: 0 0 12px rgba(232, 198, 106, 0.34);
+}
+
+.console-lightbar span:nth-child(2) {
+  background: rgba(95, 191, 147, 0.55);
+  box-shadow: 0 0 10px rgba(95, 191, 147, 0.22);
+}
+
+.console-lightbar span:nth-child(3) {
+  background: rgba(119, 174, 224, 0.42);
+}
+
 .panel-title {
   display: flex;
   align-items: center;
@@ -505,9 +566,53 @@ h1 {
   font-weight: 900;
 }
 
+.table-console-panel .panel-title {
+  min-height: 34px;
+  border-bottom: 1px solid rgba(238, 213, 151, 0.14);
+  margin-bottom: 10px;
+  padding-bottom: 9px;
+}
+
+.table-console-panel .transport-row {
+  border: 1px solid rgba(238, 213, 151, 0.18);
+  border-radius: 8px;
+  padding: 6px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.12)),
+    rgba(0, 0, 0, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.table-console-panel .transport-button,
+.table-console-panel .action-button,
+.table-console-panel .scenario-grid button,
+.table-console-panel .skin-grid button {
+  border-color: rgba(210, 198, 162, 0.26);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(0, 0, 0, 0.12)),
+    rgba(255, 255, 255, 0.045);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.14);
+}
+
 .transport-button.primary {
   border-color: rgba(232, 198, 106, 0.78);
   background: rgba(232, 198, 106, 0.18);
+}
+
+.table-console-panel .transport-button.primary,
+.table-console-panel .action-button.selected,
+.table-console-panel .scenario-grid button.selected,
+.table-console-panel .skin-grid button.selected {
+  border-color: rgba(232, 198, 106, 0.78);
+  background:
+    linear-gradient(180deg, rgba(255, 235, 162, 0.2), rgba(129, 94, 22, 0.16)),
+    rgba(232, 198, 106, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 194, 0.22),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    0 0 0 1px rgba(232, 198, 106, 0.1);
 }
 
 .transport-button:disabled {
@@ -531,6 +636,14 @@ h1 {
   background: rgba(0, 0, 0, 0.16);
 }
 
+.table-console-panel .speed-control {
+  border-color: rgba(210, 198, 162, 0.24);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.16)),
+    rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
 .speed-control button {
   min-height: 30px;
   border: 0;
@@ -546,6 +659,14 @@ h1 {
   background: rgba(232, 198, 106, 0.18);
   color: #ffe49a;
   box-shadow: inset 0 0 0 1px rgba(232, 198, 106, 0.42);
+}
+
+.table-console-panel .panel-section {
+  border-top-color: rgba(238, 213, 151, 0.12);
+}
+
+.table-console-panel .section-title {
+  color: #f3dc9d;
 }
 
 .skin-grid {

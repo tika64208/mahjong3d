@@ -59,7 +59,13 @@ Advanced Hu variants, full Longyan scoring, and advanced settlement variants are
 
 ## Screenshot
 
+Main 3D table:
+
 ![3D Mahjong UI demo](docs/screenshots/ui-demo.png)
+
+Rob-kong response window:
+
+![Rob-kong response demo](docs/screenshots/rob-kong-response.png)
 
 ## Tech Stack
 

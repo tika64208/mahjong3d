@@ -743,12 +743,14 @@ function TileLine({
 
 function TileGrid({
   tiles,
+  pendingTile,
   origin,
   colStep,
   rowStep,
   rotationY,
 }: {
   tiles: ViewTile[];
+  pendingTile?: ViewTile;
   origin: Vec3;
   colStep: Vec3;
   rowStep: Vec3;
@@ -757,15 +759,40 @@ function TileGrid({
   return (
     <>
       {tiles.map((tile, index) => {
-        const col = index % 6;
-        const row = Math.floor(index / 6);
-        const position: Vec3 = [
-          origin[0] + colStep[0] * col + rowStep[0] * row,
-          origin[1],
-          origin[2] + colStep[2] * col + rowStep[2] * row,
-        ];
+        const position = gridPosition(origin, colStep, rowStep, index);
         return <TileMesh key={tile.id} tile={tile} position={position} rotationY={rotationY} faceUp scale={0.88} />;
       })}
+      {pendingTile && <PendingDiscardTile tile={pendingTile} position={gridPosition(origin, colStep, rowStep, tiles.length)} rotationY={rotationY} />}
+    </>
+  );
+}
+
+function gridPosition(origin: Vec3, colStep: Vec3, rowStep: Vec3, index: number): Vec3 {
+  const col = index % 6;
+  const row = Math.floor(index / 6);
+  return [
+    origin[0] + colStep[0] * col + rowStep[0] * row,
+    origin[1],
+    origin[2] + colStep[2] * col + rowStep[2] * row,
+  ];
+}
+
+function PendingDiscardTile({ tile, position, rotationY }: { tile: ViewTile; position: Vec3; rotationY: number }) {
+  const ringRef = useRef<MeshBasicMaterial>(null);
+
+  useFrame(({ clock }) => {
+    if (!ringRef.current) return;
+    const pulse = (Math.sin(clock.elapsedTime * 4.8) + 1) / 2;
+    ringRef.current.opacity = 0.24 + pulse * 0.34;
+  });
+
+  return (
+    <>
+      <TileMesh tile={tile} position={position} rotationY={rotationY} faceUp scale={0.9} />
+      <mesh position={[position[0], position[1] + TILE_HEIGHT / 2 + 0.024, position[2]]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.34, 0.42, 72]} />
+        <meshBasicMaterial ref={ringRef} color="#ffe37d" transparent opacity={0.36} depthWrite={false} side={DoubleSide} />
+      </mesh>
     </>
   );
 }
@@ -1071,6 +1098,7 @@ function PlayerAreas({
       />
       <TileGrid
         tiles={player.discards}
+        pendingTile={player.pendingDiscard}
         origin={config.discardOrigin}
         colStep={config.discardColStep}
         rowStep={config.discardRowStep}

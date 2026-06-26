@@ -77,11 +77,12 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Current rules tests cover immediate score-delta logs for Kong and flower-Kong scoring.
 - Current win tests distinguish standard, seven-pairs, and gold-completed seven-pairs patterns for settlement.
 - Current response-window tests cover Hu priority over lower-priority claims and open-Kong priority over Peng-only claims.
-- Current presentation tests cover settlement reason propagation, response-cue metadata, showdown type metadata, and settlement auto-reveal flags in the UI view model.
+- Current presentation tests cover settlement reason propagation, response-cue metadata, temporary responding discards, showdown type metadata, and settlement auto-reveal flags in the UI view model.
 - The HUD shows a contextual discard hint for selectable 3D hand tiles.
 - The human HUD discard action confirms the selected 3D hand tile instead of defaulting to the first tile.
 - Playable 3D hand tiles show idle gold cues, hover lift, and selected lift.
 - The 3D scene shows a persistent response cue for discard, rob-kong, and opening special-win response windows.
+- The 3D scene shows a temporary responding discard tile in the discarder river slot until the response resolves.
 - The 3D scene shows a dedicated gold-reveal cue instead of the generic action cue when 翻金 happens.
 - The 3D scene shows a persistent settlement cue for Hu and wall-draw outcomes.
 - The in-HUD scenario switcher includes a deterministic Peng flow demo.

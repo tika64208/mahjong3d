@@ -47,6 +47,19 @@ describe("presentation view model", () => {
     expect(view.responseCue?.detail).toContain("公杠 / 碰 / 过");
   });
 
+  it("keeps the responding discard visible as a temporary tile before it is committed", () => {
+    const responseState = createEastResponseDemoGame();
+    const responseView = toGameView(responseState);
+
+    expect(responseView.players.south.discards).toHaveLength(0);
+    expect(responseView.players.south.pendingDiscard).toMatchObject({ label: "五万" });
+
+    const afterPassView = toGameView(reduceGame(responseState, { type: "pass", seat: "east" }));
+
+    expect(afterPassView.players.south.pendingDiscard).toBeUndefined();
+    expect(afterPassView.players.south.discards.map((tile) => tile.label)).toContain("五万");
+  });
+
   it("exposes opening special-win details for the 3D response cue", () => {
     const view = toGameView(createEastQiangJinDemoGame());
 

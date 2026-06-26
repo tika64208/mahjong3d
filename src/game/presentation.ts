@@ -19,6 +19,7 @@ export type PlayerView = {
   openKong: ViewTile[];
   concealedKong: ViewTile[];
   discards: ViewTile[];
+  pendingDiscard?: ViewTile;
   score: number;
   hosted: boolean;
   tileCount: number;
@@ -160,6 +161,8 @@ function toPlayerView(player: PlayerState, state: GameState): PlayerView {
     openKong: openKong.map((tile) => toViewTile(tile, state.goldTile)),
     concealedKong: concealedKong.map((tile) => toViewTile(tile, state.goldTile)),
     discards: player.discards.map((tile) => toViewTile(tile, state.goldTile)),
+    pendingDiscard:
+      state.phase === "discardResponse" && state.lastDiscard?.fromSeat === player.seat ? toViewTile(state.lastDiscard.tile, state.goldTile) : undefined,
     score: player.score,
     hosted: player.hosted,
     tileCount: player.hand.length + (player.drawnTile ? 1 : 0),

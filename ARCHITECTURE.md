@@ -226,6 +226,7 @@ Completed:
 - Animated current-player focus ring rendered on the 3D table.
 - Animated 3D action cue for major game events.
 - Persistent 3D response cue for discard, rob-kong, and opening special-win response windows.
+- Temporary 3D responding discard tile rendered in the discarder river slot while `lastDiscard` is waiting for responses.
 - Dedicated 3D gold-reveal cue when the gold tile is flipped.
 - Persistent 3D settlement cue for Hu and wall-draw outcomes.
 - Basic 3D tile drop-in and position-smoothing animation for tile-zone changes.

@@ -54,7 +54,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Add typed domain models for tile zones and visibility.
 - Continue expanding the real rules engine independent from rendering.
 - Add more deterministic demo scenarios for Hu, scoring, and settlement UI testing.
-- Reduce bundle size through route or scene code splitting before deployment.
+- Revisit deeper scene-level lazy loading if real GLB assets make the deployed bundle much larger.
 
 ## Repository And Submission Still Needed
 

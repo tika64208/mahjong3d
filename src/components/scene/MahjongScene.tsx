@@ -1,6 +1,6 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import * as THREE from "three";
+import { CanvasTexture, SRGBColorSpace, type Group, type Mesh } from "three";
 import { OrbitControls as OrbitControlsImpl } from "three/examples/jsm/controls/OrbitControls.js";
 import { seatConfig, TILE_DEPTH, TILE_HEIGHT, TILE_WIDTH, type Vec3 } from "../../demoData/seatLayout";
 import type { PlayerView, ViewTile } from "../../game/presentation";
@@ -96,8 +96,8 @@ function makeTileTexture(label: string, faceUp: boolean, kind: ViewTile["kind"] 
     }
   }
 
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
 }
@@ -120,8 +120,8 @@ function makeLabelTexture(text: string, accent = "#f6e8b8") {
   ctx.textBaseline = "middle";
   ctx.font = '700 48px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillText(text, 256, 82);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
   return texture;
 }
 
@@ -304,7 +304,7 @@ function TableLabel({ text, position, rotationY }: { text: string; position: Vec
 }
 
 function ActiveSeatMarker({ seat }: { seat: Seat }) {
-  const ref = useRef<THREE.Mesh>(null);
+  const ref = useRef<Mesh>(null);
   useFrame((_, delta) => {
     if (ref.current) ref.current.rotation.z += delta * 0.55;
   });
@@ -318,7 +318,7 @@ function ActiveSeatMarker({ seat }: { seat: Seat }) {
 }
 
 function DealerToken() {
-  const ref = useRef<THREE.Group>(null);
+  const ref = useRef<Group>(null);
   useFrame((_, delta) => {
     if (ref.current) ref.current.rotation.y += delta;
   });

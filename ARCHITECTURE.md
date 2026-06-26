@@ -184,6 +184,7 @@ Expected deployment path:
 - GitLab CI runs type check and Vite build.
 - GitLab Pages or GitDocs serves the `dist/` directory.
 - `README.md` links directly to the playable page.
+- Vite splits React, React Three Fiber, Three extras, and Three core into separate production chunks so the app entry remains small for GitLab Pages.
 
 No credentials should be stored in the repository. Any tokens required by GitLab deployment must live in GitLab CI/CD variables or local secure storage.
 

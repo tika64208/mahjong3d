@@ -214,9 +214,9 @@ Completed:
 - Real state-driven table instead of hardcoded mock state.
 - Per-seat hosting badges and toggles in the HUD seat cards.
 - Compact action history chips in the HUD log.
-- Rules engine loop for deal, flower replacement, flower Kong scoring, gold reveal with flower-indicator reroll, White dragon replacement in win checks, gold wildcard edge waits, draw, discard, Hu / open-Kong / Peng response priority arbitration, pattern-tagged Hu, Peng, Kong, added-Kong lockout after passed open Kong, MVP Kong scoring, three-gold instant Hu, opening Qiang Jin, You Jin / Double You / Triple You MVP state and table restrictions, Kong-replacement draw-source tracking, rob-kong response, MVP settlement, and next round.
+- Rules engine loop for deal, flower replacement, flower Kong scoring, gold reveal with flower-indicator reroll, White dragon replacement in win checks, gold wildcard edge waits and gold-completed seven pairs, draw, discard, Hu / open-Kong / Peng response priority arbitration, pattern-tagged Hu, Peng, Kong, added-Kong lockout after passed open Kong, MVP Kong scoring, three-gold instant Hu, opening Qiang Jin, You Jin / Double You / Triple You MVP state and table restrictions, Kong-replacement draw-source tracking, rob-kong response, MVP settlement, and next round.
 - HUD support for a visible gold tile indicator and adjustable hosted robot speed.
-- HUD scenario switcher for deterministic response, Peng, Kong, self-Hu, You Jin, flower Kong, gold-flower reroll, three-gold, Qiang Jin, rob-kong, and wall-draw demos while preserving shareable URL parameters.
+- HUD scenario switcher for deterministic response, Peng, Kong, self-Hu, seven-pairs, gold-completed seven-pairs, You Jin, flower Kong, gold-flower reroll, three-gold, Qiang Jin, rob-kong, and wall-draw demos while preserving shareable URL parameters.
 - Replay import/export helpers for seed-based deterministic action traces.
 - Static deployment check script for GitLab Pages readiness.
 - Animated current-player focus ring rendered on the 3D table.

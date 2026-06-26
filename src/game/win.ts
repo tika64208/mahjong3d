@@ -53,12 +53,16 @@ export function canWinWithGoldPair(concealedTiles: Tile[], melds: Meld[] = [], g
   const goldCount = remaining.filter((tile) => sameTileType(tile, goldTile)).length;
   const normalTiles = remaining.filter((tile) => !sameTileType(tile, goldTile));
   const counts = countTiles(normalTiles, goldTile);
+  if (completedMelds === 0 && canFormPairs(counts, goldCount, 6)) return true;
   return canFormMelds(counts, goldCount, requiredMelds);
 }
 
 function canWinSevenPairs(counts: Map<string, number>, goldCount: number, tileCount: number): boolean {
   if (tileCount !== 14) return false;
+  return canFormPairs(counts, goldCount, 7);
+}
 
+function canFormPairs(counts: Map<string, number>, goldCount: number, pairsNeeded: number): boolean {
   let pairs = 0;
   let singleNeeds = 0;
   for (const count of counts.values()) {
@@ -70,7 +74,7 @@ function canWinSevenPairs(counts: Map<string, number>, goldCount: number, tileCo
   pairs += singleNeeds;
   const remainingGold = goldCount - singleNeeds;
   pairs += Math.floor(remainingGold / 2);
-  return pairs >= 7;
+  return pairs >= pairsNeeded;
 }
 
 function canWinStandard(counts: Map<string, number>, goldCount: number, requiredMelds: number): boolean {

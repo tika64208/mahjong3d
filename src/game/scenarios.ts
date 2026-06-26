@@ -194,6 +194,38 @@ export function createEastSevenPairsDemoGame(): GameState {
   };
 }
 
+export function createEastGoldSevenPairsDemoGame(): GameState {
+  const deck = createLongyanDeck();
+  const goldTile = takeTileByCode(deck, "red");
+  const eastTiles = ["1m", "1m", "2m", "2m", "3p", "3p", "4p", "4p", "5s", "5s", "east", "east", "green"].map((code) =>
+    takeTileByCode(deck, code),
+  );
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+  return {
+    ...state,
+    goldTile,
+    goldIndicator: goldTile,
+    phase: "dealerDiscard",
+    currentSeat: "east",
+    pendingResponses: [],
+    pendingSpecialWins: [],
+    lastDiscard: undefined,
+    logs: [{ id: state.step + 1, text: "系统：金补七对演示，红中作金补成发财对子。" }],
+    players: {
+      ...state.players,
+      east: {
+        ...state.players.east,
+        hand: sortTiles([...eastTiles, goldTile]),
+        drawnTile: undefined,
+        melds: [],
+        discards: [],
+        hosted: false,
+      },
+    },
+  };
+}
+
 export function createEastConcealedKongDemoGame(): GameState {
   const deck = createLongyanDeck();
   const replacement = takeTileByCode(deck, "9m");

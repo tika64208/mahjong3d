@@ -4,6 +4,7 @@ import {
   createEastAddedKongDemoGame,
   createEastConcealedKongDemoGame,
   createEastFlowerKongDemoGame,
+  createEastGoldSevenPairsDemoGame,
   createEastOpenKongDemoGame,
   createEastPengDemoGame,
   createEastQiangJinDemoGame,
@@ -89,6 +90,27 @@ describe("deterministic demo scenarios", () => {
     expect(state.phase).toBe("dealerDiscard");
     expect(state.currentSeat).toBe("east");
     expect(labels).toContain("胡");
+
+    const afterHu = reduceGame(state, { type: "hu", seat: "east" });
+
+    expect(afterHu.settlement).toMatchObject({
+      type: "win",
+      winner: "east",
+      winType: "selfDraw",
+      winPattern: "sevenPairs",
+    });
+    expect(afterHu.settlement?.summary).toContain("七对自摸");
+  });
+
+  it("creates an East gold seven-pairs scenario where gold completes the seventh pair", () => {
+    const state = createEastGoldSevenPairsDemoGame();
+    const labels = getLegalActions(state).map((action) => action.label);
+
+    expect(state.phase).toBe("dealerDiscard");
+    expect(state.currentSeat).toBe("east");
+    expect(state.goldTile?.honor).toBe("red");
+    expect(labels).toContain("胡");
+    expect(labels).toContain("游金");
 
     const afterHu = reduceGame(state, { type: "hu", seat: "east" });
 

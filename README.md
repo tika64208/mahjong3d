@@ -44,7 +44,7 @@ The current implementation supports:
 - White dragon replacement for the original gold tile in win checks
 - Draw and discard loop
 - Basic standard-hand and seven-pairs Hu detection with pattern-tagged settlement
-- Gold wildcard win checks, including edge-wait sequence completion
+- Gold wildcard win checks, including edge-wait sequence completion and gold-completed seven pairs
 - Three-gold instant Hu
 - Opening Qiang Jin instant win
 - You Jin declaration when gold forms one half of the winning pair
@@ -67,6 +67,7 @@ The current implementation supports:
 - Deterministic Peng flow demo scenario
 - Deterministic open-Kong scoring demo scenario
 - Deterministic seven-pairs Hu settlement demo scenario
+- Deterministic gold-completed seven-pairs Hu demo scenario
 - Deterministic concealed-Kong scoring demo scenario
 - Deterministic added-Kong scoring demo scenario
 - Deterministic flower Kong scoring demo scenario
@@ -144,7 +145,7 @@ Then open:
 http://localhost:5173/
 ```
 
-The right-side HUD includes an `演示场景` switcher for the normal round, response window, Peng, open Kong, self-Hu, seven-pairs Hu, concealed Kong, added Kong, You Jin, flower Kong, gold-flower reroll, three-gold, Qiang Jin, rob-kong, and wall-draw demos.
+The right-side HUD includes an `演示场景` switcher for the normal round, response window, Peng, open Kong, self-Hu, seven-pairs Hu, gold-completed seven-pairs Hu, concealed Kong, added Kong, You Jin, flower Kong, gold-flower reroll, three-gold, Qiang Jin, rob-kong, and wall-draw demos.
 
 To open the deterministic response-window demo:
 
@@ -174,6 +175,12 @@ To open a deterministic seven-pairs Hu settlement demo:
 
 ```text
 http://localhost:5173/?scenario=east-seven-pairs
+```
+
+To open a deterministic gold-completed seven-pairs Hu demo:
+
+```text
+http://localhost:5173/?scenario=east-gold-seven-pairs
 ```
 
 To open a deterministic concealed-Kong scoring demo:
@@ -294,7 +301,7 @@ Completed:
 - Rules engine skeleton
 - Basic Hu detection
 - Pattern-tagged standard and seven-pairs Hu settlement
-- Gold wildcard edge-wait sequence coverage
+- Gold wildcard edge-wait sequence and gold-completed seven-pairs coverage
 - Three-gold instant Hu
 - Opening Qiang Jin instant win
 - You Jin declaration
@@ -319,6 +326,7 @@ Completed:
 - Deterministic Peng flow demo scenario
 - Deterministic open-Kong scoring demo scenario
 - Deterministic seven-pairs Hu settlement demo scenario
+- Deterministic gold-completed seven-pairs Hu demo scenario
 - Deterministic concealed-Kong scoring demo scenario
 - Deterministic added-Kong scoring demo scenario
 - Deterministic flower Kong scoring demo scenario

@@ -16,6 +16,28 @@ describe("winning hand detection", () => {
     expect(canWin(hand)).toBe(true);
   });
 
+  it("uses one gold tile to complete seven pairs", () => {
+    const deck = createLongyanDeck();
+    const gold = takeTile(deck, "red");
+    const hand = ["1m", "1m", "2m", "2m", "3p", "3p", "4p", "4p", "5s", "5s", "east", "east", "green"].map((code) =>
+      takeTile(deck, code),
+    );
+
+    expect(analyzeWin([...hand, gold], [], gold)).toEqual({ canWin: true, pattern: "sevenPairs" });
+  });
+
+  it("detects a gold-completed seven-pairs pair as a You Jin candidate", () => {
+    const deck = createLongyanDeck();
+    const gold = takeTile(deck, "red");
+    const hand = ["1m", "1m", "2m", "2m", "3p", "3p", "4p", "4p", "5s", "5s", "east", "east", "green"].map((code) =>
+      takeTile(deck, code),
+    );
+    const green = hand.find((candidate) => candidate.honor === "green");
+
+    if (!green) throw new Error("Missing scripted tile");
+    expect(canWinWithGoldPair([...hand, gold], [], gold, green)).toBe(true);
+  });
+
   it("reports the winning pattern for standard and seven-pairs hands", () => {
     const standard = tiles(["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "red"]);
     const sevenPairs = tiles(["1m", "1m", "2m", "2m", "3p", "3p", "4p", "4p", "5s", "5s", "east", "east", "white", "white"]);

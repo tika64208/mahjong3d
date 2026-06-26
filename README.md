@@ -320,16 +320,22 @@ The local `main` branch has been pushed and tracks `origin/main`.
 Playable link:
 
 ```text
-Pending first successful GitLab Pages/GitDocs pipeline verification.
+Pending GitLab Runner availability.
 ```
 
-Candidate internal GitLab Pages URL, pending SSO-authenticated verification after the Pages job completes:
+Candidate internal GitLab Pages URL after the Pages job can run:
 
 ```text
 https://rc-ai-learning.pages.git.ringcentral.com/jed-wu-longyanmahjong3d/
 ```
 
-The RingCentral GitLab Pages instance redirects unauthenticated requests through GitLab OAuth, so final verification requires a logged-in GitLab session or CI pipeline access.
+Current GitLab deployment status:
+
+- Latest checked pipeline: `#9819103` for commit `ebdca16`.
+- Pipeline status: pending / stuck.
+- GitLab job message: `This job is stuck because you don't have any active runners that can run this job.`
+- CI/CD settings show `Project runners 0`, `Group runners 0`, and `Instance runners 0`.
+- The RingCentral GitLab Pages host redirects unauthenticated requests through GitLab OAuth, so the final playable link should be verified from a logged-in RingCentral GitLab session after a runner is available.
 
 ## Current Status
 

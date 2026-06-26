@@ -29,6 +29,7 @@ The workflow so far:
 14. Added You Jin / Double You / Triple You MVP state, actions, settlement win types, deterministic tests, and shareable upgrade demo scenarios based on researched rule references.
 15. Verified the local release path with `npm test`, `npm run build`, `npm run verify:static`, and browser screenshots.
 16. Created the GitLab remote, pushed `main`, and confirmed the remote default branch is `main`.
+17. Checked the GitLab pipeline and CI/CD runner settings from a logged-in GitLab session.
 
 ## What Worked Well
 
@@ -45,7 +46,7 @@ The workflow so far:
 - The first UI demo placed too much code in `App.tsx`, which made the next iteration harder until it was split.
 - Local Longyan Mahjong rules have multiple public variants, so rule scope needs repeated confirmation.
 - The project can look visually advanced while still hiding rule gaps; keeping a visible `TODO.md` helped separate demo polish from rules completeness.
-- GitLab Pages deployment cannot be fully verified from the local workspace without a logged-in GitLab session or pipeline result because the RingCentral Pages host redirects unauthenticated requests through GitLab OAuth.
+- GitLab Pages deployment is blocked until a runner is available: the latest pipeline is pending/stuck because the project, group, and instance currently show zero active runners.
 
 ## Surprises And Discoveries
 
@@ -65,7 +66,7 @@ Human input has primarily guided requirements, scope, rule choices, and iteratio
 
 Current rough estimate: 4-5 hours of active AI-assisted development, review, browser verification, and documentation.
 
-This excludes the pending Pages/GitDocs pipeline troubleshooting and optional demo video.
+This excludes the pending GitLab Runner setup, Pages/GitDocs pipeline troubleshooting, and optional demo video.
 
 ## What I Would Do Differently Next Time
 
@@ -87,7 +88,8 @@ This excludes the pending Pages/GitDocs pipeline troubleshooting and optional de
 
 ## Current Remaining Gaps
 
-- Verify the GitLab Pages or GitDocs pipeline from a logged-in GitLab session.
+- Add or enable an active GitLab Runner for the project, group, or instance.
+- Verify the GitLab Pages or GitDocs pipeline after the runner is available.
 - Replace the pending playable-link placeholder in `README.md` with the real deployed URL.
 - Complete advanced Longyan scoring, Qiang Jin edge cases, and rule-preset edge cases around passing You Jin states.
 - Replace procedural 3D assets with authored GLB/PBR assets and richer action animations if time allows.

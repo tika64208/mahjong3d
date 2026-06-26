@@ -49,7 +49,8 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 
 ## Repository And Submission Still Needed
 
-- Confirm GitLab Pages or GitDocs deployment runs successfully.
+- Add or enable an active GitLab Runner for the project/group/instance so the Pages pipeline can run.
+- Confirm GitLab Pages or GitDocs deployment runs successfully after a runner is available.
 - Update `README.md` with the final one-click playable link.
 - Finalize `RETROSPECTIVE.md` after deployment with the final playable link, pipeline outcome, and total time spent.
 
@@ -68,6 +69,8 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Git repository is initialized locally.
 - GitLab remote `git@git.ringcentral.com:rc-ai-learning/jed-wu-longyanmahjong3d.git` is configured.
 - Local `main` is pushed to and tracks `origin/main`.
+- GitLab pipeline `#9819103` for commit `ebdca16` is pending/stuck because the project has no active runner.
+- GitLab CI/CD settings show `Project runners 0`, `Group runners 0`, and `Instance runners 0`.
 - `README.md`, `SPEC.md`, `ARCHITECTURE.md`, and `RETROSPECTIVE.md` exist.
 - `.gitlab-ci.yml` contains test, build, and Pages jobs.
 - `npm test`, `npm run build`, and `npm run verify:static` pass locally.
@@ -101,4 +104,4 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Settlement automatically reveals robot private hands and concealed Kongs for showdown review.
 - `npm run verify:static` checks relative asset paths, required screenshots, JavaScript bundle budgets, and the lazy 3D scene chunk.
 - README screenshots exist for the main table, rob-kong response, three-gold settlement, Qiang Jin response, and wall-draw settlement.
-- GitLab Pages appears to be behind GitLab OAuth on `*.pages.git.ringcentral.com`; final one-click playable verification still needs a logged-in GitLab session or CI pipeline access.
+- GitLab Pages appears to be behind GitLab OAuth on `*.pages.git.ringcentral.com`; final one-click playable verification still needs an active runner and a successful Pages pipeline.

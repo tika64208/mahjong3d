@@ -47,6 +47,7 @@ The current implementation supports:
 - Self Hu and discard Hu state transitions
 - Discard response window for Hu / Peng / open Kong / Pass
 - Basic Peng, open Kong, concealed Kong, and added Kong claims
+- Added-Kong lockout after passing an available open Kong by choosing Peng
 - Rob-kong Hu response after added Kong
 - Human response popup with countdown auto-pass
 - Click-selectable 3D hand tiles for human discard
@@ -225,6 +226,7 @@ Completed:
 - Discard response window
 - Human response popup with countdown
 - Basic Peng, open Kong, concealed Kong, and added Kong actions
+- Added-Kong lockout after passing an available open Kong by choosing Peng
 - Rob-kong Hu response after added Kong
 - State-driven UI
 - Full-hosting step flow

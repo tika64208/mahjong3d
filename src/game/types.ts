@@ -28,6 +28,7 @@ export type Meld = {
   type: "peng" | "openKong" | "concealedKong";
   tiles: Tile[];
   fromSeat?: Seat;
+  addedKongForbidden?: boolean;
 };
 
 export type PlayerState = {

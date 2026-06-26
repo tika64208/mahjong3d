@@ -685,7 +685,7 @@ function findConcealedKongOptions(player: PlayerState, goldTile?: Tile): { tiles
 function findAddedKongOptions(player: PlayerState, goldTile?: Tile): { meld: Meld; tile: Tile }[] {
   const concealed = concealedTiles(player);
   return player.melds
-    .filter((meld) => meld.type === "peng")
+    .filter((meld) => meld.type === "peng" && !meld.addedKongForbidden)
     .flatMap((meld) => {
       const baseTile = meld.tiles[0];
       const tile = concealed.find((candidate) => sameTileType(candidate, baseTile) && !(goldTile && sameTileType(candidate, goldTile)));
@@ -873,6 +873,7 @@ function claimPeng(state: GameState, seat: Seat): GameState {
   const player = state.players[seat];
   const matchingTiles = player.hand.filter((tile) => sameTileType(tile, discard.tile));
   if (matchingTiles.length < 2) return log(state, `${seatLabelForLog(seat)}：碰牌失败。`);
+  const hadOpenKongChoice = matchingTiles.length >= 3;
 
   const claimed = matchingTiles.slice(0, 2);
   let hand = player.hand;
@@ -883,6 +884,7 @@ function claimPeng(state: GameState, seat: Seat): GameState {
     type: "peng" as const,
     tiles: [...claimed, discard.tile],
     fromSeat: discard.fromSeat,
+    addedKongForbidden: hadOpenKongChoice,
   };
 
   const next = updatePlayer(
@@ -977,6 +979,7 @@ function claimAddedKong(state: GameState, seat: Seat, meldId: string, tileId: st
   const baseTile = meld?.tiles[0];
   const isValid =
     Boolean(meld) &&
+    !meld?.addedKongForbidden &&
     Boolean(addedTile) &&
     Boolean(baseTile) &&
     addedTile !== undefined &&
@@ -1009,7 +1012,7 @@ function finalizeAddedKong(state: GameState, seat: Seat, meldId: string, tileId:
   const meld = player.melds.find((candidate) => candidate.id === meldId && candidate.type === "peng");
   const addedTile = concealedTiles(player).find((tile) => tile.id === tileId);
   const baseTile = meld?.tiles[0];
-  if (!meld || !addedTile || !baseTile || !sameTileType(addedTile, baseTile)) {
+  if (!meld || meld.addedKongForbidden || !addedTile || !baseTile || !sameTileType(addedTile, baseTile)) {
     return log(state, `${seatLabelForLog(seat)}：补杠失败。`);
   }
 

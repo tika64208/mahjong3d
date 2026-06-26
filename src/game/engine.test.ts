@@ -212,16 +212,28 @@ describe("rules engine state machine", () => {
   it("upgrades Peng to added Kong and makes the player draw a replacement next", () => {
     const { state, discard } = responseScenario({
       eastHand: ["5m"],
-      southHand: ["5m", "5m", "5m"],
+      southHand: ["5m", "5m"],
     });
     const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
     const afterPeng = reduceGame(response, { type: "peng", seat: "south" });
-    const legalKong = getLegalActions(afterPeng).find((action) => action.type === "addedKong");
+    const deck = createLongyanDeck();
+    const fourthTile = takeTileByCode(deck, "5m");
+    const readyToKong = {
+      ...afterPeng,
+      players: {
+        ...afterPeng.players,
+        south: {
+          ...afterPeng.players.south,
+          hand: [...afterPeng.players.south.hand, fourthTile],
+        },
+      },
+    };
+    const legalKong = getLegalActions(readyToKong).find((action) => action.type === "addedKong");
 
     expect(legalKong).toMatchObject({ label: "补杠", seat: "south" });
     if (legalKong?.type !== "addedKong") throw new Error("Missing added Kong action");
 
-    const afterKong = reduceGame(afterPeng, {
+    const afterKong = reduceGame(readyToKong, {
       type: "addedKong",
       seat: "south",
       tileId: legalKong.tileId,
@@ -235,18 +247,44 @@ describe("rules engine state machine", () => {
     expect(afterKong.players.south.hand.filter((tile) => tile.rank === 5 && tile.suit === "wan")).toHaveLength(0);
   });
 
-  it("opens a rob-kong Hu response before completing an added Kong", () => {
+  it("prevents added Kong after passing an available open Kong by choosing Peng", () => {
     const { state, discard } = responseScenario({
       eastHand: ["5m"],
       southHand: ["5m", "5m", "5m"],
+    });
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+    expect(getLegalActions(response).map((action) => action.label)).toEqual(["公杠", "碰", "过"]);
+
+    const afterPeng = reduceGame(response, { type: "peng", seat: "south" });
+    const legalKong = getLegalActions(afterPeng).find((action) => action.type === "addedKong");
+
+    expect(afterPeng.players.south.melds[0]).toMatchObject({ type: "peng", addedKongForbidden: true });
+    expect(legalKong).toBeUndefined();
+
+    const afterKongAttempt = reduceGame(afterPeng, {
+      type: "addedKong",
+      seat: "south",
+      tileId: afterPeng.players.south.hand[0].id,
+      meldId: afterPeng.players.south.melds[0].id,
+    });
+
+    expect(afterKongAttempt.players.south.melds[0]).toMatchObject({ type: "peng", addedKongForbidden: true });
+    expect(afterKongAttempt.logs[0].text).toContain("补杠失败");
+  });
+
+  it("opens a rob-kong Hu response before completing an added Kong", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["5m", "5m"],
       westHand: ["3m", "4m", "1p", "2p", "3p", "5s", "6s", "7s", "east", "east", "east", "red", "red"],
     });
     const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
     const afterPeng = reduceGame(response, { type: "peng", seat: "south" });
-    const legalKong = getLegalActions(afterPeng).find((action) => action.type === "addedKong");
+    const readyToKong = addConcealedTile(afterPeng, "south", "5m");
+    const legalKong = getLegalActions(readyToKong).find((action) => action.type === "addedKong");
     if (legalKong?.type !== "addedKong") throw new Error("Missing added Kong action");
 
-    const robWindow = reduceGame(afterPeng, {
+    const robWindow = reduceGame(readyToKong, {
       type: "addedKong",
       seat: "south",
       tileId: legalKong.tileId,
@@ -271,14 +309,15 @@ describe("rules engine state machine", () => {
   it("finalizes added Kong after rob-kong responders pass", () => {
     const { state, discard } = responseScenario({
       eastHand: ["5m"],
-      southHand: ["5m", "5m", "5m"],
+      southHand: ["5m", "5m"],
       westHand: ["3m", "4m", "1p", "2p", "3p", "5s", "6s", "7s", "east", "east", "east", "red", "red"],
     });
     const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
     const afterPeng = reduceGame(response, { type: "peng", seat: "south" });
-    const legalKong = getLegalActions(afterPeng).find((action) => action.type === "addedKong");
+    const readyToKong = addConcealedTile(afterPeng, "south", "5m");
+    const legalKong = getLegalActions(readyToKong).find((action) => action.type === "addedKong");
     if (legalKong?.type !== "addedKong") throw new Error("Missing added Kong action");
-    const robWindow = reduceGame(afterPeng, {
+    const robWindow = reduceGame(readyToKong, {
       type: "addedKong",
       seat: "south",
       tileId: legalKong.tileId,
@@ -573,6 +612,21 @@ function robotDiscardScenario({
       south: { ...state.players.south, hand: [], drawnTile: undefined, melds: [], discards: discards.south, hosted: true },
       west: { ...state.players.west, hand: [], drawnTile: undefined, melds: [], discards: discards.west, hosted: true },
       north: { ...state.players.north, hand: [], drawnTile: undefined, melds: [], discards: discards.north, hosted: true },
+    },
+  };
+}
+
+function addConcealedTile(state: ReturnType<typeof createGame>, seat: Seat, code: string): ReturnType<typeof createGame> {
+  const deck = createLongyanDeck();
+  const tile = takeTileByCode(deck, code);
+  return {
+    ...state,
+    players: {
+      ...state.players,
+      [seat]: {
+        ...state.players[seat],
+        hand: [...state.players[seat].hand, tile],
+      },
     },
   };
 }

@@ -1308,6 +1308,82 @@ function FeltGuideArc({ rotationZ = 0 }: { rotationZ?: number }) {
   );
 }
 
+function FeltWearLine({ position, size, rotationZ = 0, light = false }: { position: Vec3; size: [number, number]; rotationZ?: number; light?: boolean }) {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  const color = light ? (isRealTableSkin ? "#b9d7b1" : "#6fa88b") : isRealTableSkin ? "#063a28" : "#021a14";
+
+  return (
+    <mesh position={position} rotation={[-Math.PI / 2, 0, rotationZ]}>
+      <planeGeometry args={size} />
+      <meshBasicMaterial
+        color={color}
+        transparent
+        opacity={light ? (isRealTableSkin ? 0.11 : 0.08) : isRealTableSkin ? 0.12 : 0.1}
+        depthWrite={false}
+        side={DoubleSide}
+        polygonOffset
+        polygonOffsetFactor={-1}
+        polygonOffsetUnits={-1}
+      />
+    </mesh>
+  );
+}
+
+function FeltWearPatch({ position, scale, rotationZ = 0 }: { position: Vec3; scale: [number, number]; rotationZ?: number }) {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  return (
+    <mesh position={position} rotation={[-Math.PI / 2, 0, rotationZ]} scale={[scale[0], scale[1], 1]}>
+      <circleGeometry args={[0.5, 64]} />
+      <meshBasicMaterial
+        color={isRealTableSkin ? "#031e16" : "#010f0b"}
+        transparent
+        opacity={isRealTableSkin ? 0.08 : 0.07}
+        depthWrite={false}
+        side={DoubleSide}
+        polygonOffset
+        polygonOffsetFactor={-1}
+        polygonOffsetUnits={-1}
+      />
+    </mesh>
+  );
+}
+
+function FeltWearOverlay() {
+  const y = 0.049;
+  const scuffs: Array<{ position: Vec3; size: [number, number]; rotationZ?: number; light?: boolean }> = [
+    { position: [-1.55, y, 0.94], size: [1.48, 0.012], rotationZ: 0.02 },
+    { position: [1.12, y, 0.88], size: [1.18, 0.01], rotationZ: -0.04, light: true },
+    { position: [-1.18, y, -0.92], size: [1.22, 0.012], rotationZ: -0.03 },
+    { position: [1.46, y, -0.86], size: [1.4, 0.01], rotationZ: 0.05, light: true },
+    { position: [2.08, y, 0.22], size: [1.18, 0.012], rotationZ: Math.PI / 2 + 0.02 },
+    { position: [-2.06, y, -0.12], size: [1.08, 0.01], rotationZ: Math.PI / 2 - 0.04, light: true },
+    { position: [-0.48, y, 2.02], size: [1.52, 0.009], rotationZ: 0.04 },
+    { position: [0.72, y, -2.02], size: [1.38, 0.009], rotationZ: -0.05 },
+    { position: [-2.18, y, 1.84], size: [0.9, 0.008], rotationZ: -0.16, light: true },
+    { position: [2.28, y, -1.82], size: [0.86, 0.008], rotationZ: 0.14, light: true },
+  ];
+  const patches: Array<{ position: Vec3; scale: [number, number]; rotationZ?: number }> = [
+    { position: [0, y - 0.001, 1.02], scale: [2.9, 0.74], rotationZ: 0.03 },
+    { position: [0, y - 0.001, -1.02], scale: [2.9, 0.72], rotationZ: -0.03 },
+    { position: [1.56, y - 0.001, 0], scale: [0.78, 2.34], rotationZ: -0.02 },
+    { position: [-1.56, y - 0.001, 0], scale: [0.78, 2.34], rotationZ: 0.02 },
+    { position: [0, y - 0.002, 0], scale: [1.56, 1.28], rotationZ: 0.18 },
+  ];
+
+  return (
+    <group>
+      {patches.map((patch, index) => (
+        <FeltWearPatch key={`felt-wear-patch-${index}`} {...patch} />
+      ))}
+      {scuffs.map((scuff, index) => (
+        <FeltWearLine key={`felt-wear-line-${index}`} {...scuff} />
+      ))}
+    </group>
+  );
+}
+
 function TableGuideLines() {
   const guideY = 0.052;
   const wallLines: Array<{ position: Vec3; size: [number, number]; opacity: number; accent?: boolean }> = [
@@ -2012,6 +2088,7 @@ export function MahjongScene({
           <SceneModelProvider>
             <TexturedTable />
             <TableHardwareDetails />
+            <FeltWearOverlay />
             <TableGuideLines />
             <DealerToken dealer={dealer} />
             <ActiveSeatMarker seat={activeSeat} />

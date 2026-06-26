@@ -114,6 +114,7 @@ The current implementation supports:
 - Wall trays with dark recessed bases, trim rails, end-stop blocks, and soft shadows under each remaining wall segment
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style table felt, wood grain, brushed gold trim, hidden tile-back maps, and focused table lighting
+- Subtle felt wear overlay with low-opacity scuffs and discard-area nap marks
 - Felt guide-line overlay for wall lanes, center discard boundaries, and corner alignment ticks
 - Shallow table-matched discard mats under each player's river, with low rails around the 6-by-3 discard grid
 - Automatic-table hardware details: side control panels, corner service caps, molded rail grooves, and rail seam marks
@@ -442,6 +443,7 @@ Completed:
 - Wall trays with dark recessed bases, trim rails, end-stop blocks, and soft shadows under each remaining wall segment
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style texture maps for table felt, wood, brushed gold trim, and hidden tile backs
+- Subtle felt wear overlay with low-opacity scuffs and discard-area nap marks
 - Felt guide-line overlay for wall lanes, center discard boundaries, and corner alignment ticks
 - Shallow table-matched discard mats under each player's river, with low rails around the 6-by-3 discard grid
 - Automatic-table hardware details: side control panels, corner service caps, molded rail grooves, and rail seam marks

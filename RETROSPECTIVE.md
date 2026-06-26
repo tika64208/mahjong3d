@@ -61,6 +61,7 @@ The workflow so far:
 - Replacing runtime font-drawn tile labels with a non-text atlas made the Mahjong table feel more like a physical set without changing game-state semantics.
 - Turning visual style into a skin registry made iteration cleaner: a photo-inspired blue-backed set can coexist with the darker gold-accented set, and reviewers can switch between them from the same scenario URL.
 - Real photo references are most useful when translated into concrete scene constraints: "blue tile backs" became a skin, "four double-layer walls" became two-tile wall stacks, and "traditional tile faces" became vector atlas requirements.
+- For Mahjong tile faces, deterministic SVG path generation was more controllable than a one-off AI image: the result can match reference patterns, regenerate cleanly, and stay readable on small 3D tiles.
 - Expanding the skin model beyond tile colors was necessary: a realistic Mahjong reference needs table-frame material, trim material, center-console geometry, and lighting to change together.
 
 ## Estimated AI-Generated Code

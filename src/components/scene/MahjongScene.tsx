@@ -15,6 +15,7 @@ import {
   type Object3D,
 } from "three";
 import { OrbitControls as OrbitControlsImpl } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { seatConfig, TILE_DEPTH, TILE_HEIGHT, TILE_WIDTH, type Vec3 } from "../../demoData/seatLayout";
 import type { ActionCueView, PlayerView, ResponseCueView, SettlementView, ViewTile } from "../../game/presentation";
 import type { Seat } from "../../game/types";
@@ -103,6 +104,12 @@ function SceneModelProvider({ children }: { children: ReactNode }) {
 const TILE_BACK_NORMAL_SCALE = new Vector2(0.16, 0.16);
 const TABLE_WOOD_NORMAL_SCALE = new Vector2(0.16, 0.16);
 const FELT_NORMAL_SCALE = new Vector2(0.09, 0.09);
+const TILE_CORNER_RADIUS = 0.045;
+const TILE_ROUNDED_SEGMENTS = 5;
+const FLAT_TILE_GEOMETRY = new RoundedBoxGeometry(TILE_WIDTH, TILE_HEIGHT, TILE_DEPTH, TILE_ROUNDED_SEGMENTS, TILE_CORNER_RADIUS);
+const STANDING_TILE_GEOMETRY = new RoundedBoxGeometry(TILE_WIDTH, TILE_DEPTH, TILE_HEIGHT, TILE_ROUNDED_SEGMENTS, TILE_CORNER_RADIUS);
+const FLAT_TILE_HIT_GEOMETRY = new RoundedBoxGeometry(TILE_WIDTH * 1.1, TILE_HEIGHT * 1.08, TILE_DEPTH * 1.1, 3, TILE_CORNER_RADIUS);
+const STANDING_TILE_HIT_GEOMETRY = new RoundedBoxGeometry(TILE_WIDTH * 1.1, TILE_DEPTH * 1.08, TILE_HEIGHT * 1.1, 3, TILE_CORNER_RADIUS);
 
 function makeLabelTexture(text: string, accent = "#f6e8b8") {
   const canvas = document.createElement("canvas");
@@ -537,16 +544,15 @@ const TileMesh = memo(function TileMesh({
   const [hovered, setHovered] = useState(false);
   const texture = useTileFaceTexture(faceUp ? tile.label : undefined, tile.kind, skin.id);
   const isStanding = posture === "standing";
-  const baseColor = faceUp
-    ? tile.kind === "gold"
-      ? skin.colors.tileGoldFace
-      : tile.kind === "flower"
-        ? skin.colors.tileFlowerFace
-        : skin.colors.tileFace
-    : skin.colors.tileBack;
+  const facePanelColor = tile.kind === "gold" ? skin.colors.tileGoldFace : tile.kind === "flower" ? skin.colors.tileFlowerFace : skin.colors.tileFace;
+  const bodyGeometry = isStanding ? STANDING_TILE_GEOMETRY : FLAT_TILE_GEOMETRY;
+  const hitGeometry = isStanding ? STANDING_TILE_HIT_GEOMETRY : FLAT_TILE_HIT_GEOMETRY;
   const lifted = selected ? 0.22 : interactive && hovered ? 0.12 : 0;
   const visualScale = interactive && hovered ? scale * 1.035 : scale;
   const facePlaneSize: [number, number] = faceUp ? [TILE_WIDTH * 0.82, TILE_DEPTH * 0.84] : [TILE_WIDTH * 0.94, TILE_DEPTH * 0.94];
+  const facePanelPosition: Vec3 = isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.003] : [0, TILE_HEIGHT / 2 + 0.003, 0];
+  const faceTexturePosition: Vec3 = isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.007] : [0, TILE_HEIGHT / 2 + 0.007, 0];
+  const faceRotation: [number, number, number] = isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0];
 
   useFrame(({ clock }, delta) => {
     const positionEase = Math.min(1, delta * 9);
@@ -596,13 +602,7 @@ const TileMesh = memo(function TileMesh({
     >
       {interactive && (
         <mesh>
-          <boxGeometry
-            args={
-              isStanding
-                ? [TILE_WIDTH * 1.1, TILE_DEPTH * 1.08, TILE_HEIGHT * 1.1]
-                : [TILE_WIDTH * 1.1, TILE_HEIGHT * 1.08, TILE_DEPTH * 1.1]
-            }
-          />
+          <primitive object={hitGeometry} attach="geometry" />
           <meshStandardMaterial
             color={selected ? "#f7d75d" : "#fff0a6"}
             emissive={selected ? "#9a6f0d" : "#5f4a12"}
@@ -623,30 +623,27 @@ const TileMesh = memo(function TileMesh({
         </mesh>
       )}
       <mesh castShadow receiveShadow>
-        <boxGeometry args={isStanding ? [TILE_WIDTH, TILE_DEPTH, TILE_HEIGHT] : [TILE_WIDTH, TILE_HEIGHT, TILE_DEPTH]} />
-        <meshStandardMaterial color={baseColor} roughness={0.64} metalness={0.03} transparent opacity={dimmed ? 0.62 : 1} />
+        <primitive object={bodyGeometry} attach="geometry" />
+        <meshStandardMaterial color={skin.colors.tileSide} roughness={0.58} metalness={0.025} transparent opacity={dimmed ? 0.62 : 1} />
       </mesh>
       {faceUp ? (
-        <mesh
-          position={isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.004] : [0, TILE_HEIGHT / 2 + 0.004, 0]}
-          rotation={isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}
-        >
-          <planeGeometry args={facePlaneSize} />
-          <meshBasicMaterial map={texture} transparent opacity={dimmed ? 0.72 : 1} />
-        </mesh>
+        <>
+          <mesh position={facePanelPosition} rotation={faceRotation}>
+            <planeGeometry args={[TILE_WIDTH * 0.9, TILE_DEPTH * 0.9]} />
+            <meshBasicMaterial color={facePanelColor} transparent opacity={dimmed ? 0.72 : 1} depthWrite={false} />
+          </mesh>
+          <mesh position={faceTexturePosition} rotation={faceRotation}>
+            <planeGeometry args={facePlaneSize} />
+            <meshBasicMaterial map={texture} transparent opacity={dimmed ? 0.78 : 1} depthWrite={false} />
+          </mesh>
+        </>
       ) : (
-        <group
-          position={isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.004] : [0, TILE_HEIGHT / 2 + 0.004, 0]}
-          rotation={isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}
-        >
+        <group position={faceTexturePosition} rotation={faceRotation}>
           <TileBackRelief dimmed={dimmed} />
         </group>
       )}
       {tile.kind === "gold" && (
-        <mesh
-          position={isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.008] : [0, TILE_HEIGHT / 2 + 0.008, 0]}
-          rotation={isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}
-        >
+        <mesh position={isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.012] : [0, TILE_HEIGHT / 2 + 0.012, 0]} rotation={faceRotation}>
           <ringGeometry args={isStanding ? [0.23, 0.26, 48] : [0.29, 0.32, 48]} />
           <meshBasicMaterial color="#d99a24" transparent opacity={0.78} />
         </mesh>
@@ -889,23 +886,25 @@ function DealerToken() {
 function CameraControls() {
   const { camera, gl } = useThree();
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const skin = useSceneSkin();
 
   useEffect(() => {
+    const isRealTableSkin = skin.id === "real-blue";
     const controls = new OrbitControlsImpl(camera, gl.domElement);
     controls.enablePan = false;
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 5.5;
-    controls.maxDistance = 10.5;
-    controls.minPolarAngle = 0.4;
-    controls.maxPolarAngle = 1.15;
-    controls.target.set(0, 0.2, 0);
+    controls.minDistance = isRealTableSkin ? 4.8 : 5.5;
+    controls.maxDistance = isRealTableSkin ? 9.2 : 10.5;
+    controls.minPolarAngle = isRealTableSkin ? 0.48 : 0.4;
+    controls.maxPolarAngle = isRealTableSkin ? 1.08 : 1.15;
+    controls.target.set(0, 0.18, isRealTableSkin ? 0.46 : 0);
     controlsRef.current = controls;
     return () => {
       controls.dispose();
       controlsRef.current = null;
     };
-  }, [camera, gl]);
+  }, [camera, gl, skin.id]);
 
   useFrame(() => controlsRef.current?.update());
   return null;
@@ -1173,7 +1172,7 @@ export function MahjongScene({
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ position: [0, 6.8, 7.3], fov: 43 }}
+      camera={{ position: isRealTableSkin ? [0, 5.4, 6.25] : [0, 6.8, 7.3], fov: isRealTableSkin ? 48 : 43 }}
       onPointerMissed={onClearTileSelection}
       onCreated={({ gl }) => {
         gl.shadowMap.type = PCFSoftShadowMap;

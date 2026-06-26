@@ -23,13 +23,40 @@ function tag(name, attrs = {}, body = "") {
     .filter(([, value]) => value !== undefined)
     .map(([key, value]) => `${key}="${value}"`)
     .join(" ");
-  return body ? `<${name} ${attrText}>${body}</${name}>` : `<${name} ${attrText}/>`;
+  const openTag = attrText ? `<${name} ${attrText}>` : `<${name}>`;
+  return body ? `${openTag}${body}</${name}>` : attrText ? `<${name} ${attrText}/>` : `<${name}/>`;
+}
+
+function svgDefs() {
+  return tag(
+    "defs",
+    {},
+    [
+      tag(
+        "filter",
+        { id: "ink-emboss", x: "-16%", y: "-16%", width: "132%", height: "132%" },
+        [
+          tag("feDropShadow", { dx: "1.1", dy: "1.35", stdDeviation: "0.55", "flood-color": "#5f4a34", "flood-opacity": "0.28" }),
+          tag("feDropShadow", { dx: "-0.55", dy: "-0.55", stdDeviation: "0.35", "flood-color": "#ffffff", "flood-opacity": "0.42" }),
+        ].join(""),
+      ),
+      tag(
+        "filter",
+        { id: "face-porcelain", x: "-8%", y: "-8%", width: "116%", height: "116%" },
+        [
+          tag("feDropShadow", { dx: "0.85", dy: "1.15", stdDeviation: "0.75", "flood-color": "#917c62", "flood-opacity": "0.22" }),
+          tag("feDropShadow", { dx: "-0.7", dy: "-0.65", stdDeviation: "0.45", "flood-color": "#ffffff", "flood-opacity": "0.6" }),
+        ].join(""),
+      ),
+    ].join(""),
+  );
 }
 
 function roundedFrame(x, y, accent = "#d9cfbd", fill = "#fbf7ec") {
   return [
-    tag("rect", { x: x + 6, y: y + 6, width: cellWidth - 12, height: cellHeight - 12, rx: 19, fill: "#e8decb" }),
-    tag("rect", { x: x + 9, y: y + 8, width: cellWidth - 18, height: cellHeight - 17, rx: 17, fill }),
+    tag("rect", { x: x + 5, y: y + 7, width: cellWidth - 10, height: cellHeight - 14, rx: 20, fill: "#d8cdb9", opacity: 0.82 }),
+    tag("rect", { x: x + 7, y: y + 6, width: cellWidth - 14, height: cellHeight - 13, rx: 20, fill: "#eee7d9", filter: "url(#face-porcelain)" }),
+    tag("rect", { x: x + 10, y: y + 9, width: cellWidth - 20, height: cellHeight - 20, rx: 17, fill }),
     tag("rect", {
       x: x + 15,
       y: y + 15,
@@ -42,11 +69,18 @@ function roundedFrame(x, y, accent = "#d9cfbd", fill = "#fbf7ec") {
       opacity: 0.72,
     }),
     tag("path", {
-      d: `M ${x + 30} ${y + 30} C ${x + 64} ${y + 17}, ${x + 119} ${y + 18}, ${x + 150} ${y + 31}`,
+      d: `M ${x + 28} ${y + 28} C ${x + 63} ${y + 16}, ${x + 119} ${y + 17}, ${x + 151} ${y + 30}`,
       fill: "none",
       stroke: "#ffffff",
       "stroke-width": 3.6,
       opacity: 0.65,
+    }),
+    tag("path", {
+      d: `M ${x + 29} ${y + 221} C ${x + 64} ${y + 232}, ${x + 118} ${y + 231}, ${x + 150} ${y + 219}`,
+      fill: "none",
+      stroke: "#cbbda6",
+      "stroke-width": 2.8,
+      opacity: 0.34,
     }),
   ].join("");
 }
@@ -88,8 +122,9 @@ function glyph(cx, cy, scale, paths, color, width = 10) {
     "g",
     { transform: `translate(${cx} ${cy}) scale(${scale})` },
     [
-      ...paths.map((d) => strokePath(d, "rgba(255,255,255,0.56)", width + 5)),
-      ...paths.map((d) => strokePath(d, color, width)),
+      ...paths.map((d) => strokePath(d, "#927b61", width + 6, { opacity: 0.26, transform: "translate(2 2.5)" })),
+      ...paths.map((d) => strokePath(d, "rgba(255,255,255,0.64)", width + 5)),
+      ...paths.map((d) => strokePath(d, color, width, { filter: "url(#ink-emboss)" })),
     ].join(""),
   );
 }
@@ -106,7 +141,17 @@ const numeralGlyphs = {
   9: ["M -35 -35 C -10 -41, 15 -40, 39 -32", "M -24 -28 C -30 -6, -28 11, -18 23", "M -20 19 C 2 12, 22 11, 39 17", "M 31 -27 C 25 2, 12 27, -4 46"],
 };
 
-const wanGlyph = ["M -38 -34 C -7 -39, 18 -39, 42 -33", "M -3 -31 C -7 -1, -19 28, -42 47", "M -7 -2 C 12 -7, 28 -7, 44 -3", "M 34 -1 C 31 22, 23 39, 8 47"];
+const wanGlyph = [
+  "M -42 -40 C -13 -47, 18 -46, 42 -39",
+  "M -26 -36 C -28 -24, -29 -12, -28 -2",
+  "M 19 -36 C 17 -24, 17 -13, 18 -2",
+  "M -38 -17 C -8 -25, 18 -24, 39 -18",
+  "M -35 2 C -7 -5, 20 -5, 40 1",
+  "M -31 -17 C -34 7, -34 30, -30 49",
+  "M 32 -15 C 35 6, 31 30, 24 49",
+  "M -22 20 C 1 14, 22 15, 39 20",
+  "M -3 -16 C -5 8, -6 30, -7 50",
+];
 
 function wanTile(slot) {
   return [
@@ -134,13 +179,15 @@ function tongPalette(rank, index) {
 function tongSymbol(cx, cy, scale = 1, palette = { outer: "#126240", middle: "#126240", inner: "#0f3b30" }) {
   return tag(
     "g",
-    { transform: `translate(${cx} ${cy}) scale(${scale})` },
+    { transform: `translate(${cx} ${cy}) scale(${scale})`, filter: "url(#ink-emboss)" },
     [
-      tag("circle", { cx: 1.8, cy: 2.3, r: 24, fill: "#b7ad9e", opacity: 0.42 }),
-      tag("circle", { cx: 0, cy: 0, r: 24, fill: "#f8f4e9", stroke: palette.outer, "stroke-width": 6.5 }),
-      tag("circle", { cx: 0, cy: 0, r: 15.5, fill: "none", stroke: palette.middle, "stroke-width": 4.2 }),
-      tag("circle", { cx: 0, cy: 0, r: 7.5, fill: "none", stroke: palette.outer, "stroke-width": 3.3 }),
-      tag("circle", { cx: 0, cy: 0, r: 3.6, fill: palette.inner }),
+      tag("circle", { cx: 2.2, cy: 2.6, r: 25, fill: "#8f7c65", opacity: 0.24 }),
+      tag("circle", { cx: 0, cy: 0, r: 25.2, fill: "#fffdf6", stroke: "#d9cfbd", "stroke-width": 2.8 }),
+      tag("circle", { cx: 0, cy: 0, r: 22.5, fill: "none", stroke: palette.outer, "stroke-width": 6.4 }),
+      tag("circle", { cx: 0, cy: 0, r: 14.6, fill: "none", stroke: palette.middle, "stroke-width": 4.5 }),
+      tag("circle", { cx: 0, cy: 0, r: 7.4, fill: "none", stroke: palette.outer, "stroke-width": 3.2 }),
+      tag("circle", { cx: 0, cy: 0, r: 3.1, fill: palette.inner }),
+      tag("path", { d: "M -13 -17 C -4 -23, 9 -22, 16 -14", fill: "none", stroke: "#ffffff", "stroke-width": 3.1, opacity: 0.55, "stroke-linecap": "round" }),
     ].join(""),
   );
 }
@@ -150,12 +197,20 @@ function tiaoSymbol(cx, cy, scale = 1, color = "#087843") {
   const shade = color === "#bd1f2d" ? "#70101c" : "#064b31";
   return tag(
     "g",
-    { transform: `translate(${cx} ${cy}) scale(${scale})` },
+    { transform: `translate(${cx} ${cy}) scale(${scale})`, filter: "url(#ink-emboss)" },
     [
-      tag("rect", { x: -10, y: -33, width: 20, height: 66, rx: 9.5, fill: shade, opacity: 0.4, transform: "translate(2 2)" }),
-      tag("rect", { x: -11, y: -34, width: 22, height: 68, rx: 10.5, fill: color }),
-      tag("path", { d: "M -4 -24 C -8 -7, -8 8, -4 25", fill: "none", stroke: highlight, "stroke-width": 4.4, "stroke-linecap": "round", opacity: 0.86 }),
-      tag("path", { d: "M -13 -9 H 13 M -13 9 H 13", stroke: "#f4efd8", "stroke-width": 4.2, "stroke-linecap": "round", opacity: 0.84 }),
+      tag("path", {
+        d: "M -8 -35 C -15 -29, -15 -19, -10 -12 C -15 -5, -15 5, -10 12 C -15 20, -13 30, -5 35 C 0 38, 8 36, 11 29 C 8 22, 8 15, 13 9 C 8 2, 8 -5, 13 -12 C 8 -20, 9 -29, 2 -35 C -1 -38, -5 -38, -8 -35 Z",
+        fill: shade,
+        opacity: 0.34,
+        transform: "translate(2 2.4)",
+      }),
+      tag("path", {
+        d: "M -9 -36 C -16 -29, -16 -19, -10 -12 C -16 -5, -16 5, -10 12 C -16 20, -14 31, -5 36 C 1 39, 10 36, 13 28 C 9 22, 9 15, 15 9 C 9 2, 9 -5, 15 -12 C 9 -20, 10 -30, 2 -36 C -1 -39, -6 -39, -9 -36 Z",
+        fill: color,
+      }),
+      tag("path", { d: "M -4 -27 C -8 -11, -8 9, -4 27", fill: "none", stroke: highlight, "stroke-width": 4.3, "stroke-linecap": "round", opacity: 0.82 }),
+      tag("path", { d: "M -13 -13 H 12 M -13 0 H 13 M -13 13 H 12", stroke: "#f5eed9", "stroke-width": 3.9, "stroke-linecap": "round", opacity: 0.76 }),
     ].join(""),
   );
 }
@@ -167,7 +222,7 @@ function suitTile(slot) {
     .map(([x, y], index) => {
       if (slot.kind === "tong") return tongSymbol(x, y, slot.rank > 6 ? 0.72 : slot.rank > 3 ? 0.84 : 1.02, tongPalette(slot.rank, index));
       const isCenterRed = (slot.rank === 1 && index === 0) || (slot.rank === 5 && index === 2) || (slot.rank >= 7 && index === 4);
-      return tiaoSymbol(x, y, slot.rank > 6 ? 0.62 : slot.rank > 3 ? 0.74 : 0.92, isCenterRed ? "#bd1f2d" : "#087843");
+      return tiaoSymbol(x, y, slot.rank > 6 ? 0.66 : slot.rank > 3 ? 0.78 : 0.96, isCenterRed ? "#bd1f2d" : "#087843");
     })
     .join("");
   return `${roundedFrame(0, 0, "#ddd3c0", "#fbf7ec")}${symbols}`;
@@ -247,6 +302,7 @@ const cells = tileSlots
 
 const svg = [
   `<svg xmlns="http://www.w3.org/2000/svg" width="${cols * cellWidth}" height="${rows * cellHeight}" viewBox="0 0 ${cols * cellWidth} ${rows * cellHeight}">`,
+  svgDefs(),
   tag("rect", { width: cols * cellWidth, height: rows * cellHeight, fill: "transparent" }),
   cells,
   "</svg>",

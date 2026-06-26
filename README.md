@@ -103,7 +103,8 @@ The current implementation supports:
 - Basic 3D tile drop-in and position-smoothing animation when tile zones change
 - Debug reveal toggle for robot private hands and concealed Kongs
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
-- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers
+- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference-inspired engraved dots, bamboo, and Wan symbols
+- Rounded 3D Mahjong tile bodies with ivory side faces and separate face panels
 - Real-table-style double-layer Mahjong wall layout using compact two-tile stacks
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style table felt, wood grain, brushed gold trim, hidden tile-back maps, and focused table lighting
@@ -418,7 +419,8 @@ Completed:
 - Animated current-player table focus ring
 - Animated 3D action cue for major game actions
 - Basic 3D tile drop-in and position-smoothing animation
-- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers
+- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference-inspired engraved dots, bamboo, and Wan symbols
+- Rounded 3D Mahjong tile bodies with ivory side faces and separate face panels
 - Real-table-style double-layer Mahjong wall layout using compact two-tile stacks
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style texture maps for table felt, wood, brushed gold trim, and hidden tile backs

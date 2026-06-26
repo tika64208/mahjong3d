@@ -116,7 +116,7 @@ Responsibilities:
 - Render current player focus.
 - Support later animation hooks for dealing, flower replacement, gold reveal, Peng, Kong, discard, and Hu.
 
-The current implementation uses generated tile textures and simple geometry. The visual backlog tracks future GLB models, PBR materials, table felt, wood trim, and more premium casino-style lighting.
+The current implementation uses generated tile textures, procedural table felt, procedural wood grain, brushed gold trim, and focused table lighting. The visual backlog tracks future GLB models, authored PBR materials, carved tile backs, and higher-fidelity animation.
 
 ## 7. HUD Layer
 

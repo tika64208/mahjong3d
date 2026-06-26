@@ -1,6 +1,6 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { CanvasTexture, SRGBColorSpace, type Group, type Mesh } from "three";
+import { CanvasTexture, RepeatWrapping, SRGBColorSpace, type Group, type Mesh } from "three";
 import { OrbitControls as OrbitControlsImpl } from "three/examples/jsm/controls/OrbitControls.js";
 import { seatConfig, TILE_DEPTH, TILE_HEIGHT, TILE_WIDTH, type Vec3 } from "../../demoData/seatLayout";
 import type { PlayerView, ViewTile } from "../../game/presentation";
@@ -19,6 +19,132 @@ function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, wi
   ctx.arcTo(x, y + height, x, y, radius);
   ctx.arcTo(x, y, x + width, y, radius);
   ctx.closePath();
+}
+
+function seededNoise(index: number) {
+  const value = Math.sin(index * 12.9898) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+function makeFeltTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d")!;
+
+  const gradient = ctx.createRadialGradient(256, 220, 40, 256, 256, 360);
+  gradient.addColorStop(0, "#287156");
+  gradient.addColorStop(0.55, "#1b5c46");
+  gradient.addColorStop(1, "#123d32");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let index = 0; index < 1800; index += 1) {
+    const x = seededNoise(index) * canvas.width;
+    const y = seededNoise(index + 91) * canvas.height;
+    const length = 8 + seededNoise(index + 17) * 22;
+    const angle = -0.4 + seededNoise(index + 37) * 0.8;
+    const alpha = 0.035 + seededNoise(index + 53) * 0.055;
+    ctx.strokeStyle = `rgba(244, 236, 197, ${alpha})`;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length);
+    ctx.stroke();
+  }
+
+  for (let index = 0; index < 420; index += 1) {
+    const radius = 0.4 + seededNoise(index + 171) * 1.6;
+    ctx.fillStyle = `rgba(0, 0, 0, ${0.03 + seededNoise(index + 29) * 0.05})`;
+    ctx.beginPath();
+    ctx.arc(seededNoise(index + 11) * canvas.width, seededNoise(index + 73) * canvas.height, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.repeat.set(3.2, 2.6);
+  texture.anisotropy = 8;
+  return texture;
+}
+
+function makeWoodTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 768;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+
+  const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  gradient.addColorStop(0, "#7b472b");
+  gradient.addColorStop(0.44, "#4f2b1e");
+  gradient.addColorStop(1, "#8a4f2c");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let y = 0; y < canvas.height; y += 4) {
+    const wobble = Math.sin(y * 0.045) * 18;
+    ctx.strokeStyle = `rgba(28, 12, 6, ${0.16 + (y % 24) / 180})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x <= canvas.width; x += 14) {
+      const grainY = y + Math.sin((x + wobble) * 0.025) * 8 + Math.sin(x * 0.08 + y * 0.02) * 2;
+      if (x === 0) ctx.moveTo(x, grainY);
+      else ctx.lineTo(x, grainY);
+    }
+    ctx.stroke();
+  }
+
+  for (let index = 0; index < 42; index += 1) {
+    const x = seededNoise(index + 201) * canvas.width;
+    const y = seededNoise(index + 303) * canvas.height;
+    ctx.strokeStyle = "rgba(20, 8, 4, 0.22)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(x, y, 16 + seededNoise(index) * 34, 4 + seededNoise(index + 4) * 9, seededNoise(index + 9) * Math.PI, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.repeat.set(2.4, 1.2);
+  texture.anisotropy = 8;
+  return texture;
+}
+
+function makeBrushedGoldTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 384;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d")!;
+
+  const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  gradient.addColorStop(0, "#7c5317");
+  gradient.addColorStop(0.24, "#e2b84d");
+  gradient.addColorStop(0.5, "#fff0a6");
+  gradient.addColorStop(0.78, "#b27a20");
+  gradient.addColorStop(1, "#5e3a0c");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let y = 0; y < canvas.height; y += 3) {
+    ctx.strokeStyle = `rgba(255, 255, 255, ${0.05 + (y % 15) / 220})`;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y + Math.sin(y * 0.14) * 2);
+    ctx.stroke();
+  }
+
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.repeat.set(2, 1);
+  texture.anisotropy = 8;
+  return texture;
 }
 
 function makeTileTexture(label: string, faceUp: boolean, kind: ViewTile["kind"] = "normal") {
@@ -397,6 +523,80 @@ function WallSegment({ side, wallCount }: { side: Seat; wallCount: number }) {
   );
 }
 
+function TableRim({ woodTexture, goldTexture }: { woodTexture: CanvasTexture; goldTexture: CanvasTexture }) {
+  return (
+    <>
+      <mesh position={[0, 0.12, 3.77]} castShadow receiveShadow>
+        <boxGeometry args={[9.7, 0.26, 0.24]} />
+        <meshStandardMaterial map={woodTexture} color="#704021" roughness={0.48} metalness={0.04} />
+      </mesh>
+      <mesh position={[0, 0.12, -3.77]} castShadow receiveShadow>
+        <boxGeometry args={[9.7, 0.26, 0.24]} />
+        <meshStandardMaterial map={woodTexture} color="#704021" roughness={0.48} metalness={0.04} />
+      </mesh>
+      <mesh position={[4.86, 0.12, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.24, 0.26, 7.75]} />
+        <meshStandardMaterial map={woodTexture} color="#704021" roughness={0.48} metalness={0.04} />
+      </mesh>
+      <mesh position={[-4.86, 0.12, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.24, 0.26, 7.75]} />
+        <meshStandardMaterial map={woodTexture} color="#704021" roughness={0.48} metalness={0.04} />
+      </mesh>
+      <mesh position={[0, 0.28, 3.61]} castShadow>
+        <boxGeometry args={[9.35, 0.055, 0.07]} />
+        <meshStandardMaterial map={goldTexture} color="#d6a63b" roughness={0.24} metalness={0.72} />
+      </mesh>
+      <mesh position={[0, 0.28, -3.61]} castShadow>
+        <boxGeometry args={[9.35, 0.055, 0.07]} />
+        <meshStandardMaterial map={goldTexture} color="#d6a63b" roughness={0.24} metalness={0.72} />
+      </mesh>
+      <mesh position={[4.66, 0.28, 0]} castShadow>
+        <boxGeometry args={[0.07, 0.055, 7.15]} />
+        <meshStandardMaterial map={goldTexture} color="#d6a63b" roughness={0.24} metalness={0.72} />
+      </mesh>
+      <mesh position={[-4.66, 0.28, 0]} castShadow>
+        <boxGeometry args={[0.07, 0.055, 7.15]} />
+        <meshStandardMaterial map={goldTexture} color="#d6a63b" roughness={0.24} metalness={0.72} />
+      </mesh>
+      {[
+        [-4.66, 0.31, -3.61],
+        [4.66, 0.31, -3.61],
+        [-4.66, 0.31, 3.61],
+        [4.66, 0.31, 3.61],
+      ].map((position, index) => (
+        <mesh key={`corner-cap-${index}`} position={position as Vec3} castShadow>
+          <cylinderGeometry args={[0.16, 0.16, 0.06, 32]} />
+          <meshStandardMaterial map={goldTexture} color="#e6bd55" roughness={0.22} metalness={0.78} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+function TexturedTable() {
+  const feltTexture = useMemo(() => makeFeltTexture(), []);
+  const woodTexture = useMemo(() => makeWoodTexture(), []);
+  const goldTexture = useMemo(() => makeBrushedGoldTexture(), []);
+
+  return (
+    <>
+      <mesh position={[0, -0.16, 0]} receiveShadow castShadow>
+        <boxGeometry args={[9.85, 0.26, 8.05]} />
+        <meshStandardMaterial map={woodTexture} color="#5f351f" roughness={0.5} metalness={0.03} />
+      </mesh>
+      <mesh position={[0, 0.02, 0]} receiveShadow>
+        <boxGeometry args={[8.98, 0.1, 7.25]} />
+        <meshStandardMaterial map={feltTexture} color="#1e664e" roughness={0.94} metalness={0.01} />
+      </mesh>
+      <mesh position={[0, 0.084, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[1.24, 1.31, 96]} />
+        <meshBasicMaterial color="#dfc26f" transparent opacity={0.28} />
+      </mesh>
+      <TableRim woodTexture={woodTexture} goldTexture={goldTexture} />
+    </>
+  );
+}
+
 function PlayerAreas({
   player,
   activeSeat,
@@ -490,20 +690,11 @@ export function MahjongScene({
     <Canvas shadows camera={{ position: [0, 6.8, 7.3], fov: 43 }} onPointerMissed={onClearTileSelection}>
       <color attach="background" args={["#101915"]} />
       <fog attach="fog" args={["#101915", 8, 18]} />
-      <ambientLight intensity={0.72} />
-      <directionalLight position={[3.8, 6.8, 4.2]} intensity={2.4} castShadow shadow-mapSize={[2048, 2048]} />
-      <mesh position={[0, -0.08, 0]} receiveShadow>
-        <boxGeometry args={[9.45, 0.2, 7.75]} />
-        <meshStandardMaterial color="#5a3524" roughness={0.62} />
-      </mesh>
-      <mesh position={[0, 0.03, 0]} receiveShadow>
-        <boxGeometry args={[8.85, 0.12, 7.15]} />
-        <meshStandardMaterial color="#1b5a45" roughness={0.86} />
-      </mesh>
-      <mesh position={[0, 0.105, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[1.24, 1.31, 96]} />
-        <meshBasicMaterial color="#dfc26f" transparent opacity={0.28} />
-      </mesh>
+      <ambientLight intensity={0.46} />
+      <hemisphereLight args={["#f6e2ad", "#0b1814", 0.45]} />
+      <spotLight position={[0, 7.2, 3.1]} angle={0.58} penumbra={0.48} intensity={3.8} castShadow shadow-mapSize={[2048, 2048]} />
+      <directionalLight position={[3.8, 6.8, 4.2]} intensity={1.35} castShadow shadow-mapSize={[2048, 2048]} />
+      <TexturedTable />
       <DealerToken />
       <ActiveSeatMarker seat={activeSeat} />
       {SEAT_ORDER.map((seat) => (

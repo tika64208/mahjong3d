@@ -51,6 +51,7 @@ The current implementation supports:
 - Full robot hosting
 - Pause, resume, and single-step controls
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
+- Procedural table felt, wood grain, brushed gold trim, and focused table lighting
 
 Advanced Hu variants, rob-kong, scoring, and settlement are still in progress.
 
@@ -148,6 +149,7 @@ Completed:
 - `SPEC.md`
 - `ARCHITECTURE.md`
 - Initial 3D UI demo
+- Procedural table material and lighting pass
 - Rules engine skeleton
 - Basic Hu detection
 - Discard response window

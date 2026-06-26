@@ -20,12 +20,11 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
   - Dealer / wind marker
   - Tile wall accessories
 - Add Blender-based asset workflow.
-- Use PBR materials instead of simple generated materials.
-- Add table felt texture.
+- Replace the current procedural PBR-style materials with authored GLB/PBR assets.
 - Add tile face textures with higher fidelity.
 - Add tile back texture with carved or embossed detail.
-- Add wood, gold trim, and fabric materials.
-- Improve lighting with a focused table spotlight setup.
+- Add higher fidelity wood, gold trim, and fabric materials.
+- Tune focused table lighting after final assets are in place.
 - Improve shadows under tiles, walls, and meld areas.
 - Tune camera angle to feel closer to a real tabletop game.
 

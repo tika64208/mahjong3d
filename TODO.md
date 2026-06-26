@@ -97,6 +97,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The tile-face atlas now weakens label-like inner borders, enlarges carved ring / bamboo / Wan graphics, and better matches real Mahjong tile face references.
 - The tile-face atlas now adds pressed-ink grain and more photo-like bullseye dots, bamboo segments, and Wan path scale based on real tile references.
 - The tile-face atlas now applies the latest physical-tile reference pass: larger target-style bullseye dots, stacked bamboo capsule bars, and heavier Wan / numeral brush engraving paths.
+- The real-table skin now uses a dedicated tile-face atlas variant with warmer cream faces and darker, more saturated ink markings.
 - 3D Mahjong tiles now use rounded bodies, ivory side material, separate face panels, and subtle inset face-rim highlights so face-up tiles read closer to physical tiles.
 - Face-up 3D Mahjong tiles now include subtle glaze highlights and fine scratch overlays so the face reads more like worn porcelain than a flat printed label.
 - The main-player hand now stands upright on a physical rack, and all private-hand rows sit on table-matched hand rails with per-tile slot grooves.

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const outputPath = resolve(__dirname, "../src/assets/tiles/tile-face-atlas.svg");
+const realBlueOutputPath = resolve(__dirname, "../src/assets/skins/real-blue/tile-face-atlas.svg");
 const cols = 7;
 const rows = 6;
 const cellWidth = 180;
@@ -393,6 +394,29 @@ const svg = [
   "",
 ].join("\n");
 
+function makeRealBlueFaceAtlas(source) {
+  return source
+    .replaceAll("#fffef8", "#fffdf5")
+    .replaceAll("#fbf6ea", "#f5eddd")
+    .replaceAll("#eadfcb", "#ded1bc")
+    .replaceAll("#fff9ec", "#fff7e9")
+    .replaceAll("#d8cbb4", "#d0c2aa")
+    .replaceAll("#f7f1e5", "#f8efe1")
+    .replaceAll("#fff7e8", "#fff5e4")
+    .replaceAll("#e33a3c", "#dd242e")
+    .replaceAll("#9e111c", "#7f0c15")
+    .replaceAll("#0b8a52", "#00854b")
+    .replaceAll("#075336", "#04462c")
+    .replaceAll("#2d2b27", "#1a1815")
+    .replaceAll("#121513", "#080a09")
+    .replaceAll("#d22532", "#d51d2a")
+    .replaceAll("#0e7c4b", "#007d48")
+    .replaceAll("#3a4640", "#202724");
+}
+
 await mkdir(dirname(outputPath), { recursive: true });
+await mkdir(dirname(realBlueOutputPath), { recursive: true });
 await writeFile(outputPath, svg);
+await writeFile(realBlueOutputPath, makeRealBlueFaceAtlas(svg));
 console.log(`wrote ${outputPath}`);
+console.log(`wrote ${realBlueOutputPath}`);

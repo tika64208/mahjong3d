@@ -16,6 +16,7 @@ import realBlueFeltRoughnessUrl from "../../assets/skins/real-blue/felt-roughnes
 import realBlueTableFrameBaseUrl from "../../assets/skins/real-blue/table-frame-base.svg";
 import realBlueTableFrameNormalUrl from "../../assets/skins/real-blue/table-frame-normal.svg";
 import realBlueTableFrameRoughnessUrl from "../../assets/skins/real-blue/table-frame-roughness.svg";
+import realBlueTileFaceAtlasUrl from "../../assets/skins/real-blue/tile-face-atlas.svg?url";
 import realBlueTileBackBaseUrl from "../../assets/skins/real-blue/tile-back-base.svg";
 import realBlueTileBackNormalUrl from "../../assets/skins/real-blue/tile-back-normal.svg";
 import realBlueTileBackRoughnessUrl from "../../assets/skins/real-blue/tile-back-roughness.svg";
@@ -70,7 +71,7 @@ export const sceneSkinAssets: Record<MahjongSkinId, SceneSkinAssetSet> = {
     },
   },
   "real-blue": {
-    faceAtlasUrl: tileFaceAtlasUrl,
+    faceAtlasUrl: realBlueTileFaceAtlasUrl,
     felt: {
       baseUrl: realBlueFeltBaseUrl,
       normalUrl: realBlueFeltNormalUrl,

@@ -387,10 +387,12 @@ Current MVP behavior:
 - While Double You is active, other players cannot Peng, discard-Hu, rob-kong Hu, or ordinary self-Hu.
 - While Triple You is active, other players cannot Peng, open Kong, added Kong, discard-Hu, rob-kong Hu, or ordinary self-Hu.
 - While Triple You is active, other players may still perform concealed Kong.
+- Kong replacement draws are tracked separately from ordinary wall draws.
+- While Double You is active, other players may still self-Hu after a Kong replacement draw.
+- While Triple You is active, other players may only self-Hu after a concealed-Kong replacement draw.
 
 Deferred advanced behavior:
 
-- Kong-after self-Hu exceptions after Double You / Triple You restrictions, which require tracking whether the current draw came from a Kong replacement.
 - Complete Longyan scoring table integration.
 - Rule-preset differences for passing You Jin and later re-entering the same state.
 

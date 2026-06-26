@@ -209,12 +209,17 @@ describe("rules engine state machine", () => {
 
     expect(afterKong.phase).toBe("draw");
     expect(afterKong.currentSeat).toBe("south");
+    expect(afterKong.pendingDraw).toEqual({ seat: "south", source: "kongReplacement", kongType: "openKong" });
     expect(afterKong.players.south.melds[0]).toMatchObject({ type: "openKong", fromSeat: "east" });
     expect(afterKong.players.south.melds[0].tiles).toHaveLength(4);
     expect(afterKong.players.east.score).toBe(118);
     expect(afterKong.players.south.score).toBe(100);
     expect(afterKong.players.west.score).toBe(103);
     expect(afterKong.players.north.score).toBe(87);
+
+    const afterReplacementDraw = reduceGame({ ...afterKong, wall: [uniqueTile("9m", "open-kong-replacement")] }, { type: "draw", seat: "south" });
+    expect(afterReplacementDraw.pendingDraw).toBeUndefined();
+    expect(afterReplacementDraw.lastDraw).toEqual({ seat: "south", source: "kongReplacement", kongType: "openKong" });
   });
 
   it("claims concealed Kong from the active concealed tiles", () => {
@@ -231,6 +236,7 @@ describe("rules engine state machine", () => {
 
     expect(afterKong.phase).toBe("draw");
     expect(afterKong.currentSeat).toBe("east");
+    expect(afterKong.pendingDraw).toEqual({ seat: "east", source: "kongReplacement", kongType: "concealedKong" });
     expect(afterKong.players.east.melds[0]).toMatchObject({ type: "concealedKong" });
     expect(afterKong.players.east.melds[0].tiles).toHaveLength(4);
     expect(afterKong.players.east.hand.filter((tile) => tile.rank === 5 && tile.suit === "wan")).toHaveLength(0);
@@ -273,6 +279,7 @@ describe("rules engine state machine", () => {
 
     expect(afterKong.phase).toBe("draw");
     expect(afterKong.currentSeat).toBe("south");
+    expect(afterKong.pendingDraw).toEqual({ seat: "south", source: "kongReplacement", kongType: "addedKong" });
     expect(afterKong.players.south.melds[0]).toMatchObject({ type: "openKong", fromSeat: "east" });
     expect(afterKong.players.south.melds[0].tiles).toHaveLength(4);
     expect(afterKong.players.south.hand.filter((tile) => tile.rank === 5 && tile.suit === "wan")).toHaveLength(0);
@@ -639,6 +646,64 @@ describe("rules engine state machine", () => {
     expect(afterHuAttempt.phase).toBe("discard");
     expect(afterHuAttempt.winner).toBeUndefined();
     expect(afterHuAttempt.logs[0].text).toContain("不能普通自摸");
+  });
+
+  it("allows self-Hu for other players after a Kong replacement draw while Double You is active", () => {
+    const { state } = responseScenario({
+      eastHand: ["9m"],
+      southHand: ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "red"],
+    });
+    const restricted = {
+      ...state,
+      phase: "discard" as const,
+      currentSeat: "south" as const,
+      youJin: { seat: "east" as const, level: 2 as const },
+      lastDraw: { seat: "south" as const, source: "kongReplacement" as const, kongType: "openKong" as const },
+    };
+
+    expect(getLegalActions(restricted).map((action) => action.label)).toContain("胡");
+
+    const afterHu = reduceGame(restricted, { type: "hu", seat: "south" });
+    expect(afterHu.phase).toBe("roundEnded");
+    expect(afterHu.winType).toBe("selfDraw");
+    expect(afterHu.winner).toBe("south");
+  });
+
+  it("blocks open-Kong replacement self-Hu for other players while Triple You is active", () => {
+    const { state } = responseScenario({
+      eastHand: ["9m"],
+      southHand: ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "red"],
+    });
+    const restricted = {
+      ...state,
+      phase: "discard" as const,
+      currentSeat: "south" as const,
+      youJin: { seat: "east" as const, level: 3 as const },
+      lastDraw: { seat: "south" as const, source: "kongReplacement" as const, kongType: "openKong" as const },
+    };
+
+    expect(getLegalActions(restricted).map((action) => action.label)).not.toContain("胡");
+  });
+
+  it("allows concealed-Kong replacement self-Hu for other players while Triple You is active", () => {
+    const { state } = responseScenario({
+      eastHand: ["9m"],
+      southHand: ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "red"],
+    });
+    const restricted = {
+      ...state,
+      phase: "discard" as const,
+      currentSeat: "south" as const,
+      youJin: { seat: "east" as const, level: 3 as const },
+      lastDraw: { seat: "south" as const, source: "kongReplacement" as const, kongType: "concealedKong" as const },
+    };
+
+    expect(getLegalActions(restricted).map((action) => action.label)).toContain("胡");
+
+    const afterHu = reduceGame(restricted, { type: "hu", seat: "south" });
+    expect(afterHu.phase).toBe("roundEnded");
+    expect(afterHu.winType).toBe("selfDraw");
+    expect(afterHu.winner).toBe("south");
   });
 
   it("still allows concealed Kong for other players while Triple You is active", () => {

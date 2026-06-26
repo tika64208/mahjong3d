@@ -4,6 +4,8 @@ export type TileSuit = "wan" | "tong" | "tiao" | "wind" | "dragon" | "flower";
 
 export type YouJinLevel = 1 | 2 | 3;
 
+export type KongDrawType = "openKong" | "concealedKong" | "addedKong";
+
 export type WinType = "selfDraw" | "discard" | "robKong" | "threeGold" | "qiangJin" | "youJin" | "doubleYou" | "tripleYou";
 
 export type TileZone =
@@ -80,6 +82,18 @@ export type YouJinState = {
   level: YouJinLevel;
 };
 
+export type PendingDraw = {
+  seat: Seat;
+  source: "kongReplacement";
+  kongType: KongDrawType;
+};
+
+export type LastDraw = {
+  seat: Seat;
+  source: "wall" | "kongReplacement";
+  kongType?: KongDrawType;
+};
+
 export type GameAction =
   | { type: "startRound" }
   | { type: "replaceFlower"; seat: Seat }
@@ -132,6 +146,8 @@ export type GameState = {
   pendingResponses: PendingResponse[];
   pendingSpecialWins?: PendingSpecialWin[];
   youJin?: YouJinState;
+  pendingDraw?: PendingDraw;
+  lastDraw?: LastDraw;
   goldIndicator?: Tile;
   goldTile?: Tile;
   winner?: Seat;

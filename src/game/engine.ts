@@ -2,6 +2,7 @@ import type {
   GameAction,
   GameLogEntry,
   GameState,
+  KongDrawType,
   LegalAction,
   Meld,
   PendingResponse,
@@ -231,12 +232,21 @@ function drawTileForSeat(state: GameState, seat: Seat): GameState {
   }
 
   next = updatePlayer(next, seat, (player) => ({ ...player, drawnTile: tile }));
+  const drawSource = state.pendingDraw?.seat === seat ? state.pendingDraw : undefined;
   next = {
     ...next,
     currentSeat: seat,
     phase: isFlower(tile) ? "flowerReplacement" : "discard",
+    pendingDraw: undefined,
+    lastDraw: drawSource
+      ? { seat, source: "kongReplacement", kongType: drawSource.kongType }
+      : { seat, source: "wall" },
   };
   return log(next, `${seatLabelForLog(seat)}：摸牌${isFlower(tile) ? ` ${tileLabel(tile)}` : ""}。`);
+}
+
+function pendingKongDraw(seat: Seat, kongType: KongDrawType) {
+  return { seat, source: "kongReplacement" as const, kongType };
 }
 
 function discardTile(state: GameState, seat: Seat, tileId: string): GameState {
@@ -260,6 +270,7 @@ function discardTile(state: GameState, seat: Seat, tileId: string): GameState {
     players: { ...state.players, [seat]: nextPlayer },
     lastDiscard: { tile: discarded, fromSeat: seat },
     youJin: state.youJin?.seat === seat ? undefined : state.youJin,
+    lastDraw: undefined,
   };
   const pendingResponses = collectDiscardResponses(responseState, seat, discarded);
   const next = {
@@ -795,7 +806,10 @@ function isRestrictedByOtherYouJin(state: GameState, seat: Seat): boolean {
 }
 
 function blocksOtherSelfHuByYouJin(state: GameState, seat: Seat): boolean {
-  return isRestrictedByOtherYouJin(state, seat);
+  if (!isRestrictedByOtherYouJin(state, seat)) return false;
+  if (state.lastDraw?.seat !== seat || state.lastDraw.source !== "kongReplacement") return true;
+  if (state.youJin?.level === 3) return state.lastDraw.kongType !== "concealedKong";
+  return false;
 }
 
 function blocksOtherPengByYouJin(state: GameState, seat: Seat): boolean {
@@ -1075,6 +1089,8 @@ function claimOpenKong(state: GameState, seat: Seat): GameState {
         pendingResponses: [],
         currentSeat: seat,
         phase: "draw",
+        pendingDraw: pendingKongDraw(seat, "openKong"),
+        lastDraw: undefined,
       },
       seat,
       (nextPlayer) => normalizeHand({ ...nextPlayer, hand, melds: [...nextPlayer.melds, meld] }),
@@ -1113,6 +1129,8 @@ function claimConcealedKong(state: GameState, seat: Seat, tileIds: string[]): Ga
         ...state,
         currentSeat: seat,
         phase: "draw",
+        pendingDraw: pendingKongDraw(seat, "concealedKong"),
+        lastDraw: undefined,
       },
       seat,
       (playerState) => ({ ...nextPlayer, melds: [...playerState.melds, meld] }),
@@ -1185,6 +1203,8 @@ function claimYouJin(state: GameState, seat: Seat, tileId: string, level: YouJin
       pendingSpecialWins: [],
       pendingAddedKong: undefined,
       lastDiscard: undefined,
+      pendingDraw: undefined,
+      lastDraw: undefined,
       youJin: { seat, level },
     },
     seat,
@@ -1222,6 +1242,8 @@ function finalizeAddedKong(state: GameState, seat: Seat, meldId: string, tileId:
         phase: "draw",
         pendingResponses: [],
         pendingAddedKong: undefined,
+        pendingDraw: pendingKongDraw(seat, "addedKong"),
+        lastDraw: undefined,
       },
       seat,
       (playerState) => normalizeHand({ ...playerState, hand: nextPlayer.hand, drawnTile: nextPlayer.drawnTile, melds: nextMelds }),

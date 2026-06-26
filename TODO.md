@@ -93,6 +93,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The 3D scene shows a persistent settlement cue for Hu and wall-draw outcomes.
 - Face-up Mahjong tiles now use a non-text symbol atlas instead of runtime font-drawn contents.
 - The tile-face atlas now follows traditional physical Mahjong face references more closely for dots, bamboo, and Wan tiles while still avoiding runtime font text.
+- The tile-face atlas now includes porcelain-gradient faces, photo-reference red/green/black dot palettes, segmented bamboo bars, and brush-style Wan engraving paths.
 - 3D Mahjong tiles now use rounded bodies, ivory side material, and separate face panels so face-up tiles read closer to physical tiles.
 - Hidden tiles and wall stacks now include colored tile-back side bands, making blue-backed skins read closer to real layered Mahjong tiles.
 - The visual wall now renders as compact double-layer two-tile stacks, matching the common real-table wall structure.

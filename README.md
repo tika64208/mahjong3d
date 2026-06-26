@@ -104,7 +104,7 @@ The current implementation supports:
 - Basic 3D tile drop-in and position-smoothing animation when tile zones change
 - Debug reveal toggle for robot private hands and concealed Kongs
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
-- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference-inspired engraved dots, bamboo, and Wan symbols
+- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with porcelain-gradient faces, engraved bullseye dots, segmented bamboo bars, and brush-style Wan symbols
 - Rounded 3D Mahjong tile bodies with ivory side faces and separate face panels
 - Hidden tiles and walls include colored back-wrap side bands, so blue-backed sets read as layered physical Mahjong tiles
 - Real-table-style double-layer Mahjong wall layout using compact two-tile stacks
@@ -425,7 +425,7 @@ Completed:
 - Animated current-player table focus ring
 - Animated 3D action cue for major game actions
 - Basic 3D tile drop-in and position-smoothing animation
-- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference-inspired engraved dots, bamboo, and Wan symbols
+- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with porcelain-gradient faces, engraved bullseye dots, segmented bamboo bars, and brush-style Wan symbols
 - Rounded 3D Mahjong tile bodies with ivory side faces and separate face panels
 - Hidden tiles and walls include colored back-wrap side bands, so blue-backed sets read as layered physical Mahjong tiles
 - Real-table-style double-layer Mahjong wall layout using compact two-tile stacks

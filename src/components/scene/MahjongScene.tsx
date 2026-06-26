@@ -686,7 +686,7 @@ const TileMesh = memo(function TileMesh({
           </mesh>
           <mesh position={faceTexturePosition} rotation={faceRotation}>
             <planeGeometry args={facePlaneSize} />
-            <meshBasicMaterial map={texture} transparent opacity={dimmed ? 0.78 : 1} depthWrite={false} />
+            <meshStandardMaterial map={texture} color="#fffaf0" roughness={0.72} metalness={0.015} transparent opacity={dimmed ? 0.78 : 1} depthWrite={false} />
           </mesh>
         </>
       ) : (

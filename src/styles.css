@@ -602,7 +602,7 @@ h1 {
 
 .settlement-row {
   display: grid;
-  grid-template-columns: 42px 44px 1fr;
+  grid-template-columns: 34px minmax(70px, 1fr) 42px 48px;
   align-items: center;
   gap: 6px;
   color: #f8efda;
@@ -610,11 +610,19 @@ h1 {
   font-weight: 800;
 }
 
-.settlement-row span:nth-child(2) {
+.settlement-reason {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settlement-row .settlement-delta {
   text-align: right;
 }
 
-.settlement-row span:nth-child(3) {
+.settlement-row .settlement-score {
   color: var(--muted);
   text-align: right;
 }

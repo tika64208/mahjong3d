@@ -75,6 +75,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Current rules tests cover flower Kong scoring for dealer, non-dealer, and duplicate-prevention cases.
 - Current win tests distinguish standard and seven-pairs patterns for settlement.
 - Current response-window tests cover Hu priority over lower-priority claims and open-Kong priority over Peng-only claims.
+- Current presentation tests cover settlement reason propagation into the UI view model.
 - The in-HUD scenario switcher includes a deterministic seven-pairs Hu settlement demo.
 - The in-HUD scenario switcher includes a deterministic flower Kong scoring demo.
 - `npm run verify:static` checks relative asset paths, required screenshots, and JavaScript bundle budgets.

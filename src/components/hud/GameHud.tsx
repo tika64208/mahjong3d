@@ -252,11 +252,14 @@ export function GameHud({
               <div className="settlement-rows">
                 {view.settlement.rows.map((row) => (
                   <div className="settlement-row" key={row.seat}>
-                    <span>{row.seatLabel}</span>
-                    <span className={row.delta > 0 ? "positive" : row.delta < 0 ? "negative" : ""}>
+                    <span className="settlement-seat">{row.seatLabel}</span>
+                    <span className="settlement-reason" title={row.reason}>
+                      {row.reason}
+                    </span>
+                    <span className={`settlement-delta ${row.delta > 0 ? "positive" : row.delta < 0 ? "negative" : ""}`}>
                       {row.delta > 0 ? `+${row.delta}` : row.delta}
                     </span>
-                    <span>{row.score} 分</span>
+                    <span className="settlement-score">{row.score} 分</span>
                   </div>
                 ))}
               </div>

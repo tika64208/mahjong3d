@@ -64,6 +64,7 @@ The current implementation supports:
 - Deterministic seven-pairs Hu settlement demo scenario
 - Replay import/export helpers for deterministic action traces
 - MVP win/draw/Kong score settlement, dealer continuation, dealer rotation, and next-round flow
+- Settlement panel with per-seat score deltas and scoring reasons
 - Full robot hosting
 - Per-seat hosting status badges and toggles
 - Robot discard heuristic that preserves sequences, pairs, triplets, and gold while preferring safer public-visible discards
@@ -277,6 +278,7 @@ Completed:
 - Deterministic wall-draw settlement scenario
 - Replay import/export helpers for deterministic action traces
 - MVP win/draw/Kong/flower-Kong score settlement and next-round flow
+- Settlement panel with per-seat score deltas and scoring reasons
 - Visible gold tile indicator
 - Hosted robot speed controls
 - Conservative robot Peng/open-Kong heuristic that can pass low-value sequence-supporting claims

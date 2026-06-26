@@ -27,7 +27,7 @@ export type SeatConfig = {
 export const TILE_WIDTH = 0.42;
 export const TILE_HEIGHT = 0.13;
 export const TILE_DEPTH = 0.62;
-const HAND_TILE_SPACING = 0.43;
+const HAND_TILE_SPACING = 0.41;
 
 export const seatConfig: Record<Seat, SeatConfig> = {
   east: {
@@ -52,10 +52,10 @@ export const seatConfig: Record<Seat, SeatConfig> = {
     markerPosition: [0, 0.08, 3.02],
   },
   south: {
-    handStart: [4.05, 0.17, -2.82],
+    handStart: [3.83, 0.17, -2.46],
     handStep: [0, 0, HAND_TILE_SPACING],
     handRotation: Math.PI / 2,
-    drawnPosition: [4.05, 0.17, 3.25],
+    drawnPosition: [3.83, 0.17, 3.02],
     flowerStart: [3.03, 0.17, -2.76],
     flowerStep: [0, 0, 0.38],
     flowerRotation: Math.PI / 2,
@@ -73,10 +73,10 @@ export const seatConfig: Record<Seat, SeatConfig> = {
     markerPosition: [3.38, 0.08, 0],
   },
   west: {
-    handStart: [3.1, 0.17, -3.18],
+    handStart: [2.46, 0.17, -3.04],
     handStep: [-HAND_TILE_SPACING, 0, 0],
     handRotation: Math.PI,
-    drawnPosition: [-3.6, 0.17, -3.18],
+    drawnPosition: [-3.02, 0.17, -3.04],
     flowerStart: [3.7, 0.17, -2.28],
     flowerStep: [-0.4, 0, 0],
     flowerRotation: Math.PI,
@@ -94,10 +94,10 @@ export const seatConfig: Record<Seat, SeatConfig> = {
     markerPosition: [0, 0.08, -3.02],
   },
   north: {
-    handStart: [-4.05, 0.17, 2.82],
+    handStart: [-3.83, 0.17, 2.46],
     handStep: [0, 0, -HAND_TILE_SPACING],
     handRotation: -Math.PI / 2,
-    drawnPosition: [-4.05, 0.17, -3.25],
+    drawnPosition: [-3.83, 0.17, -3.02],
     flowerStart: [-3.03, 0.17, 2.76],
     flowerStep: [0, 0, -0.38],
     flowerRotation: -Math.PI / 2,

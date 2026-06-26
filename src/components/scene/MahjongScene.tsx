@@ -11,6 +11,16 @@ function addVec(base: Vec3, step: Vec3, index: number): Vec3 {
   return [base[0] + step[0] * index, base[1] + step[1] * index, base[2] + step[2] * index];
 }
 
+function scaleVec(vec: Vec3, factor: number): Vec3 {
+  return [vec[0] * factor, vec[1] * factor, vec[2] * factor];
+}
+
+function centeredLineStart(originalStart: Vec3, originalStep: Vec3, newStep: Vec3, tileCount: number): Vec3 {
+  const lastIndex = Math.max(0, tileCount - 1);
+  const originalCenter = addVec(originalStart, originalStep, lastIndex / 2);
+  return addVec(originalCenter, newStep, -lastIndex / 2);
+}
+
 function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
   ctx.beginPath();
   ctx.moveTo(x + radius, y);
@@ -515,6 +525,30 @@ function TileGrid({
   );
 }
 
+function HandRack({ start, step, tileCount, scale = 1 }: { start: Vec3; step: Vec3; tileCount: number; scale?: number }) {
+  const lastIndex = Math.max(0, tileCount - 1);
+  const end = addVec(start, step, lastIndex);
+  const center: Vec3 = [(start[0] + end[0]) / 2, 0.105, (start[2] + end[2]) / 2];
+  const isHorizontal = Math.abs(step[0]) >= Math.abs(step[2]);
+  const stepLength = Math.hypot(step[0], step[2]);
+  const length = Math.max(0.85, stepLength * lastIndex + TILE_WIDTH * scale + 0.24);
+  const baseArgs: [number, number, number] = isHorizontal ? [length, 0.075, 0.24] : [0.24, 0.075, length];
+  const lipArgs: [number, number, number] = isHorizontal ? [length + 0.08, 0.045, 0.045] : [0.045, 0.045, length + 0.08];
+
+  return (
+    <group>
+      <mesh position={center} castShadow receiveShadow>
+        <boxGeometry args={baseArgs} />
+        <meshStandardMaterial color="#06251d" roughness={0.68} metalness={0.02} />
+      </mesh>
+      <mesh position={[center[0], center[1] + 0.065, center[2]]} castShadow>
+        <boxGeometry args={lipArgs} />
+        <meshStandardMaterial color="#b98a31" roughness={0.32} metalness={0.42} />
+      </mesh>
+    </group>
+  );
+}
+
 function TableLabel({ text, position, rotationY }: { text: string; position: Vec3; rotationY: number }) {
   const texture = useMemo(() => makeLabelTexture(text), [text]);
   return (
@@ -742,17 +776,23 @@ function PlayerAreas({
   const drawnTileInteractive = Boolean(player.drawnTile && interactiveTileIds.includes(player.drawnTile.id));
   const handPosture = isHumanSeat ? "flat" : "standing";
   const handRotation = isHumanSeat ? config.handRotation : config.handRotation + Math.PI;
+  const handScale = isHumanSeat ? 1 : 0.86;
+  const handStep = isHumanSeat ? config.handStep : scaleVec(config.handStep, 0.86);
+  const handStart = isHumanSeat ? config.handStart : centeredLineStart(config.handStart, config.handStep, handStep, player.hand.length);
+  const drawnPosition = isHumanSeat ? config.drawnPosition : addVec(handStart, handStep, player.hand.length + 0.82);
 
   return (
     <>
       <TableLabel text={`${player.seatLabel} ${player.role}`} position={config.labelPosition} rotationY={config.labelRotation} />
+      {!isHumanSeat && <HandRack start={handStart} step={handStep} tileCount={player.hand.length + (player.drawnTile ? 2 : 0)} scale={handScale} />}
       <TileLine
         tiles={player.hand}
-        start={config.handStart}
-        step={config.handStep}
+        start={handStart}
+        step={handStep}
         rotationY={handRotation}
         faceUp={revealPrivateTiles}
         posture={handPosture}
+        scale={handScale}
         dimmed={player.seat !== activeSeat}
         interactiveTileIds={interactiveTileIds}
         selectedTileId={selectedTileId}
@@ -761,10 +801,11 @@ function PlayerAreas({
       {player.drawnTile && (
         <TileMesh
           tile={player.drawnTile}
-          position={config.drawnPosition}
+          position={drawnPosition}
           rotationY={handRotation}
           faceUp={revealPrivateTiles}
           posture={handPosture}
+          scale={handScale}
           dimmed={player.seat !== activeSeat}
           interactive={drawnTileInteractive}
           selected={selectedTileId === player.drawnTile.id}

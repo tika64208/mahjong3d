@@ -285,7 +285,7 @@ To run the production build plus static deployment checks:
 npm run deploy:check
 ```
 
-This verifies that `dist/index.html` exists, all referenced local assets are present, production asset paths are relative for GitLab Pages subpaths, JavaScript chunks stay within the current static-deploy bundle budgets, and README screenshots are available.
+This verifies that `dist/index.html` exists, all referenced local assets are present, production asset paths are relative for GitLab Pages subpaths, JavaScript chunks stay within the current static-deploy bundle budgets, the 3D scene remains in a lazy-loaded chunk, and README screenshots are available.
 
 ## Test
 
@@ -393,6 +393,7 @@ Completed:
 - GitLab Pages CI draft
 - Static deployment check script
 - Static JavaScript bundle budget gate
+- Lazy-loaded 3D scene chunk with a tightened main-entry bundle budget
 
 In progress:
 

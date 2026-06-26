@@ -200,7 +200,7 @@ Expected deployment path:
 - GitLab CI runs the static deployment check script to verify relative asset paths and required docs screenshots.
 - GitLab Pages or GitDocs serves the `dist/` directory.
 - `README.md` links directly to the playable page.
-- Vite splits React, React Three Fiber, Three extras, and Three core into separate production chunks so the app entry remains small for GitLab Pages.
+- Vite splits React, React Three Fiber, Three extras, Three core, and the 3D Mahjong scene into separate production chunks so the app entry remains small for GitLab Pages.
 - Vite uses relative production asset paths so the static game can be hosted from either a domain root or a GitLab Pages project subpath.
 
 No credentials should be stored in the repository. Any tokens required by GitLab deployment must live in GitLab CI/CD variables or local secure storage.
@@ -223,6 +223,7 @@ Completed:
 - HUD scenario switcher for deterministic response, Peng, Kong, self-Hu, seven-pairs, gold-completed seven-pairs, You Jin, Double You, Triple You, Double You Hu, Triple You Hu, flower Kong, gold-flower reroll, three-gold, Qiang Jin, rob-kong, and wall-draw demos while preserving shareable URL parameters.
 - Replay import/export helpers for seed-based deterministic action traces.
 - Static deployment check script for GitLab Pages readiness.
+- Lazy-loaded 3D scene chunk and static build guard for the app-entry bundle budget.
 - Animated current-player focus ring rendered on the 3D table.
 - Animated 3D action cue for major game events.
 - Structured latest-action view model with a 3D source trail from the acting seat toward the table center.

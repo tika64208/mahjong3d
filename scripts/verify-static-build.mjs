@@ -14,7 +14,8 @@ const requiredScreenshotPaths = [
 ];
 
 const bundleBudgets = {
-  mainEntryJsBytes: 90 * 1024,
+  mainEntryJsBytes: 75 * 1024,
+  sceneChunkJsBytes: 80 * 1024,
   singleJsChunkBytes: 750 * 1024,
   totalJsBytes: 1150 * 1024,
 };
@@ -103,6 +104,15 @@ if (!mainEntry) {
 if (mainEntry.size > bundleBudgets.mainEntryJsBytes) {
   fail(`${mainEntry.file} is ${formatKiB(mainEntry.size)}, above the ${formatKiB(bundleBudgets.mainEntryJsBytes)} main entry budget.`);
 }
+
+const sceneChunk = jsStats.find((entry) => /^MahjongScene-.+\.js$/.test(entry.file));
+if (!sceneChunk) {
+  fail("lazy 3D scene chunk MahjongScene-*.js is missing.");
+}
+if (sceneChunk.size > bundleBudgets.sceneChunkJsBytes) {
+  fail(`${sceneChunk.file} is ${formatKiB(sceneChunk.size)}, above the ${formatKiB(bundleBudgets.sceneChunkJsBytes)} scene chunk budget.`);
+}
+
 if (totalJsBytes > bundleBudgets.totalJsBytes) {
   fail(`total JavaScript is ${formatKiB(totalJsBytes)}, above the ${formatKiB(bundleBudgets.totalJsBytes)} total JS budget.`);
 }
@@ -121,5 +131,5 @@ for (const screenshotPath of requiredScreenshotPaths) {
 console.log(
   `Static build check passed: ${assetRefs.length} asset references verified; JS ${formatKiB(totalJsBytes)} total, ${formatKiB(
     mainEntry.size,
-  )} main entry.`,
+  )} main entry, ${formatKiB(sceneChunk.size)} scene chunk.`,
 );

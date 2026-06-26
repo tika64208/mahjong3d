@@ -72,6 +72,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - `README.md`, `SPEC.md`, `ARCHITECTURE.md`, and `RETROSPECTIVE.md` exist.
 - `.gitlab-ci.yml` contains test, build, and Pages jobs.
 - `npm test`, `npm run build`, and `npm run verify:static` pass locally.
+- The 3D Mahjong scene is lazy-loaded into its own production chunk, and `npm run verify:static` enforces a tighter app-entry budget.
 - Current rules tests cover flower Kong scoring for dealer, non-dealer, and duplicate-prevention cases.
 - Current rules tests cover gold reveal reroll when the indicator is a flower.
 - Current rules tests cover immediate score-delta logs for Kong and flower-Kong scoring.
@@ -97,6 +98,6 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The in-HUD scenario switcher includes a deterministic gold-flower reroll demo.
 - The opponent hidden-hand racks are tightened and pulled inward from the table edge for a more believable 3D table layout.
 - Settlement automatically reveals robot private hands and concealed Kongs for showdown review.
-- `npm run verify:static` checks relative asset paths, required screenshots, and JavaScript bundle budgets.
+- `npm run verify:static` checks relative asset paths, required screenshots, JavaScript bundle budgets, and the lazy 3D scene chunk.
 - README screenshots exist for the main table, rob-kong response, three-gold settlement, Qiang Jin response, and wall-draw settlement.
 - No GitLab remote is configured yet, so the one-click playable link is still pending external repository creation and Pages/GitDocs deployment.

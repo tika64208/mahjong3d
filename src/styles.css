@@ -52,6 +52,19 @@ button {
   inset: 0;
 }
 
+.scene-loading {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: rgba(255, 244, 216, 0.86);
+  font-size: 18px;
+  font-weight: 900;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(36, 98, 74, 0.24), transparent 38%),
+    #101915;
+}
+
 .scene-layer canvas {
   display: block;
   width: 100%;

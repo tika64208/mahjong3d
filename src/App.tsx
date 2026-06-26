@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { GameHud } from "./components/hud/GameHud";
-import { MahjongScene } from "./components/scene/MahjongScene";
 import {
   advanceSystemUntilDecision,
   createGame,
@@ -33,6 +32,8 @@ import {
 } from "./game/scenarios";
 import type { GameAction, GameState, LegalAction, Seat } from "./game/types";
 import { SEAT_ORDER, seatLabel, tileLabel } from "./game/tiles";
+
+const MahjongScene = lazy(() => import("./components/scene/MahjongScene").then((module) => ({ default: module.MahjongScene })));
 
 const RESPONSE_SECONDS = 8;
 
@@ -342,22 +343,24 @@ export default function App() {
   return (
     <div className="app-shell">
       <div className="scene-layer">
-        <MahjongScene
-          players={view.players}
-          activeSeat={view.activeSeat}
-          revealRobots={revealPrivateTiles}
-          goldTile={view.goldTile}
-          settlement={view.settlement}
-          responseCue={view.responseCue}
-          actionCue={view.actionCue}
-          wallCount={view.wallCount}
-          latestLog={view.logs[0]}
-          latestLogId={gameState.logs[0]?.id}
-          playableTileIds={playableTileIds}
-          selectedTileId={selectedTileId}
-          onTileClick={chooseTile}
-          onClearTileSelection={() => setSelectedTileId(undefined)}
-        />
+        <Suspense fallback={<div className="scene-loading">3D 桌面加载中</div>}>
+          <MahjongScene
+            players={view.players}
+            activeSeat={view.activeSeat}
+            revealRobots={revealPrivateTiles}
+            goldTile={view.goldTile}
+            settlement={view.settlement}
+            responseCue={view.responseCue}
+            actionCue={view.actionCue}
+            wallCount={view.wallCount}
+            latestLog={view.logs[0]}
+            latestLogId={gameState.logs[0]?.id}
+            playableTileIds={playableTileIds}
+            selectedTileId={selectedTileId}
+            onTileClick={chooseTile}
+            onClearTileSelection={() => setSelectedTileId(undefined)}
+          />
+        </Suspense>
       </div>
 
       {humanResponseActions.length > 0 && (

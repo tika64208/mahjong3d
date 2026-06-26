@@ -11,19 +11,37 @@ function addVec(base: Vec3, step: Vec3, index: number): Vec3 {
   return [base[0] + step[0] * index, base[1] + step[1] * index, base[2] + step[2] * index];
 }
 
-function scaleVec(vec: Vec3, factor: number): Vec3 {
-  return [vec[0] * factor, vec[1] * factor, vec[2] * factor];
-}
-
-function centeredLineStart(originalStart: Vec3, originalStep: Vec3, newStep: Vec3, tileCount: number): Vec3 {
+function lineStartFromCenter(center: Vec3, step: Vec3, tileCount: number): Vec3 {
   const lastIndex = Math.max(0, tileCount - 1);
-  const originalCenter = addVec(originalStart, originalStep, lastIndex / 2);
-  return addVec(originalCenter, newStep, -lastIndex / 2);
+  return addVec(center, step, -lastIndex / 2);
 }
 
-const OPPONENT_HAND_SCALE = 0.78;
-const OPPONENT_HAND_STEP_FACTOR = 0.74;
-const OPPONENT_DRAWN_SLOT_GAP = 0.24;
+type OpponentSeat = Exclude<Seat, "east">;
+
+const OPPONENT_HAND_SCALE = 0.72;
+const OPPONENT_HAND_STEP = 0.28;
+const OPPONENT_DRAWN_SLOT_GAP = 0.34;
+const OPPONENT_HAND_LAYOUT: Record<OpponentSeat, { center: Vec3; step: Vec3; rotationY: number }> = {
+  south: {
+    center: [3.52, 0.17, 0],
+    step: [0, 0, OPPONENT_HAND_STEP],
+    rotationY: -Math.PI / 2,
+  },
+  west: {
+    center: [0, 0.17, -3.12],
+    step: [-OPPONENT_HAND_STEP, 0, 0],
+    rotationY: 0,
+  },
+  north: {
+    center: [-3.52, 0.17, 0],
+    step: [0, 0, -OPPONENT_HAND_STEP],
+    rotationY: Math.PI / 2,
+  },
+};
+
+function getOpponentHandLayout(seat: Seat) {
+  return seat === "east" ? undefined : OPPONENT_HAND_LAYOUT[seat];
+}
 
 function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
   ctx.beginPath();
@@ -863,13 +881,14 @@ function PlayerAreas({
   const exposed = [...player.peng, ...player.openKong];
   const interactiveTileIds = isHumanSeat ? playableTileIds : [];
   const drawnTileInteractive = Boolean(player.drawnTile && interactiveTileIds.includes(player.drawnTile.id));
-  const handPosture = isHumanSeat ? "flat" : "standing";
-  const handRotation = isHumanSeat ? config.handRotation : config.handRotation + Math.PI;
-  const handScale = isHumanSeat ? 1 : OPPONENT_HAND_SCALE;
-  const handStep = isHumanSeat ? config.handStep : scaleVec(config.handStep, OPPONENT_HAND_STEP_FACTOR);
+  const opponentLayout = getOpponentHandLayout(player.seat);
+  const handPosture = opponentLayout ? "standing" : "flat";
+  const handRotation = opponentLayout ? opponentLayout.rotationY : config.handRotation;
+  const handScale = opponentLayout ? OPPONENT_HAND_SCALE : 1;
+  const handStep = opponentLayout ? opponentLayout.step : config.handStep;
   const privateSlotCount = player.hand.length + (player.drawnTile ? 1 + OPPONENT_DRAWN_SLOT_GAP : 0);
-  const handStart = isHumanSeat ? config.handStart : centeredLineStart(config.handStart, config.handStep, handStep, privateSlotCount);
-  const drawnPosition = isHumanSeat ? config.drawnPosition : addVec(handStart, handStep, player.hand.length + OPPONENT_DRAWN_SLOT_GAP);
+  const handStart = opponentLayout ? lineStartFromCenter(opponentLayout.center, handStep, privateSlotCount) : config.handStart;
+  const drawnPosition = opponentLayout ? addVec(handStart, handStep, player.hand.length + OPPONENT_DRAWN_SLOT_GAP) : config.drawnPosition;
 
   return (
     <>

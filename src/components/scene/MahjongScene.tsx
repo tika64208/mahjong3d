@@ -110,6 +110,8 @@ const FLAT_TILE_GEOMETRY = new RoundedBoxGeometry(TILE_WIDTH, TILE_HEIGHT, TILE_
 const STANDING_TILE_GEOMETRY = new RoundedBoxGeometry(TILE_WIDTH, TILE_DEPTH, TILE_HEIGHT, TILE_ROUNDED_SEGMENTS, TILE_CORNER_RADIUS);
 const FLAT_TILE_HIT_GEOMETRY = new RoundedBoxGeometry(TILE_WIDTH * 1.1, TILE_HEIGHT * 1.08, TILE_DEPTH * 1.1, 3, TILE_CORNER_RADIUS);
 const STANDING_TILE_HIT_GEOMETRY = new RoundedBoxGeometry(TILE_WIDTH * 1.1, TILE_DEPTH * 1.08, TILE_HEIGHT * 1.1, 3, TILE_CORNER_RADIUS);
+const TABLE_DICE_SIZE = 0.13;
+const TABLE_DICE_GEOMETRY = new RoundedBoxGeometry(TABLE_DICE_SIZE, TABLE_DICE_SIZE, TABLE_DICE_SIZE, 4, 0.018);
 
 function makeLabelTexture(text: string, accent = "#f6e8b8") {
   const canvas = document.createElement("canvas");
@@ -891,6 +893,98 @@ function CenterButton({ position, color, active = false }: { position: Vec3; col
   );
 }
 
+function dicePipOffsets(value: number) {
+  const offset = TABLE_DICE_SIZE * 0.23;
+  const left = -offset;
+  const right = offset;
+  const top = offset;
+  const bottom = -offset;
+  const middle = 0;
+  const patterns: Record<number, [number, number][]> = {
+    1: [[middle, middle]],
+    2: [
+      [left, top],
+      [right, bottom],
+    ],
+    3: [
+      [left, top],
+      [middle, middle],
+      [right, bottom],
+    ],
+    4: [
+      [left, top],
+      [right, top],
+      [left, bottom],
+      [right, bottom],
+    ],
+    5: [
+      [left, top],
+      [right, top],
+      [middle, middle],
+      [left, bottom],
+      [right, bottom],
+    ],
+    6: [
+      [left, top],
+      [left, middle],
+      [left, bottom],
+      [right, top],
+      [right, middle],
+      [right, bottom],
+    ],
+  };
+  return patterns[value] ?? patterns[1];
+}
+
+function DicePipFace({ value, face }: { value: number; face: "top" | "front" | "right" }) {
+  const half = TABLE_DICE_SIZE / 2 + 0.002;
+  const radius = TABLE_DICE_SIZE * 0.052;
+  return (
+    <>
+      {dicePipOffsets(value).map(([u, v], index) => {
+        const position: Vec3 = face === "top" ? [u, half, v] : face === "front" ? [u, v, half] : [half, v, u];
+        const rotation: [number, number, number] = face === "top" ? [-Math.PI / 2, 0, 0] : face === "front" ? [0, 0, 0] : [0, Math.PI / 2, 0];
+        return (
+          <mesh key={`${face}-${index}`} position={position} rotation={rotation}>
+            <circleGeometry args={[radius, 18]} />
+            <meshBasicMaterial color="#171512" depthWrite={false} />
+          </mesh>
+        );
+      })}
+    </>
+  );
+}
+
+function TableDie({
+  position,
+  rotation,
+  topValue,
+  frontValue,
+  rightValue,
+}: {
+  position: Vec3;
+  rotation: [number, number, number];
+  topValue: number;
+  frontValue: number;
+  rightValue: number;
+}) {
+  return (
+    <group position={position} rotation={rotation}>
+      <mesh castShadow receiveShadow>
+        <primitive object={TABLE_DICE_GEOMETRY} attach="geometry" />
+        <meshStandardMaterial color="#f8f4e6" roughness={0.38} metalness={0.015} />
+      </mesh>
+      <mesh position={[-0.028, TABLE_DICE_SIZE / 2 + 0.003, -0.035]} rotation={[-Math.PI / 2, 0, -0.34]}>
+        <planeGeometry args={[0.058, 0.016]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.28} depthWrite={false} />
+      </mesh>
+      <DicePipFace value={topValue} face="top" />
+      <DicePipFace value={frontValue} face="front" />
+      <DicePipFace value={rightValue} face="right" />
+    </group>
+  );
+}
+
 function DealerToken() {
   const ref = useRef<Group>(null);
   const skin = useSceneSkin();
@@ -916,14 +1010,8 @@ function DealerToken() {
         <meshBasicMaterial color="#dce9ed" transparent opacity={0.82} />
       </mesh>
       <group ref={ref} position={[0, 0.083, 0]}>
-        <mesh position={[-0.055, 0, 0.02]} castShadow>
-          <boxGeometry args={[0.06, 0.022, 0.06]} />
-          <meshStandardMaterial color="#f4f1df" roughness={0.34} metalness={0.02} />
-        </mesh>
-        <mesh position={[0.065, 0, -0.03]} rotation={[0, 0.5, 0]} castShadow>
-          <boxGeometry args={[0.06, 0.022, 0.06]} />
-          <meshStandardMaterial color="#f4f1df" roughness={0.34} metalness={0.02} />
-        </mesh>
+        <TableDie position={[-0.072, 0.04, 0.03]} rotation={[0.08, 0.32, -0.05]} topValue={5} frontValue={2} rightValue={6} />
+        <TableDie position={[0.078, 0.04, -0.026]} rotation={[-0.04, 0.88, 0.06]} topValue={3} frontValue={4} rightValue={1} />
       </group>
       <CenterButton position={[0.34, 0.096, 0]} color="#e94d4d" active />
       <CenterButton position={[-0.34, 0.096, 0]} color="#e94d4d" />

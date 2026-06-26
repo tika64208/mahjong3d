@@ -166,6 +166,16 @@ export default function App() {
   const legalLabels = useMemo(() => legalActionLabels(legalActions), [legalActions]);
   const humanDiscardAction = useMemo(() => findDiscardAction(legalActions, "east"), [legalActions]);
   const playableTileIds = useMemo(() => humanDiscardAction?.tileIds ?? [], [humanDiscardAction]);
+  const selectedTileLabel = useMemo(() => {
+    if (!selectedTileId) return undefined;
+    const eastView = view.players.east;
+    return [...eastView.hand, ...(eastView.drawnTile ? [eastView.drawnTile] : [])].find((tile) => tile.id === selectedTileId)?.label;
+  }, [selectedTileId, view.players.east]);
+  const actionHint = selectedTileLabel
+    ? `已选中 ${selectedTileLabel} · 再点确认`
+    : playableTileIds.length > 0 && !gameState.players.east.hosted
+      ? "等待选择出牌"
+      : undefined;
   const humanResponseActions = useMemo(() => {
     if (gameState.phase !== "discardResponse" || gameState.currentSeat !== "east" || gameState.players.east.hosted) return [];
     return legalActions.filter((action) => "seat" in action && action.seat === "east" && isResponseAction(action));
@@ -331,6 +341,7 @@ export default function App() {
         selectedDemoScenario={demoScenario}
         selectedAction={selectedAction}
         legalActionLabels={legalLabels}
+        actionHint={actionHint}
         onToggleSeat={toggleSeat}
         onToggleAllHosted={toggleAllHosted}
         onToggleRunning={() => setRunning((value) => !value)}

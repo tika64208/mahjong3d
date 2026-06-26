@@ -21,6 +21,7 @@ const hostedSpeedLabels = ["慢", "中", "快"] as const;
 type HostedSpeedLabel = (typeof hostedSpeedLabels)[number];
 
 function logChip(log: string): { label: string; kind: string } {
+  if (log.startsWith("系统：计分")) return { label: "分", kind: "score" };
   if (log.includes("胡") || log.includes("三金倒") || log.includes("抢金") || log.includes("游")) return { label: "胡", kind: "win" };
   if (log.includes("公杠") || log.includes("暗杠") || log.includes("补杠") || log.includes("抢杠")) return { label: "杠", kind: "kong" };
   if (log.includes("碰")) return { label: "碰", kind: "peng" };
@@ -100,6 +101,7 @@ export function GameHud({
   selectedDemoScenario,
   selectedAction,
   legalActionLabels,
+  actionHint,
   onToggleSeat,
   onToggleAllHosted,
   onToggleRunning,
@@ -118,6 +120,7 @@ export function GameHud({
   selectedDemoScenario: string;
   selectedAction: string;
   legalActionLabels: string[];
+  actionHint?: string;
   onToggleSeat: (seat: Seat) => void;
   onToggleAllHosted: () => void;
   onToggleRunning: () => void;
@@ -241,6 +244,11 @@ export function GameHud({
               />
             ))}
           </div>
+          {actionHint && (
+            <div className="action-hint" role="status">
+              {actionHint}
+            </div>
+          )}
         </div>
 
         {view.settlement && (

@@ -570,6 +570,22 @@ h1 {
   color: #ffe49a;
 }
 
+.action-hint {
+  min-height: 32px;
+  overflow: hidden;
+  border: 1px solid rgba(95, 191, 147, 0.28);
+  border-radius: 7px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: rgba(95, 191, 147, 0.1);
+  color: #c6f5d9;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .settlement-section {
   flex: 0 0 auto;
 }
@@ -685,6 +701,12 @@ h1 {
 
 .log-chip.kong,
 .log-chip.peng {
+  color: #b8f4d0;
+}
+
+.log-chip.score {
+  border-color: rgba(95, 191, 147, 0.42);
+  background: rgba(95, 191, 147, 0.14);
   color: #b8f4d0;
 }
 

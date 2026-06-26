@@ -315,6 +315,32 @@ describe("rules engine state machine", () => {
     expect(afterHu.players.north.score).toBe(86);
   });
 
+  it("allows three-gold instant Hu from a non-standard active hand", () => {
+    const state = robotDiscardScenario({
+      eastHand: ["red", "red", "red", "1m", "4m", "7m", "2p", "5p", "8p", "1s", "4s", "7s", "east", "south"],
+      goldCode: "red",
+    });
+
+    expect(getLegalActions(state).map((action) => action.label)).toContain("胡");
+
+    const afterHu = reduceGame(state, { type: "hu", seat: "east" });
+    expect(afterHu.phase).toBe("roundEnded");
+    expect(afterHu.winner).toBe("east");
+    expect(afterHu.winType).toBe("threeGold");
+    expect(afterHu.settlement).toMatchObject({
+      type: "win",
+      winner: "east",
+      winType: "threeGold",
+      nextDealer: "east",
+      dealerContinues: true,
+    });
+    expect(afterHu.settlement?.summary).toContain("三金倒");
+    expect(afterHu.players.east.score).toBe(126);
+    expect(afterHu.players.south.score).toBe(94);
+    expect(afterHu.players.west.score).toBe(102);
+    expect(afterHu.players.north.score).toBe(86);
+  });
+
   it("settles wall draw as dealer continuation with no score delta", () => {
     const state = {
       ...advanceSystemUntilDecision(createGame(hosted, 20260715)),

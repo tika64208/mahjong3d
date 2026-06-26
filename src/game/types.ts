@@ -2,7 +2,7 @@ export type Seat = "east" | "south" | "west" | "north";
 
 export type TileSuit = "wan" | "tong" | "tiao" | "wind" | "dragon" | "flower";
 
-export type WinType = "selfDraw" | "discard" | "robKong";
+export type WinType = "selfDraw" | "discard" | "robKong" | "threeGold";
 
 export type TileZone =
   | "wall"

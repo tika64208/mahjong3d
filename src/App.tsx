@@ -10,7 +10,7 @@ import {
   stepHosted,
 } from "./game/engine";
 import { toGameView } from "./game/presentation";
-import { createEastResponseDemoGame, createEastRobKongDemoGame, createEastSelfHuDemoGame } from "./game/scenarios";
+import { createEastResponseDemoGame, createEastRobKongDemoGame, createEastSelfHuDemoGame, createEastThreeGoldDemoGame } from "./game/scenarios";
 import type { GameAction, GameState, LegalAction, Seat } from "./game/types";
 import { SEAT_ORDER, seatLabel, tileLabel } from "./game/tiles";
 
@@ -30,6 +30,9 @@ function createInitialDemoGame() {
   }
   if (scenario === "east-self-hu") {
     return createEastSelfHuDemoGame();
+  }
+  if (scenario === "east-three-gold") {
+    return createEastThreeGoldDemoGame();
   }
   if (scenario === "east-rob-kong") {
     return createEastRobKongDemoGame();

@@ -78,6 +78,36 @@ export function createEastSelfHuDemoGame(): GameState {
   };
 }
 
+export function createEastThreeGoldDemoGame(): GameState {
+  const deck = createLongyanDeck();
+  const goldTile = takeTileByCode(deck, "red");
+  const eastTiles = ["red", "red", "red", "1m", "4m", "7m", "2p", "5p", "8p", "1s", "4s", "7s", "east", "south"].map((code) =>
+    takeTileByCode(deck, code),
+  );
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+  return {
+    ...state,
+    goldTile,
+    goldIndicator: goldTile,
+    phase: "dealerDiscard",
+    currentSeat: "east",
+    pendingResponses: [],
+    lastDiscard: undefined,
+    players: {
+      ...state.players,
+      east: {
+        ...state.players.east,
+        hand: sortTiles(eastTiles),
+        drawnTile: undefined,
+        melds: [],
+        discards: [],
+        hosted: false,
+      },
+    },
+  };
+}
+
 export function createEastRobKongDemoGame(): GameState {
   const deck = createLongyanDeck();
   const pendingTile = takeTileByCode(deck, "5m");

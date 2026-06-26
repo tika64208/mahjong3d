@@ -41,6 +41,7 @@ The current implementation supports:
 - Gold reveal
 - Draw and discard loop
 - Basic standard-hand and seven-pairs Hu detection
+- Three-gold instant Hu
 - Self Hu and discard Hu state transitions
 - Discard response window for Hu / Peng / open Kong / Pass
 - Basic Peng, open Kong, concealed Kong, and added Kong claims
@@ -55,7 +56,7 @@ The current implementation supports:
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
 - Procedural table felt, wood grain, brushed gold trim, and focused table lighting
 
-Advanced Hu variants, full Longyan scoring, and advanced settlement variants are still in progress.
+Qiang Jin, You Jin variants, full Longyan scoring, and advanced settlement variants are still in progress.
 
 ## Screenshot
 
@@ -105,6 +106,12 @@ To open a deterministic self-Hu settlement demo:
 
 ```text
 http://localhost:5173/?scenario=east-self-hu
+```
+
+To open a deterministic three-gold instant Hu demo:
+
+```text
+http://localhost:5173/?scenario=east-three-gold
 ```
 
 To open a deterministic rob-kong response demo:
@@ -166,6 +173,7 @@ Completed:
 - Procedural table material and lighting pass
 - Rules engine skeleton
 - Basic Hu detection
+- Three-gold instant Hu
 - Discard response window
 - Human response popup with countdown
 - Basic Peng, open Kong, concealed Kong, and added Kong actions

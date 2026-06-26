@@ -14,7 +14,7 @@ import type {
   WinType,
 } from "./types";
 import { createLongyanDeck, isFlower, nextSeat, sameTileType, SEAT_ORDER, sortTiles, tileLabel } from "./tiles";
-import { canWin } from "./win";
+import { canWin, hasThreeGold } from "./win";
 
 const STARTING_SCORES: Record<Seat, number> = {
   east: 120,
@@ -310,7 +310,9 @@ export function getLegalActions(state: GameState): LegalAction[] {
   if (state.phase === "dealerDiscard" || state.phase === "discard") {
     const tileIds = [...player.hand, ...(player.drawnTile ? [player.drawnTile] : [])].filter((tile) => !isFlower(tile)).map((tile) => tile.id);
     const actions: LegalAction[] = [];
-    if (canWin(concealedTiles(player), player.melds, state.goldTile)) actions.push({ type: "hu", seat, label: "胡" });
+    if (canWin(concealedTiles(player), player.melds, state.goldTile) || hasThreeGold(concealedTiles(player), state.goldTile)) {
+      actions.push({ type: "hu", seat, label: "胡" });
+    }
     for (const option of findConcealedKongOptions(player, state.goldTile)) {
       actions.push({ type: "concealedKong", seat, label: "暗杠", tileIds: option.tiles.map((tile) => tile.id) });
     }
@@ -453,11 +455,13 @@ function applyScoreDeltas(state: GameState, deltas: ScoreDelta[]): GameState {
 function settleWin(state: GameState, winner: Seat, winType: WinType, discarder?: Seat): GameState {
   const dealerContinues = winner === state.dealer;
   const nextDealer = dealerContinues ? state.dealer : nextSeat(state.dealer);
-  const basePoints = winType === "selfDraw" ? 2 : 3;
+  const basePoints = winType === "selfDraw" || winType === "threeGold" ? 2 : 3;
   const scoreDeltas = buildWinDeltas(winner, winType, basePoints, discarder);
   const summary =
     winType === "selfDraw"
       ? `${seatLabelForLog(winner)}自摸，${dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`}。`
+      : winType === "threeGold"
+        ? `${seatLabelForLog(winner)}三金倒，${dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`}。`
       : winType === "robKong"
         ? `${seatLabelForLog(winner)}抢杠胡 ${discarder ? seatLabelForLog(discarder) : ""} 补杠，${
             dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`
@@ -518,10 +522,10 @@ function settleDraw(state: GameState): GameState {
 }
 
 function buildWinDeltas(winner: Seat, winType: WinType, basePoints: number, discarder?: Seat): ScoreDelta[] {
-  if (winType === "selfDraw") {
+  if (winType === "selfDraw" || winType === "threeGold") {
     return SEAT_ORDER.map((seat) => {
-      if (seat === winner) return { seat, delta: basePoints * 3, reason: "自摸收入" };
-      return { seat, delta: -basePoints, reason: "自摸支付" };
+      if (seat === winner) return { seat, delta: basePoints * 3, reason: winType === "threeGold" ? "三金倒收入" : "自摸收入" };
+      return { seat, delta: -basePoints, reason: winType === "threeGold" ? "三金倒支付" : "自摸支付" };
     });
   }
 
@@ -714,11 +718,13 @@ function claimHu(state: GameState, seat: Seat): GameState {
   const player = state.players[seat];
   const winningTile = state.phase === "discardResponse" ? (state.pendingAddedKong?.tile ?? state.lastDiscard?.tile) : undefined;
   const discarder = state.pendingAddedKong?.seat ?? (winningTile ? state.lastDiscard?.fromSeat : undefined);
-  if (!canWin(concealedTiles(player, winningTile), player.melds, state.goldTile)) {
+  const standardWin = canWin(concealedTiles(player, winningTile), player.melds, state.goldTile);
+  const threeGoldWin = !winningTile && hasThreeGold(concealedTiles(player), state.goldTile);
+  if (!standardWin && !threeGoldWin) {
     return log(state, `${seatLabelForLog(seat)}：胡牌失败，牌型不成立。`);
   }
 
-  const winType: WinType = state.pendingAddedKong ? "robKong" : winningTile ? "discard" : "selfDraw";
+  const winType: WinType = state.pendingAddedKong ? "robKong" : winningTile ? "discard" : threeGoldWin ? "threeGold" : "selfDraw";
   return log(settleWin(state, seat, winType, discarder), `${seatLabelForLog(seat)}：胡牌。`);
 }
 

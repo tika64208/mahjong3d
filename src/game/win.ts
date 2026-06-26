@@ -24,6 +24,11 @@ export function canWin(concealedTiles: Tile[], melds: Meld[] = [], goldTile?: Ti
   return canWinStandard(counts, goldCount, requiredMelds);
 }
 
+export function hasThreeGold(concealedTiles: Tile[], goldTile?: Tile): boolean {
+  if (!goldTile) return false;
+  return concealedTiles.filter((tile) => !isFlower(tile) && sameTileType(tile, goldTile)).length >= 3;
+}
+
 function canWinSevenPairs(counts: Map<string, number>, goldCount: number, tileCount: number): boolean {
   if (tileCount !== 14) return false;
 

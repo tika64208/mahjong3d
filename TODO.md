@@ -58,7 +58,6 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 ## Repository And Submission Still Needed
 
 - Create the GitLab repository under `https://git.ringcentral.com/rc-ai-learning`.
-- Make the first local commit after review.
 - Push source, docs, tests, and supporting assets.
 - Confirm GitLab Pages or GitDocs deployment runs successfully.
 - Update `README.md` with the final one-click playable link.

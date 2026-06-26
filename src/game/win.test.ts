@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createLongyanDeck } from "./tiles";
 import type { Tile } from "./types";
-import { canWin } from "./win";
+import { canWin, hasThreeGold } from "./win";
 
 describe("winning hand detection", () => {
   it("accepts a standard four-melds-and-pair hand", () => {
@@ -24,6 +24,17 @@ describe("winning hand detection", () => {
     ];
 
     expect(canWin(hand, [], gold)).toBe(true);
+  });
+
+  it("detects three-gold instant win independent of regular hand shape", () => {
+    const deck = createLongyanDeck();
+    const gold = takeTile(deck, "red");
+    const hand = ["red", "red", "red", "1m", "4m", "7m", "2p", "5p", "8p", "1s", "4s", "7s", "east", "south"].map((code) =>
+      takeTile(deck, code),
+    );
+
+    expect(canWin(hand, [], gold)).toBe(false);
+    expect(hasThreeGold(hand, gold)).toBe(true);
   });
 
   it("rejects incomplete hands", () => {

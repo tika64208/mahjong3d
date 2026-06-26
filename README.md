@@ -303,28 +303,33 @@ The production build uses relative asset paths (`base: "./"` in `vite.config.ts`
 
 CI runs `npm test` and `npm run deploy:check`. The Pages job then moves `dist/` into GitLab's `public/` artifact directory.
 
-Recommended GitLab repository path:
+GitLab repository:
 
 ```text
 https://git.ringcentral.com/rc-ai-learning/jed-wu-longyanmahjong3d
 ```
 
-After creating that repository in the `rc-ai-learning` group, push with:
+Configured SSH remote:
 
-```bash
-git remote add origin https://git.ringcentral.com/rc-ai-learning/jed-wu-longyanmahjong3d.git
-git push -u origin main
+```text
+git@git.ringcentral.com:rc-ai-learning/jed-wu-longyanmahjong3d.git
 ```
 
-If GitLab creates a different project slug, replace the remote URL with the actual repository clone URL.
+The local `main` branch has been pushed and tracks `origin/main`.
 
 Playable link:
 
 ```text
-Pending GitLab Pages/GitDocs deployment.
+Pending first successful GitLab Pages/GitDocs pipeline verification.
 ```
 
-After the first successful Pages or GitDocs pipeline, update this README with the actual playable URL.
+Candidate internal GitLab Pages URL, pending SSO-authenticated verification after the Pages job completes:
+
+```text
+https://rc-ai-learning.pages.git.ringcentral.com/jed-wu-longyanmahjong3d/
+```
+
+The RingCentral GitLab Pages instance redirects unauthenticated requests through GitLab OAuth, so final verification requires a logged-in GitLab session or CI pipeline access.
 
 ## Current Status
 

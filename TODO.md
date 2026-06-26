@@ -49,9 +49,6 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 
 ## Repository And Submission Still Needed
 
-- Add the actual GitLab remote after the repository is created.
-- Create the GitLab repository under `https://git.ringcentral.com/rc-ai-learning`.
-- Push source, docs, tests, and supporting assets.
 - Confirm GitLab Pages or GitDocs deployment runs successfully.
 - Update `README.md` with the final one-click playable link.
 - Finalize `RETROSPECTIVE.md` after deployment with the final playable link, pipeline outcome, and total time spent.
@@ -69,6 +66,8 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 ## Current Local Release Evidence
 
 - Git repository is initialized locally.
+- GitLab remote `git@git.ringcentral.com:rc-ai-learning/jed-wu-longyanmahjong3d.git` is configured.
+- Local `main` is pushed to and tracks `origin/main`.
 - `README.md`, `SPEC.md`, `ARCHITECTURE.md`, and `RETROSPECTIVE.md` exist.
 - `.gitlab-ci.yml` contains test, build, and Pages jobs.
 - `npm test`, `npm run build`, and `npm run verify:static` pass locally.
@@ -102,4 +101,4 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Settlement automatically reveals robot private hands and concealed Kongs for showdown review.
 - `npm run verify:static` checks relative asset paths, required screenshots, JavaScript bundle budgets, and the lazy 3D scene chunk.
 - README screenshots exist for the main table, rob-kong response, three-gold settlement, Qiang Jin response, and wall-draw settlement.
-- No GitLab remote is configured yet, so the one-click playable link is still pending external repository creation and Pages/GitDocs deployment.
+- GitLab Pages appears to be behind GitLab OAuth on `*.pages.git.ringcentral.com`; final one-click playable verification still needs a logged-in GitLab session or CI pipeline access.

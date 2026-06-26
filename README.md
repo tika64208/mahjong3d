@@ -130,7 +130,7 @@ Then open:
 http://localhost:5173/
 ```
 
-The right-side HUD includes an `演示场景` switcher for the normal round, response window, self-Hu, You Jin, three-gold, Qiang Jin, rob-kong, and wall-draw demos.
+The right-side HUD includes an `演示场景` switcher for the normal round, response window, self-Hu, You Jin, flower Kong, three-gold, Qiang Jin, rob-kong, and wall-draw demos.
 
 To open the deterministic response-window demo:
 
@@ -154,6 +154,12 @@ To open a deterministic You Jin declaration demo:
 
 ```text
 http://localhost:5173/?scenario=east-you-jin
+```
+
+To open a deterministic flower Kong scoring demo:
+
+```text
+http://localhost:5173/?scenario=east-flower-kong
 ```
 
 To open a deterministic Qiang Jin response demo:
@@ -256,6 +262,7 @@ Completed:
 - Per-seat hosting status badges and toggles
 - Deterministic response demo scenario
 - In-HUD deterministic scenario switcher
+- Deterministic flower Kong scoring demo scenario
 - Deterministic wall-draw settlement scenario
 - Replay import/export helpers for deterministic action traces
 - MVP win/draw/Kong/flower-Kong score settlement and next-round flow

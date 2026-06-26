@@ -12,6 +12,7 @@ import {
 import { toGameView } from "./game/presentation";
 import {
   createEastQiangJinDemoGame,
+  createEastFlowerKongDemoGame,
   createEastResponseDemoGame,
   createEastRobKongDemoGame,
   createEastSelfHuDemoGame,
@@ -37,6 +38,7 @@ const demoScenarios = [
   { id: "east-response", label: "响应" },
   { id: "east-self-hu", label: "自摸" },
   { id: "east-you-jin", label: "游金" },
+  { id: "east-flower-kong", label: "花杠" },
   { id: "east-three-gold", label: "三金" },
   { id: "east-qiang-jin", label: "抢金" },
   { id: "east-rob-kong", label: "抢杠" },
@@ -69,6 +71,9 @@ function createDemoGame(scenario: DemoScenarioId) {
   }
   if (scenario === "east-you-jin") {
     return createEastYouJinDemoGame();
+  }
+  if (scenario === "east-flower-kong") {
+    return createEastFlowerKongDemoGame();
   }
   if (scenario === "east-qiang-jin") {
     return createEastQiangJinDemoGame();

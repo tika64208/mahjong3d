@@ -140,6 +140,45 @@ export function createEastYouJinDemoGame(): GameState {
   };
 }
 
+export function createEastFlowerKongDemoGame(): GameState {
+  const deck = createLongyanDeck();
+  const spring = takeTileByCode(deck, "spring");
+  const summer = takeTileByCode(deck, "summer");
+  const autumn = takeTileByCode(deck, "autumn");
+  const winter = takeTileByCode(deck, "winter");
+  const replacement = takeTileByCode(deck, "9m");
+  const eastTiles = ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "red", "green", "spring"].map((code) =>
+    code === "spring" ? spring : takeTileByCode(deck, code),
+  );
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+  return {
+    ...state,
+    goldTile: undefined,
+    goldIndicator: undefined,
+    phase: "flowerReplacement",
+    currentSeat: "east",
+    pendingResponses: [],
+    pendingSpecialWins: [],
+    lastDiscard: undefined,
+    wall: [replacement, ...deck],
+    logs: [{ id: state.step + 1, text: "系统：花杠演示，东家补春后完成春夏秋冬。" }],
+    players: {
+      ...state.players,
+      east: {
+        ...state.players.east,
+        hand: sortTiles(eastTiles),
+        drawnTile: undefined,
+        flowers: [summer, autumn, winter],
+        flowerKongSets: [],
+        melds: [],
+        discards: [],
+        hosted: false,
+      },
+    },
+  };
+}
+
 export function createEastQiangJinDemoGame(): GameState {
   const deck = createLongyanDeck();
   const goldTile = takeTileByCode(deck, "red");
@@ -247,6 +286,14 @@ function takeTileByCode(deck: Tile[], code: string): Tile {
 
 function matchesCode(tile: Tile, code: string): boolean {
   const rank = Number(code[0]);
+  if (code === "spring") return tile.flower === "spring";
+  if (code === "summer") return tile.flower === "summer";
+  if (code === "autumn") return tile.flower === "autumn";
+  if (code === "winter") return tile.flower === "winter";
+  if (code === "plum") return tile.flower === "plum";
+  if (code === "orchid") return tile.flower === "orchid";
+  if (code === "bamboo") return tile.flower === "bamboo";
+  if (code === "chrysanthemum") return tile.flower === "chrysanthemum";
   if (code.endsWith("m")) return tile.suit === "wan" && tile.rank === rank;
   if (code.endsWith("p")) return tile.suit === "tong" && tile.rank === rank;
   if (code.endsWith("s")) return tile.suit === "tiao" && tile.rank === rank;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { getLegalActions } from "./engine";
+import { advanceSystemUntilDecision, getLegalActions, reduceGame } from "./engine";
 import {
+  createEastFlowerKongDemoGame,
   createEastQiangJinDemoGame,
   createEastResponseDemoGame,
   createEastRobKongDemoGame,
@@ -48,6 +49,25 @@ describe("deterministic demo scenarios", () => {
     expect(state.currentSeat).toBe("east");
     expect(state.goldTile?.honor).toBe("red");
     expect(labels).toContain("游金");
+  });
+
+  it("creates an East flower-Kong scenario that scores after flower replacement", () => {
+    const state = createEastFlowerKongDemoGame();
+    const labels = getLegalActions(state).map((action) => action.label);
+
+    expect(state.phase).toBe("flowerReplacement");
+    expect(state.currentSeat).toBe("east");
+    expect(labels).toEqual(["补花"]);
+
+    const afterFlower = advanceSystemUntilDecision(reduceGame(state, { type: "replaceFlower", seat: "east" }));
+
+    expect(afterFlower.phase).toBe("discard");
+    expect(afterFlower.players.east.flowerKongSets).toEqual(["season"]);
+    expect(afterFlower.players.east.score).toBe(126);
+    expect(afterFlower.players.south.score).toBe(94);
+    expect(afterFlower.players.west.score).toBe(102);
+    expect(afterFlower.players.north.score).toBe(86);
+    expect(afterFlower.logs.some((entry) => entry.text.includes("花杠 春夏秋冬"))).toBe(true);
   });
 
   it("creates an East rob-kong scenario with a legal Hu choice", () => {

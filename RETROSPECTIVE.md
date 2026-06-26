@@ -65,6 +65,7 @@ The workflow so far:
 - Small physical cues matter: wrapping tile-back color onto side bands improved the wall and hidden hands more than another broad color pass would have.
 - Table guide lines were another high-leverage realism cue because they give wall stacks and discard grids a physical reference on the felt.
 - Wall trays made the table feel more like an automatic Mahjong machine because the wall now has a physical channel, not just guide marks.
+- Layering small hardware details over the GLB table was faster than regenerating the whole model and still improved the automatic-table read.
 - Expanding the skin model beyond tile colors was necessary: a realistic Mahjong reference needs table-frame material, trim material, center-console geometry, and lighting to change together.
 
 ## Estimated AI-Generated Code

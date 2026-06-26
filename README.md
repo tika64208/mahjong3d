@@ -111,6 +111,7 @@ The current implementation supports:
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style table felt, wood grain, brushed gold trim, hidden tile-back maps, and focused table lighting
 - Felt guide-line overlay for wall lanes, center discard boundaries, and corner alignment ticks
+- Automatic-table hardware details: side control panels, corner service caps, and rail seam marks
 - Mahjong skin manager with selectable texture collections, currently including `翡翠金边` and a real-table-inspired `蓝背实战` set
 - `蓝背实战` skin now swaps the whole table look: light automatic-table frame, silver-gray trim, brighter room lighting, green felt, blue tile backs, and a central automatic Mahjong console
 
@@ -430,6 +431,7 @@ Completed:
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style texture maps for table felt, wood, brushed gold trim, and hidden tile backs
 - Felt guide-line overlay for wall lanes, center discard boundaries, and corner alignment ticks
+- Automatic-table hardware details: side control panels, corner service caps, and rail seam marks
 - Selectable Mahjong skin sets for switching table felt, tile-back texture, and tile material colors from the HUD
 - Real-table skin package with light machine-table frame textures, silver trim textures, brighter lighting, and a central control/dice console
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table

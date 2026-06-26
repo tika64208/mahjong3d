@@ -1240,6 +1240,95 @@ function TexturedTable() {
   return <primitive object={model} />;
 }
 
+function TableSidePanel({ position, rotationY }: { position: Vec3; rotationY: number }) {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  const panelColor = isRealTableSkin ? "#d7d1be" : "#533017";
+  const insetColor = isRealTableSkin ? "#202a2f" : "#160c06";
+  const buttonColors = isRealTableSkin ? ["#e94d4d", "#f1f3df", "#77aee0"] : ["#b82020", "#f1d17a", "#1f6654"];
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[0.92, 0.038, 0.22]} />
+        <meshStandardMaterial color={panelColor} roughness={0.58} metalness={isRealTableSkin ? 0.04 : 0.08} />
+      </mesh>
+      <mesh position={[0, 0.024, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.72, 0.014, 0.12]} />
+        <meshStandardMaterial color={insetColor} roughness={0.46} metalness={0.18} />
+      </mesh>
+      {buttonColors.map((color, index) => (
+        <mesh key={color} position={[-0.22 + index * 0.22, 0.043, 0.002]} castShadow>
+          <cylinderGeometry args={[0.045, 0.045, 0.018, 28]} />
+          <meshStandardMaterial color={color} emissive={index === 0 ? color : "#000000"} emissiveIntensity={index === 0 ? 0.08 : 0} roughness={0.34} metalness={0.04} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function CornerServiceCap({ position }: { position: Vec3 }) {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  return (
+    <group position={position}>
+      <mesh castShadow receiveShadow>
+        <cylinderGeometry args={[0.29, 0.29, 0.035, 64]} />
+        <meshStandardMaterial color={skin.colors.tableTrim} roughness={skin.colors.tableTrimRoughness} metalness={skin.colors.tableTrimMetalness} />
+      </mesh>
+      <mesh position={[0, 0.021, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.21, 0.21, 0.018, 64]} />
+        <meshStandardMaterial color={isRealTableSkin ? "#bfc0b4" : "#2a170b"} roughness={0.62} metalness={0.08} />
+      </mesh>
+      <mesh position={[0, 0.034, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.14, 0.17, 64]} />
+        <meshBasicMaterial color={isRealTableSkin ? "#eff0dc" : "#f1d17a"} transparent opacity={0.42} depthWrite={false} side={DoubleSide} />
+      </mesh>
+    </group>
+  );
+}
+
+function RailSeam({ position, size }: { position: Vec3; size: [number, number, number] }) {
+  const skin = useSceneSkin();
+  return (
+    <mesh position={position} castShadow receiveShadow>
+      <boxGeometry args={size} />
+      <meshStandardMaterial color={skin.id === "real-blue" ? "#9f9b8f" : "#2a170b"} roughness={0.7} metalness={0.02} transparent opacity={0.52} />
+    </mesh>
+  );
+}
+
+function TableHardwareDetails() {
+  return (
+    <group>
+      <TableSidePanel position={[0, 0.336, 3.77]} rotationY={0} />
+      <TableSidePanel position={[0, 0.336, -3.77]} rotationY={Math.PI} />
+      <TableSidePanel position={[4.86, 0.336, 0]} rotationY={Math.PI / 2} />
+      <TableSidePanel position={[-4.86, 0.336, 0]} rotationY={-Math.PI / 2} />
+      {[
+        [-4.34, 0.326, -3.28],
+        [4.34, 0.326, -3.28],
+        [-4.34, 0.326, 3.28],
+        [4.34, 0.326, 3.28],
+      ].map((position, index) => (
+        <CornerServiceCap key={index} position={position as Vec3} />
+      ))}
+      {[-2.5, 2.5].map((x) => (
+        <RailSeam key={`front-${x}`} position={[x, 0.342, 3.66]} size={[0.035, 0.044, 0.16]} />
+      ))}
+      {[-2.5, 2.5].map((x) => (
+        <RailSeam key={`back-${x}`} position={[x, 0.342, -3.66]} size={[0.035, 0.044, 0.16]} />
+      ))}
+      {[-1.9, 1.9].map((z) => (
+        <RailSeam key={`right-${z}`} position={[4.68, 0.342, z]} size={[0.16, 0.044, 0.035]} />
+      ))}
+      {[-1.9, 1.9].map((z) => (
+        <RailSeam key={`left-${z}`} position={[-4.68, 0.342, z]} size={[0.16, 0.044, 0.035]} />
+      ))}
+    </group>
+  );
+}
+
 function PlayerAreas({
   player,
   activeSeat,
@@ -1406,6 +1495,7 @@ export function MahjongScene({
         <ScenePbrProvider skinId={skinId}>
           <SceneModelProvider>
             <TexturedTable />
+            <TableHardwareDetails />
             <TableGuideLines />
             <DealerToken />
             <ActiveSeatMarker seat={activeSeat} />

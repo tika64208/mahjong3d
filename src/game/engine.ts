@@ -323,7 +323,11 @@ export function getLegalActions(state: GameState): LegalAction[] {
   if (state.phase === "dealerDiscard" || state.phase === "discard") {
     const tileIds = [...player.hand, ...(player.drawnTile ? [player.drawnTile] : [])].filter((tile) => !isFlower(tile)).map((tile) => tile.id);
     const actions: LegalAction[] = [];
-    if (canClaimYouJinHu(state, seat) || canWin(concealedTiles(player), player.melds, state.goldTile) || hasThreeGold(concealedTiles(player), state.goldTile)) {
+    const canSelfHu =
+      canClaimYouJinHu(state, seat) ||
+      hasThreeGold(concealedTiles(player), state.goldTile) ||
+      (!blocksOtherSelfHuByYouJin(state, seat) && canWin(concealedTiles(player), player.melds, state.goldTile));
+    if (canSelfHu) {
       actions.push({ type: "hu", seat, label: "胡" });
     }
     for (const option of findYouJinOptions(state, seat)) {
@@ -338,7 +342,7 @@ export function getLegalActions(state: GameState): LegalAction[] {
     for (const option of findConcealedKongOptions(player, state.goldTile)) {
       actions.push({ type: "concealedKong", seat, label: "暗杠", tileIds: option.tiles.map((tile) => tile.id) });
     }
-    for (const option of findAddedKongOptions(player, state.goldTile)) {
+    for (const option of blocksOtherAddedKongByYouJin(state, seat) ? [] : findAddedKongOptions(player, state.goldTile)) {
       actions.push({ type: "addedKong", seat, label: "补杠", tileId: option.tile.id, meldId: option.meld.id });
     }
     actions.push({ type: "discard", seat, label: "出牌", tileIds });
@@ -786,6 +790,34 @@ function canClaimYouJinHu(state: GameState, seat: Seat): boolean {
   return state.youJin?.seat === seat && (state.phase === "dealerDiscard" || state.phase === "discard");
 }
 
+function isRestrictedByOtherYouJin(state: GameState, seat: Seat): boolean {
+  return Boolean(state.youJin && state.youJin.level >= 2 && state.youJin.seat !== seat);
+}
+
+function blocksOtherSelfHuByYouJin(state: GameState, seat: Seat): boolean {
+  return isRestrictedByOtherYouJin(state, seat);
+}
+
+function blocksOtherPengByYouJin(state: GameState, seat: Seat): boolean {
+  return isRestrictedByOtherYouJin(state, seat);
+}
+
+function blocksOtherOpenKongByYouJin(state: GameState, seat: Seat): boolean {
+  return Boolean(state.youJin && state.youJin.level >= 3 && state.youJin.seat !== seat);
+}
+
+function blocksOtherAddedKongByYouJin(state: GameState, seat: Seat): boolean {
+  return blocksOtherOpenKongByYouJin(state, seat);
+}
+
+function blocksOtherDiscardHuByYouJin(state: GameState, seat: Seat): boolean {
+  return isRestrictedByOtherYouJin(state, seat);
+}
+
+function blocksOtherRobKongByYouJin(state: GameState, seat: Seat): boolean {
+  return isRestrictedByOtherYouJin(state, seat);
+}
+
 function removeTilesFromConcealed(player: PlayerState, tileIds: string[]): [PlayerState, Tile[]] {
   const remainingIds = new Set(tileIds);
   const removed: Tile[] = [];
@@ -866,12 +898,12 @@ function collectDiscardResponses(state: GameState, fromSeat: Seat, discarded: Ti
     const player = state.players[seat];
     const actions: ResponseActionType[] = [];
 
-    if (canWin(concealedTiles(player, discarded), player.melds, state.goldTile)) actions.push("hu");
+    if (!blocksOtherDiscardHuByYouJin(state, seat) && canWin(concealedTiles(player, discarded), player.melds, state.goldTile)) actions.push("hu");
 
     if (!isFlower(discarded) && !sameTileType(discarded, state.goldTile)) {
       const matchingCount = player.hand.filter((tile) => sameTileType(tile, discarded)).length;
-      if (matchingCount >= 3) actions.push("openKong");
-      if (matchingCount >= 2) actions.push("peng");
+      if (!blocksOtherOpenKongByYouJin(state, seat) && matchingCount >= 3) actions.push("openKong");
+      if (!blocksOtherPengByYouJin(state, seat) && matchingCount >= 2) actions.push("peng");
     }
 
     if (actions.length > 0) responses.push({ seat, actions });
@@ -885,7 +917,7 @@ function collectRobKongResponses(state: GameState, fromSeat: Seat, addedTile: Ti
   let seat = nextSeat(fromSeat);
   for (let offset = 0; offset < 3; offset += 1) {
     const player = state.players[seat];
-    if (canWin(concealedTiles(player, addedTile), player.melds, state.goldTile)) {
+    if (!blocksOtherRobKongByYouJin(state, seat) && canWin(concealedTiles(player, addedTile), player.melds, state.goldTile)) {
       responses.push({ seat, actions: ["hu"] });
     }
     seat = nextSeat(seat);
@@ -939,6 +971,10 @@ function passResponse(state: GameState, seat: Seat): GameState {
 }
 
 function claimHu(state: GameState, seat: Seat): GameState {
+  if (state.pendingAddedKong && blocksOtherRobKongByYouJin(state, seat)) {
+    return log(state, `${seatLabelForLog(seat)}：胡牌失败，双游/三游限制下不能抢杠胡。`);
+  }
+
   const specialWin = state.pendingSpecialWins?.[0];
   if (state.phase === "discardResponse" && specialWin) {
     if (specialWin.seat !== seat) return log(state, `${seatLabelForLog(seat)}：胡牌失败，当前不在响应窗口。`);
@@ -949,9 +985,16 @@ function claimHu(state: GameState, seat: Seat): GameState {
   const player = state.players[seat];
   const winningTile = state.phase === "discardResponse" ? (state.pendingAddedKong?.tile ?? state.lastDiscard?.tile) : undefined;
   const discarder = state.pendingAddedKong?.seat ?? (winningTile ? state.lastDiscard?.fromSeat : undefined);
+  if (winningTile && !state.pendingAddedKong && blocksOtherDiscardHuByYouJin(state, seat)) {
+    return log(state, `${seatLabelForLog(seat)}：胡牌失败，双游/三游限制下不能点炮胡。`);
+  }
   const youJinWin = !winningTile && state.youJin?.seat === seat ? state.youJin : undefined;
+  const selfHuBlocked = !winningTile && blocksOtherSelfHuByYouJin(state, seat);
   const standardWin = canWin(concealedTiles(player, winningTile), player.melds, state.goldTile);
   const threeGoldWin = !winningTile && hasThreeGold(concealedTiles(player), state.goldTile);
+  if (selfHuBlocked && !threeGoldWin && !youJinWin) {
+    return log(state, `${seatLabelForLog(seat)}：胡牌失败，双游/三游限制下不能普通自摸。`);
+  }
   if (!standardWin && !threeGoldWin && !youJinWin) {
     return log(state, `${seatLabelForLog(seat)}：胡牌失败，牌型不成立。`);
   }
@@ -971,6 +1014,7 @@ function claimHu(state: GameState, seat: Seat): GameState {
 function claimPeng(state: GameState, seat: Seat): GameState {
   const discard = state.lastDiscard;
   if (state.phase !== "discardResponse" || !discard) return state;
+  if (blocksOtherPengByYouJin(state, seat)) return log(state, `${seatLabelForLog(seat)}：碰牌失败，双游/三游限制下不能碰。`);
 
   const player = state.players[seat];
   const matchingTiles = player.hand.filter((tile) => sameTileType(tile, discard.tile));
@@ -1006,6 +1050,7 @@ function claimPeng(state: GameState, seat: Seat): GameState {
 function claimOpenKong(state: GameState, seat: Seat): GameState {
   const discard = state.lastDiscard;
   if (state.phase !== "discardResponse" || !discard) return state;
+  if (blocksOtherOpenKongByYouJin(state, seat)) return log(state, `${seatLabelForLog(seat)}：公杠失败，三游限制下只能暗杠。`);
 
   const player = state.players[seat];
   const matchingTiles = player.hand.filter((tile) => sameTileType(tile, discard.tile));
@@ -1082,6 +1127,7 @@ function claimAddedKong(state: GameState, seat: Seat, meldId: string, tileId: st
   if (state.phase !== "dealerDiscard" && state.phase !== "discard") {
     return log(state, `${seatLabelForLog(seat)}：补杠失败，当前不能杠。`);
   }
+  if (blocksOtherAddedKongByYouJin(state, seat)) return log(state, `${seatLabelForLog(seat)}：补杠失败，三游限制下只能暗杠。`);
 
   const player = state.players[seat];
   const meld = player.melds.find((candidate) => candidate.id === meldId && candidate.type === "peng");

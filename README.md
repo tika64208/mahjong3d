@@ -47,6 +47,7 @@ The current implementation supports:
 - Opening Qiang Jin instant win
 - You Jin declaration when gold forms one half of the winning pair
 - Double You and Triple You upgrade flow after drawing and discarding another gold
+- Double You / Triple You restrictions for Peng, open Kong, ordinary self-Hu, discard Hu, and rob-kong Hu
 - Self Hu and discard Hu state transitions
 - Discard response window for Hu / Peng / open Kong / Pass
 - Basic Peng, open Kong, concealed Kong, and added Kong claims
@@ -75,7 +76,7 @@ The current implementation supports:
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
 - Procedural table felt, wood grain, brushed gold trim, and focused table lighting
 
-Full Longyan scoring and advanced Double You / Triple You restrictions are still in progress.
+Full Longyan scoring and Kong-after self-Hu exceptions under Double You / Triple You restrictions are still in progress.
 
 ## Screenshot
 
@@ -239,6 +240,7 @@ Completed:
 - Opening Qiang Jin instant win
 - You Jin declaration
 - Double You / Triple You upgrade and settlement win types
+- Double You / Triple You table restrictions for other-player responses
 - White dragon replacement in win checks
 - Discard response window
 - Human response popup with countdown
@@ -272,7 +274,7 @@ Completed:
 In progress:
 
 - Full Longyan scoring table and advanced settlement variants
-- Advanced Double You / Triple You restrictions on other players after a gold discard
+- Kong-after self-Hu exceptions under Double You / Triple You restrictions
 - Higher-quality 3D assets
 - Final deployment retrospective after GitLab Pages/GitDocs is live
 

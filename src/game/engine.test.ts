@@ -549,6 +549,116 @@ describe("rules engine state machine", () => {
     expect(afterHu.players.south.score).toBe(88);
   });
 
+  it("blocks other players from Peng while Double You is active but still allows open Kong", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["5m", "5m", "5m"],
+    });
+    const doubleYouActive = { ...state, youJin: { seat: "west" as const, level: 2 as const } };
+    const response = reduceGame(doubleYouActive, { type: "discard", seat: "east", tileId: discard.id });
+
+    expect(response.phase).toBe("discardResponse");
+    expect(response.currentSeat).toBe("south");
+    expect(getLegalActions(response).map((action) => action.label)).toEqual(["公杠", "过"]);
+
+    const illegalPeng = reduceGame(response, { type: "peng", seat: "south" });
+    expect(illegalPeng.players.south.melds).toHaveLength(0);
+    expect(illegalPeng.logs[0].text).toContain("不能碰");
+  });
+
+  it("blocks other players from Peng and open Kong while Triple You is active", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["5m", "5m", "5m"],
+    });
+    const tripleYouActive = { ...state, youJin: { seat: "west" as const, level: 3 as const } };
+    const response = reduceGame(tripleYouActive, { type: "discard", seat: "east", tileId: discard.id });
+
+    expect(response.phase).toBe("draw");
+    expect(response.currentSeat).toBe("south");
+    expect(response.players.east.discards.map(tileLabel)).toContain("五万");
+    expect(response.pendingResponses).toHaveLength(0);
+  });
+
+  it("blocks rob-kong Hu from other players while Double You is active", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["5m", "5m"],
+      westHand: ["3m", "4m", "1p", "2p", "3p", "5s", "6s", "7s", "east", "east", "east", "red", "red"],
+    });
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+    const afterPeng = reduceGame(response, { type: "peng", seat: "south" });
+    const readyToKong = { ...addConcealedTile(afterPeng, "south", "5m"), youJin: { seat: "east" as const, level: 2 as const } };
+    const legalKong = getLegalActions(readyToKong).find((action) => action.type === "addedKong");
+    if (legalKong?.type !== "addedKong") throw new Error("Missing added Kong action");
+
+    const afterKong = reduceGame(readyToKong, {
+      type: "addedKong",
+      seat: "south",
+      tileId: legalKong.tileId,
+      meldId: legalKong.meldId,
+    });
+
+    expect(afterKong.phase).toBe("draw");
+    expect(afterKong.currentSeat).toBe("south");
+    expect(afterKong.pendingAddedKong).toBeUndefined();
+    expect(afterKong.players.south.melds[0]).toMatchObject({ type: "openKong" });
+  });
+
+  it("blocks discard Hu from other players while Double You is active", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["5m", "5m", "5m", "1p", "1p", "2p", "2p", "3s", "3s", "east", "east", "red", "red"],
+    });
+    const doubleYouActive = { ...state, youJin: { seat: "west" as const, level: 2 as const } };
+    const response = reduceGame(doubleYouActive, { type: "discard", seat: "east", tileId: discard.id });
+
+    expect(getLegalActions(response).map((action) => action.label)).toEqual(["公杠", "过"]);
+
+    const illegalHu = reduceGame(response, { type: "hu", seat: "south" });
+    expect(illegalHu.phase).toBe(response.phase);
+    expect(illegalHu.winner).toBeUndefined();
+    expect(illegalHu.logs[0].text).toContain("不能点炮胡");
+  });
+
+  it("blocks ordinary self-Hu for other players while Double You is active", () => {
+    const { state } = responseScenario({
+      eastHand: ["9m"],
+      southHand: ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "red"],
+    });
+    const restricted = {
+      ...state,
+      phase: "discard" as const,
+      currentSeat: "south" as const,
+      youJin: { seat: "east" as const, level: 2 as const },
+    };
+
+    expect(getLegalActions(restricted).map((action) => action.label)).not.toContain("胡");
+
+    const afterHuAttempt = reduceGame(restricted, { type: "hu", seat: "south" });
+    expect(afterHuAttempt.phase).toBe("discard");
+    expect(afterHuAttempt.winner).toBeUndefined();
+    expect(afterHuAttempt.logs[0].text).toContain("不能普通自摸");
+  });
+
+  it("still allows concealed Kong for other players while Triple You is active", () => {
+    const { state } = responseScenario({
+      eastHand: ["9m"],
+      southHand: ["5m", "5m", "5m", "5m", "1p", "2p", "3p", "5s", "6s", "7s", "east", "east", "red", "red"],
+    });
+    const restricted = {
+      ...state,
+      phase: "discard" as const,
+      currentSeat: "south" as const,
+      youJin: { seat: "east" as const, level: 3 as const },
+    };
+    const labels = getLegalActions(restricted).map((action) => action.label);
+
+    expect(labels).toContain("暗杠");
+    expect(labels).not.toContain("胡");
+    expect(labels).not.toContain("补杠");
+  });
+
   it("opens an opening Qiang Jin window after gold reveal when taking gold completes a hand", () => {
     const state = openingSpecialState({
       goldCode: "red",

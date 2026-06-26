@@ -69,7 +69,7 @@ Initial state machine scope:
 - `discard`
 - `drawn`
 
-Later iterations will expand the MVP win/draw/Kong/You Jin settlement model into the complete Longyan scoring table and add advanced Double You / Triple You table restrictions.
+Later iterations will expand the MVP win/draw/Kong/You Jin settlement model into the complete Longyan scoring table and add Kong-replacement draw-source tracking for the remaining Double You / Triple You exceptions.
 
 ## 4. Robot Strategy
 
@@ -214,7 +214,7 @@ Completed:
 - Real state-driven table instead of hardcoded mock state.
 - Per-seat hosting badges and toggles in the HUD seat cards.
 - Compact action history chips in the HUD log.
-- Rules engine loop for deal, flower replacement, gold reveal, White dragon replacement in win checks, gold wildcard edge waits, draw, discard, Hu, Peng, Kong, added-Kong lockout after passed open Kong, MVP Kong scoring, three-gold instant Hu, opening Qiang Jin, You Jin / Double You / Triple You MVP state, rob-kong response, MVP settlement, and next round.
+- Rules engine loop for deal, flower replacement, gold reveal, White dragon replacement in win checks, gold wildcard edge waits, draw, discard, Hu, Peng, Kong, added-Kong lockout after passed open Kong, MVP Kong scoring, three-gold instant Hu, opening Qiang Jin, You Jin / Double You / Triple You MVP state and table restrictions, rob-kong response, MVP settlement, and next round.
 - HUD support for a visible gold tile indicator and adjustable hosted robot speed.
 - HUD scenario switcher for deterministic response, self-Hu, You Jin, three-gold, Qiang Jin, rob-kong, and wall-draw demos while preserving shareable URL parameters.
 - Replay import/export helpers for seed-based deterministic action traces.
@@ -229,6 +229,6 @@ Completed:
 In progress:
 
 - Full Longyan scoring table beyond the MVP win/draw/Kong settlement model.
-- Advanced Double You / Triple You restrictions after gold discards.
+- Kong-after self-Hu exceptions under Double You / Triple You restrictions after draw-source tracking exists.
 - Better robot defensive discard and deeper Kong expected-value rules.
 - Higher-fidelity 3D assets and animations.

@@ -61,7 +61,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Complete Longyan scoring table.
 - Advanced settlement variants beyond the MVP win/draw flow.
 - Qiang Jin edge cases and exact final scoring confirmation.
-- Full Double You / Triple You restrictions after gold discards, including other-player action limits.
+- Kong-after self-Hu exceptions under Double You / Triple You restrictions after tracking draw source.
 - Rule-preset confirmation for passing You Jin and later re-entering the same state.
 - White dragon replacement edge cases outside basic win checks, including final scoring treatment.
 - Kong scoring edge cases and final scoring-table confirmation beyond the MVP open/concealed/added Kong model.

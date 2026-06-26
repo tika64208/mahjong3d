@@ -384,10 +384,13 @@ Current MVP behavior:
 - If that player is already in You Jin state and draws another gold, the player may discard that gold to upgrade to Double You.
 - If that player is already in Double You state and draws another gold, the player may discard that gold to upgrade to Triple You.
 - Single You, Double You, and Triple You have separate MVP settlement win types and base points.
+- While Double You is active, other players cannot Peng, discard-Hu, rob-kong Hu, or ordinary self-Hu.
+- While Triple You is active, other players cannot Peng, open Kong, added Kong, discard-Hu, rob-kong Hu, or ordinary self-Hu.
+- While Triple You is active, other players may still perform concealed Kong.
 
 Deferred advanced behavior:
 
-- Full table restrictions after Double You / Triple You gold discards.
+- Kong-after self-Hu exceptions after Double You / Triple You restrictions, which require tracking whether the current draw came from a Kong replacement.
 - Complete Longyan scoring table integration.
 - Rule-preset differences for passing You Jin and later re-entering the same state.
 

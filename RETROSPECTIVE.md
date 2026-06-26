@@ -89,5 +89,5 @@ This excludes the pending GitLab project creation, remote push, Pages/GitDocs pi
 - Create or connect the GitLab repository under `https://git.ringcentral.com/rc-ai-learning`.
 - Push the local repository and verify the GitLab Pages or GitDocs pipeline.
 - Replace the pending playable-link placeholder in `README.md` with the real deployed URL.
-- Complete advanced Longyan scoring, Qiang Jin edge cases, and Double You / Triple You table restrictions.
+- Complete advanced Longyan scoring, Qiang Jin edge cases, and Kong-after self-Hu exceptions under Double You / Triple You restrictions.
 - Replace procedural 3D assets with authored GLB/PBR assets and richer action animations if time allows.

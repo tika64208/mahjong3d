@@ -103,6 +103,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The 3D table now includes felt guide lines for wall lanes, center discard boundaries, and corner alignment ticks.
 - The 3D table now includes shallow table-matched discard mats and low rails under each player's river.
 - The 3D table frame now includes automatic-table side control panels, corner service caps, and rail seam marks.
+- The 3D table now includes a raised inner rubber rail / cushion ring around the felt.
 - The 3D table frame now includes recessed rail cup holders / small storage wells on the corners.
 - The central automatic-table control disk now includes raised buttons, rounded 3D dice pips, and dealer-driven wind-position lights.
 - The 3D table core is now loaded from a static GLB model instead of being assembled entirely from JSX meshes.

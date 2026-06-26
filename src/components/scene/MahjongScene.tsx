@@ -120,6 +120,8 @@ const FLAT_TILE_HIT_GEOMETRY = new RoundedBoxGeometry(TILE_WIDTH * 1.1, TILE_HEI
 const STANDING_TILE_HIT_GEOMETRY = new RoundedBoxGeometry(TILE_WIDTH * 1.1, TILE_DEPTH * 1.08, TILE_HEIGHT * 1.1, 3, TILE_CORNER_RADIUS);
 const TABLE_DICE_SIZE = 0.13;
 const TABLE_DICE_GEOMETRY = new RoundedBoxGeometry(TABLE_DICE_SIZE, TABLE_DICE_SIZE, TABLE_DICE_SIZE, 4, 0.018);
+const INNER_RAIL_LONG_GEOMETRY = new RoundedBoxGeometry(8.42, 0.07, 0.2, 4, 0.035);
+const INNER_RAIL_SHORT_GEOMETRY = new RoundedBoxGeometry(0.2, 0.07, 6.16, 4, 0.035);
 const CENTER_SEAT_LIGHTS: Record<Seat, { position: Vec3; rotationZ: number }> = {
   east: { position: [0, 0.096, 0.34], rotationZ: 0 },
   south: { position: [0.34, 0.096, 0], rotationZ: Math.PI / 2 },
@@ -1513,9 +1515,59 @@ function RailSeam({ position, size }: { position: Vec3; size: [number, number, n
   );
 }
 
+function InnerRailCushions() {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  const cushionColor = isRealTableSkin ? "#373a35" : "#25150c";
+  const outerTrimColor = isRealTableSkin ? "#b7b2a5" : "#a97924";
+  const highlightColor = isRealTableSkin ? "#f4f0df" : "#f1d17a";
+  const rails: Array<{ key: string; position: Vec3; geometry: typeof INNER_RAIL_LONG_GEOMETRY }> = [
+    { key: "front", position: [0, 0.334, 3.46], geometry: INNER_RAIL_LONG_GEOMETRY },
+    { key: "back", position: [0, 0.334, -3.46], geometry: INNER_RAIL_LONG_GEOMETRY },
+    { key: "right", position: [4.45, 0.334, 0], geometry: INNER_RAIL_SHORT_GEOMETRY },
+    { key: "left", position: [-4.45, 0.334, 0], geometry: INNER_RAIL_SHORT_GEOMETRY },
+  ];
+  const highlightLines: Array<{ key: string; position: Vec3; size: [number, number, number] }> = [
+    { key: "front-highlight", position: [0, 0.376, 3.355], size: [8.02, 0.012, 0.024] },
+    { key: "back-highlight", position: [0, 0.376, -3.355], size: [8.02, 0.012, 0.024] },
+    { key: "right-highlight", position: [4.345, 0.376, 0], size: [0.024, 0.012, 5.78] },
+    { key: "left-highlight", position: [-4.345, 0.376, 0], size: [0.024, 0.012, 5.78] },
+  ];
+  const cornerBlocks: Vec3[] = [
+    [-4.45, 0.357, 3.46],
+    [4.45, 0.357, 3.46],
+    [-4.45, 0.357, -3.46],
+    [4.45, 0.357, -3.46],
+  ];
+
+  return (
+    <group>
+      {rails.map((rail) => (
+        <mesh key={rail.key} position={rail.position} castShadow receiveShadow>
+          <primitive object={rail.geometry} attach="geometry" />
+          <meshStandardMaterial color={cushionColor} roughness={0.78} metalness={0.02} />
+        </mesh>
+      ))}
+      {highlightLines.map((line) => (
+        <mesh key={line.key} position={line.position} castShadow receiveShadow>
+          <boxGeometry args={line.size} />
+          <meshStandardMaterial color={highlightColor} roughness={0.5} metalness={isRealTableSkin ? 0.04 : 0.18} transparent opacity={isRealTableSkin ? 0.38 : 0.44} />
+        </mesh>
+      ))}
+      {cornerBlocks.map((position, index) => (
+        <mesh key={`inner-rail-corner-${index}`} position={position} castShadow receiveShadow>
+          <cylinderGeometry args={[0.15, 0.15, 0.028, 48]} />
+          <meshStandardMaterial color={outerTrimColor} roughness={isRealTableSkin ? 0.52 : 0.34} metalness={isRealTableSkin ? 0.08 : 0.38} transparent opacity={0.64} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function TableHardwareDetails() {
   return (
     <group>
+      <InnerRailCushions />
       <TableSidePanel position={[0, 0.336, 3.77]} rotationY={0} />
       <TableSidePanel position={[0, 0.336, -3.77]} rotationY={Math.PI} />
       <TableSidePanel position={[4.86, 0.336, 0]} rotationY={Math.PI / 2} />

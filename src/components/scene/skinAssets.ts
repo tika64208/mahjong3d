@@ -13,9 +13,14 @@ import woodRoughnessUrl from "../../assets/pbr/wood-roughness.svg";
 import realBlueFeltBaseUrl from "../../assets/skins/real-blue/felt-base.svg";
 import realBlueFeltNormalUrl from "../../assets/skins/real-blue/felt-normal.svg";
 import realBlueFeltRoughnessUrl from "../../assets/skins/real-blue/felt-roughness.svg";
+import realBlueTableFrameBaseUrl from "../../assets/skins/real-blue/table-frame-base.svg";
+import realBlueTableFrameNormalUrl from "../../assets/skins/real-blue/table-frame-normal.svg";
+import realBlueTableFrameRoughnessUrl from "../../assets/skins/real-blue/table-frame-roughness.svg";
 import realBlueTileBackBaseUrl from "../../assets/skins/real-blue/tile-back-base.svg";
 import realBlueTileBackNormalUrl from "../../assets/skins/real-blue/tile-back-normal.svg";
 import realBlueTileBackRoughnessUrl from "../../assets/skins/real-blue/tile-back-roughness.svg";
+import realBlueTrimBaseUrl from "../../assets/skins/real-blue/trim-base.svg";
+import realBlueTrimRoughnessUrl from "../../assets/skins/real-blue/trim-roughness.svg";
 import tileFaceAtlasUrl from "../../assets/tiles/tile-face-atlas.svg?url";
 
 export type SceneSkinAssetSet = {
@@ -50,13 +55,13 @@ export const sceneSkinAssets: Record<MahjongSkinId, SceneSkinAssetSet> = {
       roughnessUrl: feltRoughnessUrl,
     },
     wood: {
-      baseUrl: woodBaseUrl,
-      normalUrl: woodNormalUrl,
-      roughnessUrl: woodRoughnessUrl,
+      baseUrl: realBlueTableFrameBaseUrl,
+      normalUrl: realBlueTableFrameNormalUrl,
+      roughnessUrl: realBlueTableFrameRoughnessUrl,
     },
     gold: {
-      baseUrl: goldBaseUrl,
-      roughnessUrl: goldRoughnessUrl,
+      baseUrl: realBlueTrimBaseUrl,
+      roughnessUrl: realBlueTrimRoughnessUrl,
     },
     tileBack: {
       baseUrl: tileBackBaseUrl,

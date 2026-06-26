@@ -108,6 +108,7 @@ The current implementation supports:
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style table felt, wood grain, brushed gold trim, hidden tile-back maps, and focused table lighting
 - Mahjong skin manager with selectable texture collections, currently including `翡翠金边` and a real-table-inspired `蓝背实战` set
+- `蓝背实战` skin now swaps the whole table look: light automatic-table frame, silver-gray trim, brighter room lighting, green felt, blue tile backs, and a central automatic Mahjong console
 
 Full Longyan scoring and some rule-preset edge cases are still in progress.
 
@@ -422,6 +423,7 @@ Completed:
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style texture maps for table felt, wood, brushed gold trim, and hidden tile backs
 - Selectable Mahjong skin sets for switching table felt, tile-back texture, and tile material colors from the HUD
+- Real-table skin package with light machine-table frame textures, silver trim textures, brighter lighting, and a central control/dice console
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table
 - Debug reveal toggle for robot private hands and concealed Kongs
 - README

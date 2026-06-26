@@ -96,6 +96,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The 3D table core is now loaded from a static GLB model instead of being assembled entirely from JSX meshes.
 - Hidden tile backs now use a GLB relief model for raised gold border and ring geometry.
 - The 3D table now uses static PBR-style texture maps for felt, wood, brushed gold trim, and hidden tile backs.
+- The real-table skin now includes light machine-table frame textures, silver trim textures, brighter lighting, and a central automatic Mahjong control/dice console.
 - The 3D renderer now uses ACES tone mapping, PCF soft shadows, and tuned table lights.
 - The in-HUD scenario switcher includes a deterministic Peng flow demo.
 - The in-HUD scenario switcher includes a deterministic open-Kong scoring demo.

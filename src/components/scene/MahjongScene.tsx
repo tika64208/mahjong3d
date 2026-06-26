@@ -833,21 +833,55 @@ function ActiveSeatMarker({ seat }: { seat: Seat }) {
   );
 }
 
+function CenterButton({ position, color, active = false }: { position: Vec3; color: string; active?: boolean }) {
+  return (
+    <mesh position={position} castShadow>
+      <cylinderGeometry args={[0.07, 0.07, 0.028, 32]} />
+      <meshStandardMaterial color={color} emissive={active ? color : "#000000"} emissiveIntensity={active ? 0.18 : 0} roughness={0.34} metalness={0.08} />
+    </mesh>
+  );
+}
+
 function DealerToken() {
   const ref = useRef<Group>(null);
+  const skin = useSceneSkin();
   useFrame((_, delta) => {
-    if (ref.current) ref.current.rotation.y += delta;
+    if (ref.current) ref.current.rotation.y += delta * 0.18;
   });
   return (
-    <group ref={ref} position={[0, 0.24, 0]}>
-      <mesh castShadow>
-        <cylinderGeometry args={[0.42, 0.42, 0.08, 64]} />
-        <meshStandardMaterial color="#dbb14a" roughness={0.36} metalness={0.22} />
+    <group position={[0, 0.205, 0]}>
+      <mesh receiveShadow castShadow>
+        <cylinderGeometry args={[0.72, 0.72, 0.08, 96]} />
+        <meshStandardMaterial color={skin.colors.centerOuter} roughness={skin.colors.tableTrimRoughness} metalness={skin.colors.tableTrimMetalness} />
       </mesh>
-      <mesh position={[0, 0.046, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.34, 64]} />
-        <meshBasicMaterial color="#513217" transparent opacity={0.92} />
+      <mesh position={[0, 0.046, 0]} receiveShadow castShadow>
+        <cylinderGeometry args={[0.56, 0.56, 0.035, 96]} />
+        <meshStandardMaterial color={skin.colors.centerPanel} roughness={0.42} metalness={0.24} />
       </mesh>
+      <mesh position={[0, 0.067, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.42, 0.47, 96]} />
+        <meshBasicMaterial color={skin.colors.centerAccent} transparent opacity={0.46} side={DoubleSide} />
+      </mesh>
+      <mesh position={[0, 0.071, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.2, 64]} />
+        <meshBasicMaterial color="#dce9ed" transparent opacity={0.82} />
+      </mesh>
+      <group ref={ref} position={[0, 0.083, 0]}>
+        <mesh position={[-0.055, 0, 0.02]} castShadow>
+          <boxGeometry args={[0.06, 0.022, 0.06]} />
+          <meshStandardMaterial color="#f4f1df" roughness={0.34} metalness={0.02} />
+        </mesh>
+        <mesh position={[0.065, 0, -0.03]} rotation={[0, 0.5, 0]} castShadow>
+          <boxGeometry args={[0.06, 0.022, 0.06]} />
+          <meshStandardMaterial color="#f4f1df" roughness={0.34} metalness={0.02} />
+        </mesh>
+      </group>
+      <CenterButton position={[0.34, 0.096, 0]} color="#e94d4d" active />
+      <CenterButton position={[-0.34, 0.096, 0]} color="#e94d4d" />
+      <CenterButton position={[0, 0.096, 0.34]} color="#f5f1d8" />
+      <CenterButton position={[0, 0.096, -0.34]} color="#f5f1d8" />
+      <CenterButton position={[0.24, 0.096, 0.24]} color="#f5f1d8" />
+      <CenterButton position={[-0.24, 0.096, -0.24]} color="#f5f1d8" />
     </group>
   );
 }
@@ -934,14 +968,15 @@ function WallSegment({ side, wallCount }: { side: Seat; wallCount: number }) {
 function TexturedTable() {
   const pbr = usePbrAssets();
   const { table } = useModelAssets();
+  const skin = useSceneSkin();
   const materials = useMemo(
     () => ({
       wood: new MeshStandardMaterial({
         map: pbr.wood.map,
         normalMap: pbr.wood.normalMap,
         roughnessMap: pbr.wood.roughnessMap,
-        color: "#5f351f",
-        roughness: 0.48,
+        color: skin.colors.tableFrame,
+        roughness: skin.id === "real-blue" ? 0.64 : 0.48,
         metalness: 0.03,
         normalScale: TABLE_WOOD_NORMAL_SCALE,
       }),
@@ -949,7 +984,7 @@ function TexturedTable() {
         map: pbr.felt.map,
         normalMap: pbr.felt.normalMap,
         roughnessMap: pbr.felt.roughnessMap,
-        color: "#1e664e",
+        color: skin.colors.tableFelt,
         roughness: 0.94,
         metalness: 0.01,
         normalScale: FELT_NORMAL_SCALE,
@@ -957,18 +992,18 @@ function TexturedTable() {
       gold: new MeshStandardMaterial({
         map: pbr.gold.map,
         roughnessMap: pbr.gold.roughnessMap,
-        color: "#d6a63b",
-        roughness: 0.22,
-        metalness: 0.82,
+        color: skin.colors.tableTrim,
+        roughness: skin.colors.tableTrimRoughness,
+        metalness: skin.colors.tableTrimMetalness,
       }),
       centerRing: new MeshStandardMaterial({
         map: pbr.gold.map,
         roughnessMap: pbr.gold.roughnessMap,
-        color: "#dfc26f",
-        roughness: 0.32,
-        metalness: 0.48,
+        color: skin.colors.centerOuter,
+        roughness: skin.colors.tableTrimRoughness,
+        metalness: skin.colors.tableTrimMetalness,
         transparent: true,
-        opacity: 0.46,
+        opacity: skin.id === "real-blue" ? 0.62 : 0.46,
         depthWrite: false,
       }),
     }),
@@ -981,6 +1016,13 @@ function TexturedTable() {
       pbr.wood.map,
       pbr.wood.normalMap,
       pbr.wood.roughnessMap,
+      skin.colors.centerOuter,
+      skin.colors.tableFelt,
+      skin.colors.tableFrame,
+      skin.colors.tableTrim,
+      skin.colors.tableTrimMetalness,
+      skin.colors.tableTrimRoughness,
+      skin.id,
     ],
   );
   const model = useMemo(() => {
@@ -1124,6 +1166,9 @@ export function MahjongScene({
   onTileClick?: (tileId: string) => void;
   onClearTileSelection?: () => void;
 }) {
+  const sceneSkin = getMahjongSkin(skinId);
+  const isRealTableSkin = sceneSkin.id === "real-blue";
+
   return (
     <Canvas
       shadows
@@ -1133,18 +1178,18 @@ export function MahjongScene({
       onCreated={({ gl }) => {
         gl.shadowMap.type = PCFSoftShadowMap;
         gl.toneMapping = ACESFilmicToneMapping;
-        gl.toneMappingExposure = 0.96;
+        gl.toneMappingExposure = isRealTableSkin ? 1.1 : 0.96;
       }}
     >
-      <color attach="background" args={["#101915"]} />
-      <fog attach="fog" args={["#101915", 8, 18]} />
-      <ambientLight intensity={0.25} />
-      <hemisphereLight args={["#ffe6b0", "#071411", 0.34]} />
+      <color attach="background" args={[sceneSkin.colors.sceneBackground]} />
+      <fog attach="fog" args={[sceneSkin.colors.sceneBackground, 8, isRealTableSkin ? 20 : 18]} />
+      <ambientLight intensity={isRealTableSkin ? 0.42 : 0.25} />
+      <hemisphereLight args={[isRealTableSkin ? "#fff3dd" : "#ffe6b0", "#071411", isRealTableSkin ? 0.46 : 0.34]} />
       <spotLight
         position={[0, 7.4, 2.25]}
         angle={0.58}
         penumbra={0.62}
-        intensity={4.7}
+        intensity={isRealTableSkin ? 5.35 : 4.7}
         distance={12}
         decay={1.15}
         castShadow
@@ -1154,7 +1199,7 @@ export function MahjongScene({
       />
       <directionalLight
         position={[3.8, 6.8, 4.2]}
-        intensity={0.72}
+        intensity={isRealTableSkin ? 0.86 : 0.72}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-6}

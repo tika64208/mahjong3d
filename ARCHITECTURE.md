@@ -131,7 +131,7 @@ Responsibilities:
 - Animate tile mesh entry and layout changes with local position and scale smoothing.
 - Support later animation hooks for dealing, flower replacement, Peng, Kong, discard, and Hu.
 
-The current implementation uses a traditional-style non-text tile-face atlas, GLB models for the Mahjong table and gold-accented tile-back relief geometry, and static PBR-style texture maps for table felt, wood, brushed gold trim, and hidden tile backs. A small skin registry maps a skin id to a coordinated texture collection and material color palette, so the HUD can switch between the original `翡翠金边` set and a real-table-inspired `蓝背实战` set without changing rules or layout code. The wall is rendered as compact two-tile stacks, matching the common real-table layout of 18 stacks per side when full. The Three.js scene uses ACES tone mapping, soft shadow maps, focused table lighting, and normal / roughness maps to make the table read closer to a physical Mahjong setup. The visual backlog still tracks Blender-authored replacement models, full Mahjong tile GLBs, fully authored PBR / height-map tile faces, and higher-fidelity animation.
+The current implementation uses a traditional-style non-text tile-face atlas, GLB models for the Mahjong table and gold-accented tile-back relief geometry, and static PBR-style texture maps for table felt, frame, trim, and hidden tile backs. A small skin registry maps a skin id to a coordinated texture collection, material palette, and lighting preset, so the HUD can switch between the original `翡翠金边` set and a real-table-inspired `蓝背实战` set without changing rules or layout code. The real-table skin swaps in light automatic-table frame textures, silver-gray trim, brighter room lighting, blue tile backs, and a central Mahjong-machine control/dice console. The wall is rendered as compact two-tile stacks, matching the common real-table layout of 18 stacks per side when full. The Three.js scene uses ACES tone mapping, soft shadow maps, focused table lighting, and normal / roughness maps to make the table read closer to a physical Mahjong setup. The visual backlog still tracks Blender-authored replacement models, full Mahjong tile GLBs, fully authored PBR / height-map tile faces, and higher-fidelity animation.
 
 ## 7. HUD Layer
 
@@ -236,7 +236,8 @@ Completed:
 - Compact double-layer wall rendering with two-tile stacks.
 - Static GLB table model and GLB tile-back relief model loaded through `GLTFLoader`.
 - Static PBR-style texture maps for table felt, wood, brushed gold trim, and tile backs.
-- Mahjong skin registry and HUD selector for switching coordinated texture sets and tile material palettes.
+- Mahjong skin registry and HUD selector for switching coordinated texture sets, tile material palettes, table-frame materials, trim materials, and lighting presets.
+- Central automatic Mahjong table console with button/dice details.
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table.
 - Settlement auto-reveal for robot private hands and concealed Kongs.
 - Debug reveal control for robot private hands and concealed Kongs.

@@ -315,6 +315,7 @@ const TileMesh = memo(function TileMesh({
   faceUp,
   position,
   rotationY,
+  posture = "flat",
   scale = 1,
   dimmed = false,
   interactive = false,
@@ -325,6 +326,7 @@ const TileMesh = memo(function TileMesh({
   faceUp: boolean;
   position: Vec3;
   rotationY: number;
+  posture?: "flat" | "standing";
   scale?: number;
   dimmed?: boolean;
   interactive?: boolean;
@@ -332,11 +334,14 @@ const TileMesh = memo(function TileMesh({
   onTileClick?: (tileId: string) => void;
 }) {
   const groupRef = useRef<Group>(null);
-  const animatedPositionRef = useRef(new Vector3(position[0], position[1] + 0.34, position[2]));
-  const targetPositionRef = useRef(new Vector3(position[0], position[1], position[2]));
+  const standingYOffset = posture === "standing" ? (TILE_DEPTH - TILE_HEIGHT) / 2 : 0;
+  const initialY = position[1] + standingYOffset;
+  const animatedPositionRef = useRef(new Vector3(position[0], initialY + 0.34, position[2]));
+  const targetPositionRef = useRef(new Vector3(position[0], initialY, position[2]));
   const animatedScaleRef = useRef(scale * 0.92);
   const [hovered, setHovered] = useState(false);
   const texture = useMemo(() => makeTileTexture(tile.label, faceUp, tile.kind), [faceUp, tile.kind, tile.label]);
+  const isStanding = posture === "standing";
   const baseColor = faceUp
     ? tile.kind === "gold"
       ? "#f5d77b"
@@ -350,7 +355,7 @@ const TileMesh = memo(function TileMesh({
   useFrame((_, delta) => {
     const positionEase = Math.min(1, delta * 9);
     const scaleEase = Math.min(1, delta * 10);
-    targetPositionRef.current.set(position[0], position[1] + lifted, position[2]);
+    targetPositionRef.current.set(position[0], position[1] + standingYOffset + lifted, position[2]);
     animatedPositionRef.current.lerp(targetPositionRef.current, positionEase);
     animatedScaleRef.current += (visualScale - animatedScaleRef.current) * scaleEase;
 
@@ -391,7 +396,13 @@ const TileMesh = memo(function TileMesh({
     >
       {(selected || (interactive && hovered)) && (
         <mesh castShadow>
-          <boxGeometry args={[TILE_WIDTH * 1.1, TILE_HEIGHT * 1.08, TILE_DEPTH * 1.1]} />
+          <boxGeometry
+            args={
+              isStanding
+                ? [TILE_WIDTH * 1.1, TILE_DEPTH * 1.08, TILE_HEIGHT * 1.1]
+                : [TILE_WIDTH * 1.1, TILE_HEIGHT * 1.08, TILE_DEPTH * 1.1]
+            }
+          />
           <meshStandardMaterial
             color={selected ? "#f7d75d" : "#fff0a6"}
             emissive={selected ? "#9a6f0d" : "#5f4a12"}
@@ -402,16 +413,22 @@ const TileMesh = memo(function TileMesh({
         </mesh>
       )}
       <mesh castShadow receiveShadow>
-        <boxGeometry args={[TILE_WIDTH, TILE_HEIGHT, TILE_DEPTH]} />
+        <boxGeometry args={isStanding ? [TILE_WIDTH, TILE_DEPTH, TILE_HEIGHT] : [TILE_WIDTH, TILE_HEIGHT, TILE_DEPTH]} />
         <meshStandardMaterial color={baseColor} roughness={0.64} metalness={0.03} transparent opacity={dimmed ? 0.62 : 1} />
       </mesh>
-      <mesh position={[0, TILE_HEIGHT / 2 + 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh
+        position={isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.004] : [0, TILE_HEIGHT / 2 + 0.004, 0]}
+        rotation={isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}
+      >
         <planeGeometry args={[TILE_WIDTH * 0.82, TILE_DEPTH * 0.84]} />
         <meshBasicMaterial map={texture} transparent opacity={dimmed ? 0.72 : 1} />
       </mesh>
       {tile.kind === "gold" && (
-        <mesh position={[0, TILE_HEIGHT / 2 + 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.29, 0.32, 48]} />
+        <mesh
+          position={isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.008] : [0, TILE_HEIGHT / 2 + 0.008, 0]}
+          rotation={isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}
+        >
+          <ringGeometry args={isStanding ? [0.23, 0.26, 48] : [0.29, 0.32, 48]} />
           <meshBasicMaterial color="#d99a24" transparent opacity={0.78} />
         </mesh>
       )}
@@ -425,6 +442,7 @@ function TileLine({
   step,
   rotationY,
   faceUp,
+  posture = "flat",
   scale,
   dimmed,
   interactiveTileIds = [],
@@ -436,6 +454,7 @@ function TileLine({
   step: Vec3;
   rotationY: number;
   faceUp: boolean;
+  posture?: "flat" | "standing";
   scale?: number;
   dimmed?: boolean;
   interactiveTileIds?: string[];
@@ -454,6 +473,7 @@ function TileLine({
             position={addVec(start, step, index)}
             rotationY={rotationY}
             faceUp={faceUp}
+            posture={posture}
             scale={scale}
             dimmed={dimmed}
             interactive={interactive}
@@ -720,6 +740,8 @@ function PlayerAreas({
   const exposed = [...player.peng, ...player.openKong];
   const interactiveTileIds = isHumanSeat ? playableTileIds : [];
   const drawnTileInteractive = Boolean(player.drawnTile && interactiveTileIds.includes(player.drawnTile.id));
+  const handPosture = isHumanSeat ? "flat" : "standing";
+  const handRotation = isHumanSeat ? config.handRotation : config.handRotation + Math.PI;
 
   return (
     <>
@@ -728,8 +750,9 @@ function PlayerAreas({
         tiles={player.hand}
         start={config.handStart}
         step={config.handStep}
-        rotationY={config.handRotation}
+        rotationY={handRotation}
         faceUp={revealPrivateTiles}
+        posture={handPosture}
         dimmed={player.seat !== activeSeat}
         interactiveTileIds={interactiveTileIds}
         selectedTileId={selectedTileId}
@@ -739,8 +762,9 @@ function PlayerAreas({
         <TileMesh
           tile={player.drawnTile}
           position={config.drawnPosition}
-          rotationY={config.handRotation}
+          rotationY={handRotation}
           faceUp={revealPrivateTiles}
+          posture={handPosture}
           dimmed={player.seat !== activeSeat}
           interactive={drawnTileInteractive}
           selected={selectedTileId === player.drawnTile.id}

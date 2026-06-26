@@ -386,7 +386,7 @@ export function chooseRobotAction(state: GameState, seat: Seat): GameAction | un
   if (addedKong?.type === "addedKong") return { type: "addedKong", seat, tileId: addedKong.tileId, meldId: addedKong.meldId };
 
   const peng = legalActions.find((action) => action.type === "peng");
-  if (peng) return { type: "peng", seat };
+  if (peng && shouldClaimPeng(state, seat)) return { type: "peng", seat };
 
   const draw = legalActions.find((action) => action.type === "draw");
   if (draw) return { type: "draw", seat };
@@ -401,6 +401,24 @@ export function chooseRobotAction(state: GameState, seat: Seat): GameAction | un
   if (pass) return { type: "pass", seat };
 
   return undefined;
+}
+
+function shouldClaimPeng(state: GameState, seat: Seat): boolean {
+  const discarded = state.lastDiscard?.tile;
+  if (!discarded) return true;
+  if (state.goldTile && sameTileType(discarded, state.goldTile)) return false;
+  if (discarded.suit === "wind" || discarded.suit === "dragon") return true;
+  if (!isNumberedTile(discarded)) return true;
+
+  const rank = discarded.rank ?? 0;
+  if (rank === 1 || rank === 9) return true;
+
+  const concealed = concealedTiles(state.players[seat]);
+  const hasLeftRun = hasNumberedTile(concealed, discarded.suit, rank - 2) && hasNumberedTile(concealed, discarded.suit, rank - 1);
+  const hasMiddleRun = hasNumberedTile(concealed, discarded.suit, rank - 1) && hasNumberedTile(concealed, discarded.suit, rank + 1);
+  const hasRightRun = hasNumberedTile(concealed, discarded.suit, rank + 1) && hasNumberedTile(concealed, discarded.suit, rank + 2);
+
+  return !(hasLeftRun || hasMiddleRun || hasRightRun);
 }
 
 export function stepHosted(state: GameState): GameState {

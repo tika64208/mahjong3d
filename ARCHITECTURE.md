@@ -78,9 +78,10 @@ The robot strategy is a separate module that reads the legal actions exposed by 
 Current robot priorities:
 
 1. Win if legal.
-2. Claim Kong or Peng when exposed as a legal action.
-3. Draw when required.
-4. Discard the lowest-value tile according to a hand-shape heuristic and public-visible safety signal.
+2. Claim Kong when exposed as a legal action.
+3. Claim Peng when the discarded tile is valuable or the pair is isolated; pass low-value middle-tile Peng when it would break useful sequence structure.
+4. Draw when required.
+5. Discard the lowest-value tile according to a hand-shape heuristic and public-visible safety signal.
 
 Discard scoring preserves:
 
@@ -217,9 +218,10 @@ Completed:
 - Static deployment check script for GitLab Pages readiness.
 - Animated current-player focus ring rendered on the 3D table.
 - Robot discard heuristic that uses public discards and public melds as a simple safety signal.
+- Conservative robot Peng heuristic that can pass low-value sequence-supporting Peng claims.
 
 In progress:
 
 - Full Longyan scoring table beyond the MVP settlement model.
-- Better robot response strategy and defensive passing rules.
+- Better robot Kong strategy and defensive passing rules.
 - Higher-fidelity 3D assets and animations.

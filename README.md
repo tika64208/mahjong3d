@@ -54,6 +54,7 @@ The current implementation supports:
 - Full robot hosting
 - Per-seat hosting status badges and toggles
 - Robot discard heuristic that preserves sequences, pairs, triplets, and gold while preferring safer public-visible discards
+- Conservative robot Peng heuristic that can pass low-value sequence-supporting Peng claims
 - Hosted robot speed controls
 - Pause, resume, and single-step controls
 - Compact action history chips

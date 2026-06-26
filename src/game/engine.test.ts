@@ -141,6 +141,28 @@ describe("rules engine state machine", () => {
     expect(afterPeng.players.south.melds[0].tiles).toHaveLength(3);
   });
 
+  it("hosted robot claims an isolated honor Peng", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["red"],
+      southHand: ["red", "red"],
+    });
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+    const action = chooseRobotAction(response, "south");
+
+    expect(action).toEqual({ type: "peng", seat: "south" });
+  });
+
+  it("hosted robot passes a low-value Peng when the pair supports a sequence", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["4m", "5m", "5m", "6m"],
+    });
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+    const action = chooseRobotAction(response, "south");
+
+    expect(action).toEqual({ type: "pass", seat: "south" });
+  });
+
   it("claims open Kong and makes the responder draw a replacement next", () => {
     const { state, discard } = responseScenario({
       eastHand: ["5m"],

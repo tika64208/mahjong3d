@@ -611,6 +611,33 @@ function ResponseCue({ responseCue }: { responseCue?: ResponseCueView }) {
   );
 }
 
+function TileContactShadow({
+  isStanding,
+  dimmed,
+  lifted,
+  hovered,
+}: {
+  isStanding: boolean;
+  dimmed: boolean;
+  lifted: number;
+  hovered: boolean;
+}) {
+  const skin = useSceneSkin();
+  const shadowY = isStanding ? -TILE_DEPTH / 2 - 0.011 : -TILE_HEIGHT / 2 - 0.011;
+  const shadowWidth = TILE_WIDTH * (isStanding ? 0.96 : 1.08) + lifted * 0.42;
+  const shadowDepth = (isStanding ? TILE_HEIGHT * 1.35 : TILE_DEPTH * 1.02) + lifted * 0.34;
+  const baseOpacity = isStanding ? 0.18 : 0.2;
+  const opacity = Math.max(0.06, (baseOpacity + (hovered ? 0.04 : 0) - lifted * 0.24) * (dimmed ? 0.62 : 1));
+  const color = skin.id === "real-blue" ? "#061a12" : "#020d09";
+
+  return (
+    <mesh position={[0, shadowY, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[shadowWidth, shadowDepth, 1]}>
+      <circleGeometry args={[0.5, 48]} />
+      <meshBasicMaterial color={color} transparent opacity={opacity} depthWrite={false} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
+    </mesh>
+  );
+}
+
 const TileMesh = memo(function TileMesh({
   tile,
   faceUp,
@@ -723,6 +750,7 @@ const TileMesh = memo(function TileMesh({
           <meshBasicMaterial ref={cueMaterialRef} color={selected ? "#fff0a6" : "#f7d75d"} transparent opacity={0.16} depthWrite={false} />
         </mesh>
       )}
+      <TileContactShadow isStanding={isStanding} dimmed={dimmed} lifted={lifted} hovered={hovered} />
       <mesh castShadow receiveShadow>
         <primitive object={bodyGeometry} attach="geometry" />
         <meshStandardMaterial color={skin.colors.tileSide} roughness={0.58} metalness={0.025} transparent opacity={dimmed ? 0.62 : 1} />

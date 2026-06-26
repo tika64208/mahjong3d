@@ -109,6 +109,7 @@ The current implementation supports:
 - Rounded 3D Mahjong tile bodies with ivory side faces and separate face panels
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
 - Hidden tiles and walls include colored back-wrap side bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
+- Soft per-tile contact shadows under hands, discards, melds, and wall tiles so pieces feel seated on the table
 - Real-table-style double-layer Mahjong wall layout using compact two-tile stacks
 - Wall trays with dark recessed bases, trim rails, end-stop blocks, and soft shadows under each remaining wall segment
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
@@ -436,6 +437,7 @@ Completed:
 - Rounded 3D Mahjong tile bodies with ivory side faces and separate face panels
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
 - Hidden tiles and walls include colored back-wrap side bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
+- Soft per-tile contact shadows under hands, discards, melds, and wall tiles so pieces feel seated on the table
 - Real-table-style double-layer Mahjong wall layout using compact two-tile stacks
 - Wall trays with dark recessed bases, trim rails, end-stop blocks, and soft shadows under each remaining wall segment
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents

@@ -122,7 +122,7 @@ The current implementation supports:
 - Recessed rail cup holders / small storage wells on the table frame corners
 - Central automatic-table control disk with raised buttons, rounded 3D dice pips, dealer wind-position lights, transparent dice well cover, blue LED glow, and screw heads
 - Mahjong skin manager with selectable texture collections, currently including `翡翠金边` and a real-table-inspired `蓝背实战` set
-- `蓝背实战` skin now swaps the whole table look: light automatic-table frame, silver-gray trim, brighter room lighting, green felt, blue tile backs, and a central automatic Mahjong console
+- `蓝背实战` skin now swaps the whole table look: light automatic-table frame, silver-gray trim, brighter room lighting, green felt, molded blue-plastic tile backs, and a central automatic Mahjong console
 
 Full Longyan scoring and some rule-preset edge cases are still in progress.
 
@@ -451,7 +451,7 @@ Completed:
 - Recessed rail cup holders / small storage wells on the table frame corners
 - Central automatic-table control disk with raised buttons, rounded 3D dice pips, dealer wind-position lights, transparent dice well cover, blue LED glow, and screw heads
 - Selectable Mahjong skin sets for switching table felt, tile-back texture, and tile material colors from the HUD
-- Real-table skin package with light machine-table frame textures, silver trim textures, brighter lighting, and a central control/dice console
+- Real-table skin package with light machine-table frame textures, silver trim textures, molded blue-plastic tile-back base / normal / roughness maps, brighter lighting, and a central control/dice console
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table
 - Debug reveal toggle for robot private hands and concealed Kongs
 - README

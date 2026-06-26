@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [react()],
   base: "./",
   build: {
+    assetsInlineLimit: 0,
     chunkSizeWarningLimit: 750,
     rollupOptions: {
       output: {

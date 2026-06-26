@@ -69,7 +69,7 @@ Initial state machine scope:
 - `discard`
 - `drawn`
 
-Later iterations will expand the MVP settlement model into the complete Longyan scoring table and add advanced Longyan gold variants such as You Jin.
+Later iterations will expand the MVP win/draw/Kong settlement model into the complete Longyan scoring table and add advanced Longyan gold variants such as You Jin.
 
 ## 4. Robot Strategy
 
@@ -212,7 +212,7 @@ Completed:
 - Real state-driven table instead of hardcoded mock state.
 - Per-seat hosting badges and toggles in the HUD seat cards.
 - Compact action history chips in the HUD log.
-- Rules engine loop for deal, flower replacement, gold reveal, White dragon replacement in win checks, draw, discard, Hu, Peng, Kong, added-Kong lockout after passed open Kong, three-gold instant Hu, opening Qiang Jin, rob-kong response, MVP settlement, and next round.
+- Rules engine loop for deal, flower replacement, gold reveal, White dragon replacement in win checks, draw, discard, Hu, Peng, Kong, added-Kong lockout after passed open Kong, MVP Kong scoring, three-gold instant Hu, opening Qiang Jin, rob-kong response, MVP settlement, and next round.
 - HUD support for a visible gold tile indicator and adjustable hosted robot speed.
 - HUD scenario switcher for deterministic response, self-Hu, three-gold, Qiang Jin, rob-kong, and wall-draw demos while preserving shareable URL parameters.
 - Replay import/export helpers for seed-based deterministic action traces.
@@ -223,6 +223,6 @@ Completed:
 
 In progress:
 
-- Full Longyan scoring table beyond the MVP settlement model.
+- Full Longyan scoring table beyond the MVP win/draw/Kong settlement model.
 - Better robot Kong strategy and defensive passing rules.
 - Higher-fidelity 3D assets and animations.

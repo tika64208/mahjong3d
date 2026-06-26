@@ -49,12 +49,13 @@ The current implementation supports:
 - Basic Peng, open Kong, concealed Kong, and added Kong claims
 - Added-Kong lockout after passing an available open Kong by choosing Peng
 - Rob-kong Hu response after added Kong
+- MVP Kong scoring for open Kong, concealed Kong, and added Kong
 - Human response popup with countdown auto-pass
 - Click-selectable 3D hand tiles for human discard
 - Deterministic response demo scenario
 - In-HUD deterministic scenario switcher
 - Replay import/export helpers for deterministic action traces
-- MVP score settlement, dealer continuation, dealer rotation, and next-round flow
+- MVP win/draw/Kong score settlement, dealer continuation, dealer rotation, and next-round flow
 - Full robot hosting
 - Per-seat hosting status badges and toggles
 - Robot discard heuristic that preserves sequences, pairs, triplets, and gold while preferring safer public-visible discards
@@ -229,6 +230,7 @@ Completed:
 - Basic Peng, open Kong, concealed Kong, and added Kong actions
 - Added-Kong lockout after passing an available open Kong by choosing Peng
 - Rob-kong Hu response after added Kong
+- MVP Kong scoring for open Kong, concealed Kong, and added Kong
 - State-driven UI
 - Full-hosting step flow
 - Per-seat hosting status badges and toggles
@@ -236,7 +238,7 @@ Completed:
 - In-HUD deterministic scenario switcher
 - Deterministic wall-draw settlement scenario
 - Replay import/export helpers for deterministic action traces
-- MVP score settlement and next-round flow
+- MVP win/draw/Kong score settlement and next-round flow
 - Visible gold tile indicator
 - Hosted robot speed controls
 - Compact action history chips

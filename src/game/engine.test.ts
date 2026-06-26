@@ -188,6 +188,10 @@ describe("rules engine state machine", () => {
     expect(afterKong.currentSeat).toBe("south");
     expect(afterKong.players.south.melds[0]).toMatchObject({ type: "openKong", fromSeat: "east" });
     expect(afterKong.players.south.melds[0].tiles).toHaveLength(4);
+    expect(afterKong.players.east.score).toBe(118);
+    expect(afterKong.players.south.score).toBe(100);
+    expect(afterKong.players.west.score).toBe(103);
+    expect(afterKong.players.north.score).toBe(87);
   });
 
   it("claims concealed Kong from the active concealed tiles", () => {
@@ -207,6 +211,10 @@ describe("rules engine state machine", () => {
     expect(afterKong.players.east.melds[0]).toMatchObject({ type: "concealedKong" });
     expect(afterKong.players.east.melds[0].tiles).toHaveLength(4);
     expect(afterKong.players.east.hand.filter((tile) => tile.rank === 5 && tile.suit === "wan")).toHaveLength(0);
+    expect(afterKong.players.east.score).toBe(132);
+    expect(afterKong.players.south.score).toBe(92);
+    expect(afterKong.players.west.score).toBe(100);
+    expect(afterKong.players.north.score).toBe(84);
   });
 
   it("upgrades Peng to added Kong and makes the player draw a replacement next", () => {
@@ -245,6 +253,10 @@ describe("rules engine state machine", () => {
     expect(afterKong.players.south.melds[0]).toMatchObject({ type: "openKong", fromSeat: "east" });
     expect(afterKong.players.south.melds[0].tiles).toHaveLength(4);
     expect(afterKong.players.south.hand.filter((tile) => tile.rank === 5 && tile.suit === "wan")).toHaveLength(0);
+    expect(afterKong.players.east.score).toBe(118);
+    expect(afterKong.players.south.score).toBe(100);
+    expect(afterKong.players.west.score).toBe(103);
+    expect(afterKong.players.north.score).toBe(87);
   });
 
   it("prevents added Kong after passing an available open Kong by choosing Peng", () => {
@@ -295,6 +307,10 @@ describe("rules engine state machine", () => {
     expect(robWindow.currentSeat).toBe("west");
     expect(robWindow.pendingAddedKong).toMatchObject({ seat: "south", meldId: legalKong.meldId });
     expect(robWindow.players.south.melds[0]).toMatchObject({ type: "peng" });
+    expect(robWindow.players.east.score).toBe(120);
+    expect(robWindow.players.south.score).toBe(96);
+    expect(robWindow.players.west.score).toBe(104);
+    expect(robWindow.players.north.score).toBe(88);
     expect(getLegalActions(robWindow).map((action) => action.label)).toEqual(["胡", "过"]);
 
     const afterHu = reduceGame(robWindow, { type: "hu", seat: "west" });
@@ -333,6 +349,10 @@ describe("rules engine state machine", () => {
     expect(afterPass.players.south.melds[0]).toMatchObject({ type: "openKong", fromSeat: "east" });
     expect(afterPass.players.south.melds[0].tiles).toHaveLength(4);
     expect(afterPass.players.south.hand.filter((tile) => tile.rank === 5 && tile.suit === "wan")).toHaveLength(0);
+    expect(afterPass.players.east.score).toBe(118);
+    expect(afterPass.players.south.score).toBe(100);
+    expect(afterPass.players.west.score).toBe(103);
+    expect(afterPass.players.north.score).toBe(87);
   });
 
   it("claims Hu from a discard and ends the round", () => {

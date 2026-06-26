@@ -349,9 +349,17 @@ System responsibilities:
 - Detect added kong from an existing Peng plus the fourth tile.
 - Reject any Kong that uses gold as a normal tile.
 - On successful Kong, move tiles to the correct meld area.
-- Apply Kong score if scoring is active.
+- Apply MVP Kong score immediately: open Kong and added Kong use the open-Kong table; concealed Kong doubles it.
 - Draw a replacement tile after Kong.
 - For added Kong, open a rob-kong response window for other players.
+
+MVP Kong score table:
+
+- Open Kong by dealer: each non-dealer pays 2 points.
+- Open Kong by non-dealer: dealer pays 2 points; each other non-dealer pays 1 point.
+- Concealed Kong uses the same payer table and doubles every payment.
+- Added Kong is scored as open Kong after the rob-kong response window is passed.
+- If an added Kong is robbed, no Kong score is applied for that attempted added Kong.
 
 Current player responsibilities:
 
@@ -436,7 +444,7 @@ System responsibilities:
 
 - Remove three matching tiles from the responding player's hand.
 - Move the claimed discard into that player's public open Kong meld.
-- Apply Kong score if scoring is active.
+- Apply MVP Kong score immediately after a successful open Kong.
 - Draw a replacement tile.
 - Continue with flower, win, Kong, or discard checks.
 
@@ -483,7 +491,7 @@ System responsibilities:
 
 - End the round when the wall reaches the configured draw threshold.
 - Reveal or summarize hands as needed.
-- Settle existing flower and Kong scores if active.
+- Preserve previously applied Kong scores and settle the draw without additional win deltas.
 - Determine dealer continuation.
 - Offer next round.
 
@@ -612,7 +620,7 @@ The MVP is acceptable when:
 - Rob Kong
 - Seven pairs
 - Improved robot discard strategy
-- Score settlement
+- Win, draw, and MVP Kong score settlement
 
 ### Iteration 3
 
@@ -627,6 +635,6 @@ These details need confirmation before final implementation:
 
 - Whether the MVP should support discard win immediately or focus on self-draw first.
 - Exact treatment when the gold indicator is a flower.
-- Exact scoring table for the first deployed version.
+- Final confirmation of the complete Longyan scoring table beyond the MVP win/draw/Kong model.
 - Whether hidden robot hands should be revealable in a demo/debug mode.
 - Whether advanced Longyan variants should be selectable as rule presets.

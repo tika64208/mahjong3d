@@ -569,6 +569,25 @@ function buildWinDeltas(winner: Seat, winType: WinType, basePoints: number, disc
   });
 }
 
+function applyKongScore(state: GameState, konger: Seat, kongType: "openKong" | "concealedKong"): GameState {
+  return applyScoreDeltas(state, buildKongDeltas(konger, state.dealer, kongType));
+}
+
+function buildKongDeltas(konger: Seat, dealer: Seat, kongType: "openKong" | "concealedKong"): ScoreDelta[] {
+  const multiplier = kongType === "concealedKong" ? 2 : 1;
+  const label = kongType === "concealedKong" ? "暗杠" : "明杠";
+  let income = 0;
+
+  const deltas = SEAT_ORDER.map((seat) => {
+    if (seat === konger) return { seat, delta: 0, reason: `${label}收入` };
+    const payment = (konger === dealer || seat === dealer ? 2 : 1) * multiplier;
+    income += payment;
+    return { seat, delta: -payment, reason: `${label}支付` };
+  });
+
+  return deltas.map((delta) => (delta.seat === konger ? { ...delta, delta: income } : delta));
+}
+
 function winReason(winType: WinType, income: boolean): string {
   if (winType === "threeGold") return income ? "三金倒收入" : "三金倒支付";
   if (winType === "qiangJin") return income ? "抢金收入" : "抢金支付";
@@ -920,16 +939,20 @@ function claimOpenKong(state: GameState, seat: Seat): GameState {
     fromSeat: discard.fromSeat,
   };
 
-  const next = updatePlayer(
-    {
-      ...state,
-      lastDiscard: undefined,
-      pendingResponses: [],
-      currentSeat: seat,
-      phase: "draw",
-    },
+  const next = applyKongScore(
+    updatePlayer(
+      {
+        ...state,
+        lastDiscard: undefined,
+        pendingResponses: [],
+        currentSeat: seat,
+        phase: "draw",
+      },
+      seat,
+      (nextPlayer) => normalizeHand({ ...nextPlayer, hand, melds: [...nextPlayer.melds, meld] }),
+    ),
     seat,
-    (nextPlayer) => normalizeHand({ ...nextPlayer, hand, melds: [...nextPlayer.melds, meld] }),
+    "openKong",
   );
   return log(next, `${seatLabelForLog(seat)}：公杠 ${tileLabel(discard.tile)}。`);
 }
@@ -956,14 +979,18 @@ function claimConcealedKong(state: GameState, seat: Seat, tileIds: string[]): Ga
     tiles: claimed,
   };
 
-  const next = updatePlayer(
-    {
-      ...state,
-      currentSeat: seat,
-      phase: "draw",
-    },
+  const next = applyKongScore(
+    updatePlayer(
+      {
+        ...state,
+        currentSeat: seat,
+        phase: "draw",
+      },
+      seat,
+      (playerState) => ({ ...nextPlayer, melds: [...playerState.melds, meld] }),
+    ),
     seat,
-    (playerState) => ({ ...nextPlayer, melds: [...playerState.melds, meld] }),
+    "concealedKong",
   );
   return log(next, `${seatLabelForLog(seat)}：暗杠 ${tileLabel(baseTile)}。`);
 }
@@ -1027,16 +1054,20 @@ function finalizeAddedKong(state: GameState, seat: Seat, meldId: string, tileId:
       : candidate,
   );
 
-  const next = updatePlayer(
-    {
-      ...state,
-      currentSeat: seat,
-      phase: "draw",
-      pendingResponses: [],
-      pendingAddedKong: undefined,
-    },
+  const next = applyKongScore(
+    updatePlayer(
+      {
+        ...state,
+        currentSeat: seat,
+        phase: "draw",
+        pendingResponses: [],
+        pendingAddedKong: undefined,
+      },
+      seat,
+      (playerState) => normalizeHand({ ...playerState, hand: nextPlayer.hand, drawnTile: nextPlayer.drawnTile, melds: nextMelds }),
+    ),
     seat,
-    (playerState) => normalizeHand({ ...playerState, hand: nextPlayer.hand, drawnTile: nextPlayer.drawnTile, melds: nextMelds }),
+    "openKong",
   );
   return log(next, `${seatLabelForLog(seat)}：${logAction} ${tileLabel(addedTile)}。`);
 }

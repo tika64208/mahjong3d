@@ -907,7 +907,17 @@ function TileGrid({
     <>
       {tiles.map((tile, index) => {
         const position = gridPosition(origin, colStep, rowStep, index);
-        return <TileMesh key={tile.id} tile={tile} position={position} rotationY={rotationY} faceUp scale={0.88} />;
+        const jitter = discardPlacementJitter(tile, index, colStep, rowStep);
+        return (
+          <TileMesh
+            key={tile.id}
+            tile={tile}
+            position={[position[0] + jitter.offset[0], position[1], position[2] + jitter.offset[2]]}
+            rotationY={rotationY + jitter.rotation}
+            faceUp
+            scale={0.88}
+          />
+        );
       })}
       {pendingTile && <PendingDiscardTile tile={pendingTile} position={gridPosition(origin, colStep, rowStep, tiles.length)} rotationY={rotationY} />}
     </>
@@ -922,6 +932,29 @@ function gridPosition(origin: Vec3, colStep: Vec3, rowStep: Vec3, index: number)
     origin[1],
     origin[2] + colStep[2] * col + rowStep[2] * row,
   ];
+}
+
+function stableUnit(seed: string, salt: number) {
+  let hash = 2166136261 ^ salt;
+  for (let index = 0; index < seed.length; index += 1) {
+    hash ^= seed.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return ((hash >>> 0) % 2001) / 1000 - 1;
+}
+
+function discardPlacementJitter(tile: ViewTile, index: number, colStep: Vec3, rowStep: Vec3) {
+  const seed = `${tile.id}:${tile.label}:${index}`;
+  const colLength = Math.hypot(colStep[0], colStep[2]) || 1;
+  const rowLength = Math.hypot(rowStep[0], rowStep[2]) || 1;
+  const colUnit: Vec3 = [colStep[0] / colLength, 0, colStep[2] / colLength];
+  const rowUnit: Vec3 = [rowStep[0] / rowLength, 0, rowStep[2] / rowLength];
+  const alongCol = stableUnit(seed, 11) * 0.018;
+  const alongRow = stableUnit(seed, 29) * 0.014;
+  return {
+    offset: [colUnit[0] * alongCol + rowUnit[0] * alongRow, 0, colUnit[2] * alongCol + rowUnit[2] * alongRow] as Vec3,
+    rotation: stableUnit(seed, 47) * 0.036,
+  };
 }
 
 function DiscardZoneMat({

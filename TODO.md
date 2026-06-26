@@ -102,6 +102,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The main-player hand now stands upright on a physical rack, and all private-hand rows sit on table-matched hand rails with per-tile slot grooves.
 - Hidden tiles and wall stacks now include colored tile-back side bands and thin ivory/blue side layer seams, making blue-backed skins read closer to real layered Mahjong tiles.
 - Hands, discards, melds, and wall tiles now render posture-aware soft contact shadows so tiles feel seated on the table.
+- Discarded tiles now use deterministic micro-offsets and tiny yaw variation so public rivers look hand-placed while staying compact.
 - The visual wall now renders as compact double-layer two-tile stacks, matching the common real-table wall structure.
 - Wall stacks now sit on length-aware recessed trays with trim rails, end-stop blocks, and soft shadow bases.
 - The 3D table now includes felt guide lines for wall lanes, center discard boundaries, and corner alignment ticks.

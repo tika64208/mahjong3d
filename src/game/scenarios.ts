@@ -444,6 +444,47 @@ export function createEastTripleYouDemoGame(): GameState {
   };
 }
 
+export function createEastDoubleYouHuDemoGame(): GameState {
+  return createEastYouJinHuDemoGame(2, "系统：双游结算演示，东家已双游，可直接胡牌。");
+}
+
+export function createEastTripleYouHuDemoGame(): GameState {
+  return createEastYouJinHuDemoGame(3, "系统：三游结算演示，东家已三游，可直接胡牌。");
+}
+
+function createEastYouJinHuDemoGame(level: 2 | 3, logText: string): GameState {
+  const deck = createLongyanDeck();
+  const goldTile = takeTileByCode(deck, "red");
+  const eastTiles = ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red"].map((code) =>
+    takeTileByCode(deck, code),
+  );
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+  return {
+    ...state,
+    goldTile,
+    goldIndicator: goldTile,
+    phase: "dealerDiscard",
+    currentSeat: "east",
+    youJin: { seat: "east", level },
+    pendingResponses: [],
+    pendingSpecialWins: [],
+    lastDiscard: undefined,
+    logs: [{ id: state.step + 1, text: logText }],
+    players: {
+      ...state.players,
+      east: {
+        ...state.players.east,
+        hand: sortTiles(eastTiles),
+        drawnTile: undefined,
+        melds: [],
+        discards: [],
+        hosted: false,
+      },
+    },
+  };
+}
+
 export function createEastFlowerKongDemoGame(): GameState {
   const deck = createLongyanDeck();
   const spring = takeTileByCode(deck, "spring");

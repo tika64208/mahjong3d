@@ -72,6 +72,8 @@ The current implementation supports:
 - Deterministic added-Kong scoring demo scenario
 - Deterministic Double You upgrade demo scenario
 - Deterministic Triple You upgrade demo scenario
+- Deterministic Double You Hu settlement demo scenario
+- Deterministic Triple You Hu settlement demo scenario
 - Deterministic flower Kong scoring demo scenario
 - Deterministic gold-flower reroll demo scenario
 - Replay import/export helpers for deterministic action traces
@@ -149,7 +151,7 @@ Then open:
 http://localhost:5173/
 ```
 
-The right-side HUD includes an `演示场景` switcher for the normal round, response window, Peng, open Kong, self-Hu, seven-pairs Hu, gold-completed seven-pairs Hu, concealed Kong, added Kong, You Jin, Double You, Triple You, flower Kong, gold-flower reroll, three-gold, Qiang Jin, rob-kong, and wall-draw demos.
+The right-side HUD includes an `演示场景` switcher for the normal round, response window, Peng, open Kong, self-Hu, seven-pairs Hu, gold-completed seven-pairs Hu, concealed Kong, added Kong, You Jin, Double You, Triple You, Double You Hu, Triple You Hu, flower Kong, gold-flower reroll, three-gold, Qiang Jin, rob-kong, and wall-draw demos.
 
 To open the deterministic response-window demo:
 
@@ -221,6 +223,18 @@ To open a deterministic Triple You upgrade demo:
 
 ```text
 http://localhost:5173/?scenario=east-triple-you
+```
+
+To open a deterministic Double You Hu settlement demo:
+
+```text
+http://localhost:5173/?scenario=east-double-you-hu
+```
+
+To open a deterministic Triple You Hu settlement demo:
+
+```text
+http://localhost:5173/?scenario=east-triple-you-hu
 ```
 
 To open a deterministic flower Kong scoring demo:
@@ -347,6 +361,8 @@ Completed:
 - Deterministic added-Kong scoring demo scenario
 - Deterministic Double You upgrade demo scenario
 - Deterministic Triple You upgrade demo scenario
+- Deterministic Double You Hu settlement demo scenario
+- Deterministic Triple You Hu settlement demo scenario
 - Deterministic flower Kong scoring demo scenario
 - Deterministic gold-flower reroll demo scenario
 - Deterministic wall-draw settlement scenario

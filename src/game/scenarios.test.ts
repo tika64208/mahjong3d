@@ -4,6 +4,7 @@ import {
   createEastAddedKongDemoGame,
   createEastConcealedKongDemoGame,
   createEastDoubleYouDemoGame,
+  createEastDoubleYouHuDemoGame,
   createEastFlowerKongDemoGame,
   createEastGoldSevenPairsDemoGame,
   createEastOpenKongDemoGame,
@@ -15,6 +16,7 @@ import {
   createEastSelfHuDemoGame,
   createEastThreeGoldDemoGame,
   createEastTripleYouDemoGame,
+  createEastTripleYouHuDemoGame,
   createEastYouJinDemoGame,
   createGoldFlowerRerollDemoGame,
   createWallDrawDemoGame,
@@ -232,6 +234,36 @@ describe("deterministic demo scenarios", () => {
 
     expect(upgraded.youJin).toEqual({ seat: "east", level: 3 });
     expect(upgraded.phase).toBe("draw");
+  });
+
+  it("creates an East Double You Hu settlement scenario", () => {
+    const state = createEastDoubleYouHuDemoGame();
+    const labels = getLegalActions(state).map((action) => action.label);
+
+    expect(state.phase).toBe("dealerDiscard");
+    expect(state.currentSeat).toBe("east");
+    expect(state.youJin).toEqual({ seat: "east", level: 2 });
+    expect(labels).toContain("胡");
+
+    const afterHu = reduceGame(state, { type: "hu", seat: "east" });
+
+    expect(afterHu.settlement).toMatchObject({ type: "win", winner: "east", winType: "doubleYou", basePoints: 8 });
+    expect(afterHu.settlement?.summary).toContain("双游");
+  });
+
+  it("creates an East Triple You Hu settlement scenario", () => {
+    const state = createEastTripleYouHuDemoGame();
+    const labels = getLegalActions(state).map((action) => action.label);
+
+    expect(state.phase).toBe("dealerDiscard");
+    expect(state.currentSeat).toBe("east");
+    expect(state.youJin).toEqual({ seat: "east", level: 3 });
+    expect(labels).toContain("胡");
+
+    const afterHu = reduceGame(state, { type: "hu", seat: "east" });
+
+    expect(afterHu.settlement).toMatchObject({ type: "win", winner: "east", winType: "tripleYou", basePoints: 16 });
+    expect(afterHu.settlement?.summary).toContain("三游");
   });
 
   it("creates an East flower-Kong scenario that scores after flower replacement", () => {

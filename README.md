@@ -42,7 +42,7 @@ The current implementation supports:
 - Gold reveal
 - White dragon replacement for the original gold tile in win checks
 - Draw and discard loop
-- Basic standard-hand and seven-pairs Hu detection
+- Basic standard-hand and seven-pairs Hu detection with pattern-tagged settlement
 - Gold wildcard win checks, including edge-wait sequence completion
 - Three-gold instant Hu
 - Opening Qiang Jin instant win
@@ -243,6 +243,7 @@ Completed:
 - Procedural table material and lighting pass
 - Rules engine skeleton
 - Basic Hu detection
+- Pattern-tagged standard and seven-pairs Hu settlement
 - Gold wildcard edge-wait sequence coverage
 - Three-gold instant Hu
 - Opening Qiang Jin instant win

@@ -561,6 +561,24 @@ describe("rules engine state machine", () => {
     expect(afterHu.players.north.score).toBe(86);
   });
 
+  it("records seven-pairs as the winning pattern in settlement", () => {
+    const { state } = responseScenario({
+      eastHand: ["1m", "1m", "2m", "2m", "3p", "3p", "4p", "4p", "5s", "5s", "east", "east", "white", "white"],
+      southHand: [],
+    });
+
+    const afterHu = reduceGame(state, { type: "hu", seat: "east" });
+
+    expect(afterHu.phase).toBe("roundEnded");
+    expect(afterHu.settlement).toMatchObject({
+      type: "win",
+      winner: "east",
+      winType: "selfDraw",
+      winPattern: "sevenPairs",
+    });
+    expect(afterHu.settlement?.summary).toContain("七对自摸");
+  });
+
   it("allows three-gold instant Hu from a non-standard active hand", () => {
     const state = robotDiscardScenario({
       eastHand: ["red", "red", "red", "1m", "4m", "7m", "2p", "5p", "8p", "1s", "4s", "7s", "east", "south"],

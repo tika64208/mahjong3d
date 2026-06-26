@@ -1,4 +1,4 @@
-import type { Meld, Tile } from "./types";
+import type { Meld, Tile, WinPattern } from "./types";
 import { isFlower, sameTileType } from "./tiles";
 
 type TilePattern = {
@@ -8,20 +8,27 @@ type TilePattern = {
   flower?: Tile["flower"];
 };
 
+export type WinAnalysis = { canWin: true; pattern: WinPattern } | { canWin: false };
+
 export function canWin(concealedTiles: Tile[], melds: Meld[] = [], goldTile?: Tile): boolean {
+  return analyzeWin(concealedTiles, melds, goldTile).canWin;
+}
+
+export function analyzeWin(concealedTiles: Tile[], melds: Meld[] = [], goldTile?: Tile): WinAnalysis {
   const tiles = concealedTiles.filter((tile) => !isFlower(tile));
   const completedMelds = melds.length;
   const requiredMelds = 4 - completedMelds;
 
-  if (requiredMelds < 0) return false;
-  if (tiles.length !== requiredMelds * 3 + 2) return false;
+  if (requiredMelds < 0) return { canWin: false };
+  if (tiles.length !== requiredMelds * 3 + 2) return { canWin: false };
 
   const goldCount = goldTile ? tiles.filter((tile) => sameTileType(tile, goldTile)).length : 0;
   const normalTiles = goldTile ? tiles.filter((tile) => !sameTileType(tile, goldTile)) : tiles;
   const counts = countTiles(normalTiles, goldTile);
 
-  if (completedMelds === 0 && canWinSevenPairs(counts, goldCount, tiles.length)) return true;
-  return canWinStandard(counts, goldCount, requiredMelds);
+  if (completedMelds === 0 && canWinSevenPairs(counts, goldCount, tiles.length)) return { canWin: true, pattern: "sevenPairs" };
+  if (canWinStandard(counts, goldCount, requiredMelds)) return { canWin: true, pattern: "standard" };
+  return { canWin: false };
 }
 
 export function hasThreeGold(concealedTiles: Tile[], goldTile?: Tile): boolean {

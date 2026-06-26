@@ -8,6 +8,8 @@ export type KongDrawType = "openKong" | "concealedKong" | "addedKong";
 
 export type WinType = "selfDraw" | "discard" | "robKong" | "threeGold" | "qiangJin" | "youJin" | "doubleYou" | "tripleYou";
 
+export type WinPattern = "standard" | "sevenPairs";
+
 export type FlowerKongSet = "season" | "plant";
 
 export type TileZone =
@@ -126,6 +128,7 @@ export type RoundSettlement = {
   type: "win" | "draw";
   winner?: Seat;
   winType?: WinType;
+  winPattern?: WinPattern;
   discarder?: Seat;
   basePoints: number;
   scoreDeltas: ScoreDelta[];

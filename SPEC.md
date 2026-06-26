@@ -71,7 +71,8 @@ The game uses 144 tiles:
 - Kong / Gang is allowed.
 - Flower replacement is required.
 - Gold tile reveal is required after opening flower replacement.
-- Winning checks must support standard meld-and-pair hands.
+- Winning checks must support standard meld-and-pair hands and seven-pairs hands.
+- Win settlement should preserve the detected win pattern for later scoring-table expansion.
 
 ### 4.4 Flower Replacement
 
@@ -650,7 +651,7 @@ The MVP is acceptable when:
 - Peng
 - Open Kong
 - Concealed Kong
-- Basic win detection
+- Basic standard and seven-pairs win detection
 - Robot hosting for all seats
 - 3D table and tile interaction
 

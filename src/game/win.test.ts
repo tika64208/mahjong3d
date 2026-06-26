@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createLongyanDeck } from "./tiles";
 import type { Tile } from "./types";
-import { canWin, canWinWithGoldPair, hasThreeGold } from "./win";
+import { analyzeWin, canWin, canWinWithGoldPair, hasThreeGold } from "./win";
 
 describe("winning hand detection", () => {
   it("accepts a standard four-melds-and-pair hand", () => {
@@ -14,6 +14,14 @@ describe("winning hand detection", () => {
     const hand = tiles(["1m", "1m", "2m", "2m", "3p", "3p", "4p", "4p", "5s", "5s", "east", "east", "white", "white"]);
 
     expect(canWin(hand)).toBe(true);
+  });
+
+  it("reports the winning pattern for standard and seven-pairs hands", () => {
+    const standard = tiles(["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "red"]);
+    const sevenPairs = tiles(["1m", "1m", "2m", "2m", "3p", "3p", "4p", "4p", "5s", "5s", "east", "east", "white", "white"]);
+
+    expect(analyzeWin(standard)).toEqual({ canWin: true, pattern: "standard" });
+    expect(analyzeWin(sevenPairs)).toEqual({ canWin: true, pattern: "sevenPairs" });
   });
 
   it("uses gold as wildcard for a missing sequence tile", () => {

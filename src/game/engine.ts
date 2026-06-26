@@ -14,11 +14,12 @@ import type {
   ScoreDelta,
   Seat,
   Tile,
+  WinPattern,
   WinType,
   YouJinLevel,
 } from "./types";
 import { createLongyanDeck, isFlower, nextSeat, sameTileType, SEAT_ORDER, sortTiles, tileLabel } from "./tiles";
-import { canWin, canWinWithGoldPair, hasThreeGold } from "./win";
+import { analyzeWin, canWin, canWinWithGoldPair, hasThreeGold } from "./win";
 
 const STARTING_SCORES: Record<Seat, number> = {
   east: 120,
@@ -529,14 +530,15 @@ function applyScoreDeltas(state: GameState, deltas: ScoreDelta[]): GameState {
   );
 }
 
-function settleWin(state: GameState, winner: Seat, winType: WinType, discarder?: Seat): GameState {
+function settleWin(state: GameState, winner: Seat, winType: WinType, discarder?: Seat, winPattern?: WinPattern): GameState {
   const dealerContinues = winner === state.dealer;
   const nextDealer = dealerContinues ? state.dealer : nextSeat(state.dealer);
   const basePoints = winBasePoints(winType);
   const scoreDeltas = buildWinDeltas(winner, winType, basePoints, discarder);
+  const patternPrefix = winPatternLabel(winPattern);
   const summary =
     winType === "selfDraw"
-      ? `${seatLabelForLog(winner)}自摸，${dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`}。`
+      ? `${seatLabelForLog(winner)}${patternPrefix}自摸，${dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`}。`
       : winType === "youJin" || winType === "doubleYou" || winType === "tripleYou"
         ? `${seatLabelForLog(winner)}${winTypeLabel(winType)}，${dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`}。`
       : winType === "threeGold"
@@ -544,16 +546,17 @@ function settleWin(state: GameState, winner: Seat, winType: WinType, discarder?:
       : winType === "qiangJin"
         ? `${seatLabelForLog(winner)}抢金，${dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`}。`
       : winType === "robKong"
-        ? `${seatLabelForLog(winner)}抢杠胡 ${discarder ? seatLabelForLog(discarder) : ""} 补杠，${
+        ? `${seatLabelForLog(winner)}${patternPrefix}抢杠胡 ${discarder ? seatLabelForLog(discarder) : ""} 补杠，${
             dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`
           }。`
-      : `${seatLabelForLog(winner)}胡 ${discarder ? seatLabelForLog(discarder) : ""} 点炮，${
+      : `${seatLabelForLog(winner)}${patternPrefix}胡 ${discarder ? seatLabelForLog(discarder) : ""} 点炮，${
           dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`
         }。`;
   const settlement: RoundSettlement = {
     type: "win",
     winner,
     winType,
+    winPattern,
     discarder,
     basePoints,
     scoreDeltas,
@@ -623,6 +626,11 @@ function winTypeLabel(winType: WinType): string {
   if (winType === "doubleYou") return "双游";
   if (winType === "tripleYou") return "三游";
   return "胡牌";
+}
+
+function winPatternLabel(winPattern?: WinPattern): string {
+  if (winPattern === "sevenPairs") return "七对";
+  return "";
 }
 
 function winTypeFromYouJinLevel(level: YouJinLevel): Extract<WinType, "youJin" | "doubleYou" | "tripleYou"> {
@@ -1052,7 +1060,8 @@ function claimHu(state: GameState, seat: Seat): GameState {
   }
   const youJinWin = !winningTile && state.youJin?.seat === seat ? state.youJin : undefined;
   const selfHuBlocked = !winningTile && blocksOtherSelfHuByYouJin(state, seat);
-  const standardWin = canWin(concealedTiles(player, winningTile), player.melds, state.goldTile);
+  const winAnalysis = analyzeWin(concealedTiles(player, winningTile), player.melds, state.goldTile);
+  const standardWin = winAnalysis.canWin;
   const threeGoldWin = !winningTile && hasThreeGold(concealedTiles(player), state.goldTile);
   if (selfHuBlocked && !threeGoldWin && !youJinWin) {
     return log(state, `${seatLabelForLog(seat)}：胡牌失败，双游/三游限制下不能普通自摸。`);
@@ -1070,7 +1079,8 @@ function claimHu(state: GameState, seat: Seat): GameState {
         : threeGoldWin
           ? "threeGold"
           : "selfDraw";
-  return log(settleWin(state, seat, winType, discarder), `${seatLabelForLog(seat)}：胡牌。`);
+  const winPattern = standardWin && (winType === "selfDraw" || winType === "discard" || winType === "robKong") ? winAnalysis.pattern : undefined;
+  return log(settleWin(state, seat, winType, discarder, winPattern), `${seatLabelForLog(seat)}：胡牌。`);
 }
 
 function claimPeng(state: GameState, seat: Seat): GameState {

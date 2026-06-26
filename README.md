@@ -52,6 +52,7 @@ The current implementation supports:
 - Kong-replacement self-Hu exceptions under Double You / Triple You restrictions
 - Self Hu and discard Hu state transitions
 - Discard response window for Hu / Peng / open Kong / Pass
+- Hu-prioritized discard response arbitration
 - Basic Peng, open Kong, concealed Kong, and added Kong claims
 - Added-Kong lockout after passing an available open Kong by choosing Peng
 - Rob-kong Hu response after added Kong
@@ -253,6 +254,7 @@ Completed:
 - Kong-replacement self-Hu exceptions under Double You / Triple You restrictions
 - White dragon replacement in win checks
 - Discard response window
+- Hu-prioritized discard response arbitration
 - Human response popup with countdown
 - Basic Peng, open Kong, concealed Kong, and added Kong actions
 - Added-Kong lockout after passing an available open Kong by choosing Peng

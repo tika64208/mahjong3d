@@ -962,13 +962,18 @@ function canQiangJin(state: GameState, seat: Seat): boolean {
 }
 
 function collectDiscardResponses(state: GameState, fromSeat: Seat, discarded: Tile): PendingResponse[] {
-  const responses: PendingResponse[] = [];
+  const huResponses: PendingResponse[] = [];
+  const claimResponses: PendingResponse[] = [];
   let seat = nextSeat(fromSeat);
   for (let offset = 0; offset < 3; offset += 1) {
     const player = state.players[seat];
     const actions: ResponseActionType[] = [];
 
-    if (!blocksOtherDiscardHuByYouJin(state, seat) && canWin(concealedTiles(player, discarded), player.melds, state.goldTile)) actions.push("hu");
+    if (!blocksOtherDiscardHuByYouJin(state, seat) && canWin(concealedTiles(player, discarded), player.melds, state.goldTile)) {
+      huResponses.push({ seat, actions: ["hu"] });
+      seat = nextSeat(seat);
+      continue;
+    }
 
     if (!isFlower(discarded) && !sameTileType(discarded, state.goldTile)) {
       const matchingCount = player.hand.filter((tile) => sameTileType(tile, discarded)).length;
@@ -976,10 +981,10 @@ function collectDiscardResponses(state: GameState, fromSeat: Seat, discarded: Ti
       if (!blocksOtherPengByYouJin(state, seat) && matchingCount >= 2) actions.push("peng");
     }
 
-    if (actions.length > 0) responses.push({ seat, actions });
+    if (actions.length > 0) claimResponses.push({ seat, actions });
     seat = nextSeat(seat);
   }
-  return responses;
+  return huResponses.length > 0 ? huResponses : claimResponses;
 }
 
 function collectRobKongResponses(state: GameState, fromSeat: Seat, addedTile: Tile): PendingResponse[] {

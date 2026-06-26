@@ -445,6 +445,7 @@ System responsibilities:
   1. Hu
   2. Gang
   3. Peng
+- If at least one player can Hu, only Hu responses are offered for that discard.
 - Chi is never offered.
 - Resolve ties according to seat order and selected rule variant.
 - If no one responds, commit the discard to the discarding player's discard pile and advance turn.
@@ -633,6 +634,7 @@ The MVP is acceptable when:
 - A player can perform legal Kongs.
 - A player can discard.
 - Other players can respond to a discard.
+- Hu responses take priority over Peng and Gang claims on the same discard.
 - The game can detect at least standard winning hands.
 - Four hosted robots can complete a round without human input.
 - The 3D table visibly shows hands, wall, flowers, melds, and discards.

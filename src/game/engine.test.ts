@@ -245,6 +245,21 @@ describe("rules engine state machine", () => {
     expect(getLegalActions(response).map((action) => action.label)).toEqual(["碰", "过"]);
   });
 
+  it("prioritizes Hu responses over lower-priority Peng and open Kong claims", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["5m", "5m", "5m"],
+      westHand: ["3m", "4m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "red"],
+    });
+
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+
+    expect(response.phase).toBe("discardResponse");
+    expect(response.currentSeat).toBe("west");
+    expect(response.pendingResponses).toEqual([{ seat: "west", actions: ["hu"] }]);
+    expect(getLegalActions(response).map((action) => action.label)).toEqual(["胡", "过"]);
+  });
+
   it("claims Peng and makes the responder discard next", () => {
     const { state, discard } = responseScenario({
       eastHand: ["5m"],

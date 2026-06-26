@@ -33,14 +33,13 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Animate dealing tiles from wall to player hands.
 - Animate flower replacement.
 - Animate gold tile reveal.
-- Animate Peng, Kong, discard, and Hu actions.
+- Replace the lightweight action-cue animation with full tile movement for Peng, Kong, discard, and Hu actions.
 - Add richer playable tile affordances for invalid actions.
 
 ### UI/HUD Improvements
 
 - Refine side panels toward a premium game-table HUD style.
 - Keep action buttons compact and icon-led.
-- Add optional debug toggle to reveal robot private hands.
 
 ### Engineering Follow-Ups
 

@@ -66,6 +66,8 @@ The current implementation supports:
 - Compact action history chips
 - Visible gold tile indicator
 - Animated current-player table focus ring
+- Animated 3D action cue for draw, discard, Peng, Kong, Hu, and Pass feedback
+- Debug reveal toggle for robot private hands and concealed Kongs
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
 - Procedural table felt, wood grain, brushed gold trim, and focused table lighting
 
@@ -243,6 +245,8 @@ Completed:
 - Hosted robot speed controls
 - Compact action history chips
 - Animated current-player table focus ring
+- Animated 3D action cue for major game actions
+- Debug reveal toggle for robot private hands and concealed Kongs
 - README
 - Screenshot
 - Test framework setup

@@ -108,7 +108,7 @@ Responsibilities:
 
 - Convert tile codes into Chinese display labels.
 - Mark tiles as `normal`, `gold`, or `flower`.
-- Hide robot private hands unless debug reveal is enabled.
+- Preserve private hand data so the 3D layer can render it face down or reveal it in debug mode.
 - Preserve public visibility for discards, flowers, Peng, and Kongs.
 - Provide compact player summaries for HUD cards.
 
@@ -124,6 +124,7 @@ Responsibilities:
 - Represent private tiles face down when they are not visible to the current viewer.
 - Represent concealed Kongs as semi-public covered sets.
 - Render current player focus.
+- Render lightweight action-cue feedback for draw, discard, Peng, Kong, Hu, and Pass events.
 - Support later animation hooks for dealing, flower replacement, gold reveal, Peng, Kong, discard, and Hu.
 
 The current implementation uses generated tile textures, procedural table felt, procedural wood grain, brushed gold trim, and focused table lighting. The visual backlog tracks future GLB models, authored PBR materials, carved tile backs, and higher-fidelity animation.
@@ -218,6 +219,8 @@ Completed:
 - Replay import/export helpers for seed-based deterministic action traces.
 - Static deployment check script for GitLab Pages readiness.
 - Animated current-player focus ring rendered on the 3D table.
+- Animated 3D action cue for major game events.
+- Debug reveal control for robot private hands and concealed Kongs.
 - Robot discard heuristic that uses public discards and public melds as a simple safety signal, while protecting gold-related White replacement value.
 - Conservative robot Peng heuristic that can pass low-value sequence-supporting Peng claims.
 

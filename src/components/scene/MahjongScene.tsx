@@ -251,6 +251,65 @@ function makeLabelTexture(text: string, accent = "#f6e8b8") {
   return texture;
 }
 
+function actionCueFromLog(log?: string): { label: string; accent: string } | undefined {
+  if (!log) return undefined;
+  if (log.includes("胡") || log.includes("三金倒") || log.includes("抢金")) return { label: "胡", accent: "#ffe37d" };
+  if (log.includes("公杠") || log.includes("暗杠") || log.includes("补杠") || log.includes("抢杠")) return { label: "杠", accent: "#f1c45f" };
+  if (log.includes("碰")) return { label: "碰", accent: "#87e5bd" };
+  if (log.includes("打出")) return { label: "出", accent: "#f39a7d" };
+  if (log.includes("摸牌") || log.includes("补花") || log.includes("翻金")) return { label: "流", accent: "#9dd7ff" };
+  if (log.includes("过")) return { label: "过", accent: "#d6d0bf" };
+  return { label: "系", accent: "#f6e8b8" };
+}
+
+function ActionCue({ latestLog, latestLogId }: { latestLog?: string; latestLogId?: number }) {
+  const groupRef = useRef<Group>(null);
+  const materialRef = useRef<MeshBasicMaterial>(null);
+  const ringRef = useRef<MeshBasicMaterial>(null);
+  const startTimeRef = useRef(0);
+  const cue = useMemo(() => actionCueFromLog(latestLog), [latestLog]);
+  const texture = useMemo(() => (cue ? makeLabelTexture(cue.label, cue.accent) : undefined), [cue]);
+
+  useEffect(() => {
+    startTimeRef.current = 0;
+  }, [latestLogId]);
+
+  useEffect(() => {
+    return () => texture?.dispose();
+  }, [texture]);
+
+  useFrame(({ clock }) => {
+    if (!cue) return;
+    if (startTimeRef.current === 0) startTimeRef.current = clock.elapsedTime;
+    const age = clock.elapsedTime - startTimeRef.current;
+    const fade = Math.max(0, 1 - age / 1.8);
+    const lift = Math.sin(Math.min(age, 0.8) * Math.PI) * 0.08;
+    const scale = 0.84 + Math.min(age * 2.4, 1) * 0.22;
+
+    if (groupRef.current) {
+      groupRef.current.position.y = 0.18 + lift;
+      groupRef.current.scale.setScalar(scale);
+    }
+    if (materialRef.current) materialRef.current.opacity = fade * 0.92;
+    if (ringRef.current) ringRef.current.opacity = fade * 0.38;
+  });
+
+  if (!cue || !texture) return null;
+
+  return (
+    <group ref={groupRef} position={[0, 0.18, 1.08]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 0, -0.003]}>
+        <ringGeometry args={[0.82, 0.91, 96]} />
+        <meshBasicMaterial ref={ringRef} color={cue.accent} transparent opacity={0.34} side={DoubleSide} depthWrite={false} />
+      </mesh>
+      <mesh position={[0, 0, 0.004]}>
+        <planeGeometry args={[1.18, 0.38]} />
+        <meshBasicMaterial ref={materialRef} map={texture} transparent opacity={0.92} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
 const TileMesh = memo(function TileMesh({
   tile,
   faceUp,
@@ -696,6 +755,8 @@ export function MahjongScene({
   activeSeat,
   revealRobots,
   wallCount,
+  latestLog,
+  latestLogId,
   playableTileIds = [],
   selectedTileId,
   onTileClick,
@@ -705,6 +766,8 @@ export function MahjongScene({
   activeSeat: Seat;
   revealRobots: boolean;
   wallCount: number;
+  latestLog?: string;
+  latestLogId?: number;
   playableTileIds?: string[];
   selectedTileId?: string;
   onTileClick?: (tileId: string) => void;
@@ -721,6 +784,7 @@ export function MahjongScene({
       <TexturedTable />
       <DealerToken />
       <ActiveSeatMarker seat={activeSeat} />
+      <ActionCue latestLog={latestLog} latestLogId={latestLogId} />
       {SEAT_ORDER.map((seat) => (
         <PlayerAreas
           key={seat}

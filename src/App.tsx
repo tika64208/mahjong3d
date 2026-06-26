@@ -263,6 +263,8 @@ export default function App() {
           activeSeat={view.activeSeat}
           revealRobots={revealRobots}
           wallCount={view.wallCount}
+          latestLog={view.logs[0]}
+          latestLogId={gameState.logs[0]?.id}
           playableTileIds={playableTileIds}
           selectedTileId={selectedTileId}
           onTileClick={chooseTile}

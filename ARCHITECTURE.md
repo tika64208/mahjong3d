@@ -126,7 +126,7 @@ Responsibilities:
 - Render current player focus.
 - Render lightweight action-cue feedback for draw, discard, Peng, Kong, Hu, and Pass events.
 - Animate tile mesh entry and layout changes with local position and scale smoothing.
-- Support later animation hooks for dealing, flower replacement, gold reveal, Peng, Kong, discard, and Hu.
+- Support later animation hooks for dealing, flower replacement, Peng, Kong, discard, and Hu.
 
 The current implementation uses generated tile textures, procedural table felt, procedural wood grain, brushed gold trim, and focused table lighting. The visual backlog tracks future GLB models, authored PBR materials, carved tile backs, and higher-fidelity animation.
 
@@ -221,6 +221,7 @@ Completed:
 - Static deployment check script for GitLab Pages readiness.
 - Animated current-player focus ring rendered on the 3D table.
 - Animated 3D action cue for major game events.
+- Dedicated 3D gold-reveal cue when the gold tile is flipped.
 - Basic 3D tile drop-in and position-smoothing animation for tile-zone changes.
 - Debug reveal control for robot private hands and concealed Kongs.
 - Robot discard heuristic that uses public discards and public melds as a simple safety signal, while protecting gold-related White replacement value.

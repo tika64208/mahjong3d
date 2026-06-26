@@ -32,7 +32,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 
 - Replace generic tile drop/position smoothing with explicit dealing from wall to player hands.
 - Replace generic tile motion with explicit flower replacement.
-- Replace action cue with a dedicated gold tile reveal animation.
+- Expand the dedicated gold tile reveal cue into a full wall-to-center tile movement.
 - Replace the lightweight action-cue animation with full tile movement for Peng, Kong, discard, and Hu actions.
 - Add richer playable tile affordances for invalid actions.
 
@@ -79,6 +79,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Current presentation tests cover settlement reason propagation into the UI view model.
 - The HUD shows a contextual discard hint for selectable 3D hand tiles.
 - Playable 3D hand tiles show idle gold cues, hover lift, and selected lift.
+- The 3D scene shows a dedicated gold-reveal cue instead of the generic action cue when 翻金 happens.
 - The in-HUD scenario switcher includes a deterministic Peng flow demo.
 - The in-HUD scenario switcher includes a deterministic open-Kong scoring demo.
 - The in-HUD scenario switcher includes a deterministic seven-pairs Hu settlement demo.

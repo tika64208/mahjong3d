@@ -81,6 +81,7 @@ The current implementation supports:
 - Pause, resume, and single-step controls
 - Compact action history chips
 - Visible gold tile indicator
+- Dedicated 3D gold-reveal cue when the gold tile is flipped
 - Animated current-player table focus ring
 - Animated 3D action cue for draw, discard, Peng, Kong, Hu, and Pass feedback
 - Basic 3D tile drop-in and position-smoothing animation when tile zones change
@@ -318,6 +319,7 @@ Completed:
 - Settlement panel with per-seat score deltas and scoring reasons
 - Immediate score-delta log entries for Kong and flower-Kong scoring
 - Visible gold tile indicator
+- Dedicated 3D gold-reveal cue when the gold tile is flipped
 - Hosted robot speed controls
 - Conservative robot Peng/open-Kong heuristic that can pass low-value sequence-supporting claims
 - Compact action history chips

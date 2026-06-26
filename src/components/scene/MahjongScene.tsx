@@ -271,7 +271,8 @@ function actionCueFromLog(log?: string): { label: string; accent: string } | und
   if (log.includes("公杠") || log.includes("暗杠") || log.includes("补杠") || log.includes("抢杠")) return { label: "杠", accent: "#f1c45f" };
   if (log.includes("碰")) return { label: "碰", accent: "#87e5bd" };
   if (log.includes("打出")) return { label: "出", accent: "#f39a7d" };
-  if (log.includes("摸牌") || log.includes("补花") || log.includes("翻金")) return { label: "流", accent: "#9dd7ff" };
+  if (log.includes("翻金")) return undefined;
+  if (log.includes("摸牌") || log.includes("补花")) return { label: "流", accent: "#9dd7ff" };
   if (log.includes("过")) return { label: "过", accent: "#d6d0bf" };
   return { label: "系", accent: "#f6e8b8" };
 }
@@ -319,6 +320,74 @@ function ActionCue({ latestLog, latestLogId }: { latestLog?: string; latestLogId
       <mesh position={[0, 0, 0.004]}>
         <planeGeometry args={[1.18, 0.38]} />
         <meshBasicMaterial ref={materialRef} map={texture} transparent opacity={0.92} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+function GoldRevealCue({ goldTile, latestLog, latestLogId }: { goldTile?: ViewTile; latestLog?: string; latestLogId?: number }) {
+  const groupRef = useRef<Group>(null);
+  const ringRef = useRef<MeshBasicMaterial>(null);
+  const labelRef = useRef<MeshBasicMaterial>(null);
+  const startTimeRef = useRef(0);
+  const [visible, setVisible] = useState(false);
+  const isGoldReveal = Boolean(goldTile && latestLog?.includes("翻金"));
+  const tileTexture = useMemo(() => (goldTile ? makeTileTexture(goldTile.label, true, "gold") : undefined), [goldTile?.id, goldTile?.label]);
+  const labelTexture = useMemo(() => makeLabelTexture("翻金", "#ffe37d"), []);
+
+  useEffect(() => {
+    startTimeRef.current = 0;
+    setVisible(isGoldReveal);
+  }, [isGoldReveal, latestLogId]);
+
+  useEffect(() => {
+    return () => {
+      tileTexture?.dispose();
+    };
+  }, [tileTexture]);
+
+  useEffect(() => {
+    return () => labelTexture.dispose();
+  }, [labelTexture]);
+
+  useFrame(({ clock }) => {
+    if (!visible) return;
+    if (startTimeRef.current === 0) startTimeRef.current = clock.elapsedTime;
+    const age = clock.elapsedTime - startTimeRef.current;
+    const fade = Math.max(0, 1 - Math.max(0, age - 1.8) / 0.9);
+    const settle = Math.min(age / 0.9, 1);
+    const lift = Math.sin(settle * Math.PI) * 0.2;
+    const scale = 0.7 + settle * 0.46;
+
+    if (groupRef.current) {
+      groupRef.current.position.set(0, 0.48 + lift, 0.72);
+      groupRef.current.rotation.y = age * 1.1;
+      groupRef.current.scale.setScalar(scale);
+    }
+    if (ringRef.current) ringRef.current.opacity = fade * (0.18 + Math.sin(clock.elapsedTime * 5.6) * 0.06 + 0.06);
+    if (labelRef.current) labelRef.current.opacity = fade * 0.92;
+    if (age > 2.8) setVisible(false);
+  });
+
+  if (!visible || !goldTile || !tileTexture) return null;
+
+  return (
+    <group ref={groupRef} position={[0, 0.48, 0.72]} rotation={[0, 0, 0]}>
+      <mesh position={[0, -0.004, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.62, 0.78, 96]} />
+        <meshBasicMaterial ref={ringRef} color="#ffe37d" transparent opacity={0.24} side={DoubleSide} depthWrite={false} />
+      </mesh>
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[TILE_WIDTH * 1.12, TILE_HEIGHT * 1.12, TILE_DEPTH * 1.12]} />
+        <meshStandardMaterial color="#f5d77b" emissive="#3b2905" roughness={0.52} metalness={0.04} />
+      </mesh>
+      <mesh position={[0, TILE_HEIGHT / 2 + 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[TILE_WIDTH * 0.92, TILE_DEPTH * 0.9]} />
+        <meshBasicMaterial map={tileTexture} transparent />
+      </mesh>
+      <mesh position={[0, TILE_HEIGHT / 2 + 0.018, -0.58]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.98, 0.31]} />
+        <meshBasicMaterial ref={labelRef} map={labelTexture} transparent opacity={0.92} depthWrite={false} />
       </mesh>
     </group>
   );
@@ -858,6 +927,7 @@ export function MahjongScene({
   players,
   activeSeat,
   revealRobots,
+  goldTile,
   wallCount,
   latestLog,
   latestLogId,
@@ -869,6 +939,7 @@ export function MahjongScene({
   players: Record<Seat, PlayerView>;
   activeSeat: Seat;
   revealRobots: boolean;
+  goldTile?: ViewTile;
   wallCount: number;
   latestLog?: string;
   latestLogId?: number;
@@ -889,6 +960,7 @@ export function MahjongScene({
       <DealerToken />
       <ActiveSeatMarker seat={activeSeat} />
       <ActionCue latestLog={latestLog} latestLogId={latestLogId} />
+      <GoldRevealCue goldTile={goldTile} latestLog={latestLog} latestLogId={latestLogId} />
       {SEAT_ORDER.map((seat) => (
         <PlayerAreas
           key={seat}

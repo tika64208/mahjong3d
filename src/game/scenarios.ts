@@ -108,6 +108,39 @@ export function createEastSevenPairsDemoGame(): GameState {
   };
 }
 
+export function createEastConcealedKongDemoGame(): GameState {
+  const deck = createLongyanDeck();
+  const replacement = takeTileByCode(deck, "9m");
+  const eastTiles = ["5m", "5m", "5m", "5m", "1p", "2p", "3p", "1s", "2s", "3s", "east", "east", "red", "green"].map((code) =>
+    takeTileByCode(deck, code),
+  );
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+  return {
+    ...state,
+    goldTile: undefined,
+    goldIndicator: undefined,
+    phase: "dealerDiscard",
+    currentSeat: "east",
+    pendingResponses: [],
+    pendingSpecialWins: [],
+    lastDiscard: undefined,
+    wall: [replacement, ...deck],
+    logs: [{ id: state.step + 1, text: "系统：暗杠计分演示，东家可暗杠五万后补牌。" }],
+    players: {
+      ...state.players,
+      east: {
+        ...state.players.east,
+        hand: sortTiles(eastTiles),
+        drawnTile: undefined,
+        melds: [],
+        discards: [],
+        hosted: false,
+      },
+    },
+  };
+}
+
 export function createEastThreeGoldDemoGame(): GameState {
   const deck = createLongyanDeck();
   const goldTile = takeTileByCode(deck, "red");

@@ -52,7 +52,7 @@ The current implementation supports:
 - In-HUD deterministic scenario switcher
 - MVP score settlement, dealer continuation, dealer rotation, and next-round flow
 - Full robot hosting
-- Robot discard heuristic that preserves sequences, pairs, triplets, and gold
+- Robot discard heuristic that preserves sequences, pairs, triplets, and gold while preferring safer public-visible discards
 - Hosted robot speed controls
 - Pause, resume, and single-step controls
 - Visible gold tile indicator

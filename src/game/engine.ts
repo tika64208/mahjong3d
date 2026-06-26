@@ -393,7 +393,7 @@ export function chooseRobotAction(state: GameState, seat: Seat): GameAction | un
 
   const discard = legalActions.find((action) => action.type === "discard");
   if (discard?.type === "discard") {
-    const tileId = chooseDiscardTileId(state.players[seat], state.goldTile);
+    const tileId = chooseDiscardTileId(state, seat);
     if (tileId) return { type: "discard", seat, tileId };
   }
 
@@ -536,7 +536,8 @@ function buildWinDeltas(winner: Seat, winType: WinType, basePoints: number, disc
   });
 }
 
-function chooseDiscardTileId(player: PlayerState, goldTile?: Tile): string | undefined {
+function chooseDiscardTileId(state: GameState, seat: Seat): string | undefined {
+  const player = state.players[seat];
   const candidates = [...player.hand, ...(player.drawnTile ? [player.drawnTile] : [])].filter((tile) => !isFlower(tile));
   if (candidates.length === 0) return undefined;
 
@@ -546,19 +547,42 @@ function chooseDiscardTileId(player: PlayerState, goldTile?: Tile): string | und
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
 
+  const visibleCounts = collectPublicTileCounts(state);
   const scored = candidates.map((tile) => {
-    return { tile, score: scoreTileKeepValue(tile, candidates, counts, goldTile) };
+    return { tile, score: scoreTileKeepValue(tile, candidates, counts, state.goldTile, visibleCounts.get(tileTypeKey(tile)) ?? 0) };
   });
 
   scored.sort((a, b) => a.score - b.score || a.tile.id.localeCompare(b.tile.id));
   return scored[0]?.tile.id;
 }
 
+function collectPublicTileCounts(state: GameState): Map<string, number> {
+  const counts = new Map<string, number>();
+  const addTile = (tile?: Tile) => {
+    if (!tile || isFlower(tile)) return;
+    const key = tileTypeKey(tile);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  };
+
+  addTile(state.goldIndicator);
+  if (state.lastDiscard) addTile(state.lastDiscard.tile);
+
+  for (const player of SEAT_ORDER.map((seat) => state.players[seat])) {
+    for (const tile of player.discards) addTile(tile);
+    for (const meld of player.melds) {
+      if (meld.type === "concealedKong") continue;
+      for (const tile of meld.tiles) addTile(tile);
+    }
+  }
+
+  return counts;
+}
+
 function tileTypeKey(tile: Tile): string {
   return `${tile.suit}-${tile.rank ?? ""}-${tile.honor ?? ""}-${tile.flower ?? ""}`;
 }
 
-function scoreTileKeepValue(tile: Tile, candidates: Tile[], counts: Map<string, number>, goldTile?: Tile): number {
+function scoreTileKeepValue(tile: Tile, candidates: Tile[], counts: Map<string, number>, goldTile?: Tile, publicVisibleCount = 0): number {
   let score = 0;
   const sameCount = counts.get(tileTypeKey(tile)) ?? 1;
 
@@ -584,6 +608,9 @@ function scoreTileKeepValue(tile: Tile, candidates: Tile[], counts: Map<string, 
   } else if (tile.suit === "wind" || tile.suit === "dragon") {
     score += sameCount > 1 ? 12 : 1;
   }
+
+  score -= publicVisibleCount * 11;
+  if (publicVisibleCount >= 3) score -= 8;
 
   return score;
 }

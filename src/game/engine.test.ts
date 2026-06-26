@@ -78,6 +78,23 @@ describe("rules engine state machine", () => {
     expect(tileLabel(state.players.east.hand.find((tile) => tile.id === action.tileId)!)).toBe("发财");
   });
 
+  it("robot discard strategy prefers safer tiles already visible in public discards", () => {
+    const state = robotDiscardScenario({
+      eastHand: ["1m", "2m", "3m", "4p", "5p", "6p", "7s", "8s", "9s", "east", "east", "red", "green", "white"],
+      visibleDiscards: {
+        south: ["white"],
+        west: ["white"],
+        north: ["white"],
+      },
+    });
+
+    const action = chooseRobotAction(state, "east");
+
+    expect(action).toMatchObject({ type: "discard", seat: "east" });
+    if (action?.type !== "discard") throw new Error("Expected discard action");
+    expect(tileLabel(state.players.east.hand.find((tile) => tile.id === action.tileId)!)).toBe("白");
+  });
+
   it("uses scripted walls for deterministic flower replacement scenarios", () => {
     const wall = scriptedWallWithEastOpeningFlower();
     const state = advanceSystemUntilDecision(createGameFromWall(hosted, wall));
@@ -426,9 +443,20 @@ function responseScenario({
   };
 }
 
-function robotDiscardScenario({ eastHand, goldCode }: { eastHand: string[]; goldCode?: string }) {
+function robotDiscardScenario({
+  eastHand,
+  goldCode,
+  visibleDiscards = {},
+}: {
+  eastHand: string[];
+  goldCode?: string;
+  visibleDiscards?: Partial<Record<Seat, string[]>>;
+}) {
   const deck = createLongyanDeck();
   const eastTiles = eastHand.map((code) => takeTileByCode(deck, code));
+  const discards = Object.fromEntries(
+    SEAT_ORDER.map((seat) => [seat, (visibleDiscards[seat] ?? []).map((code) => takeTileByCode(deck, code))]),
+  ) as Record<Seat, Tile[]>;
   const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
   const goldTile = goldCode ? takeTileByCode(deck, goldCode) : undefined;
 
@@ -442,10 +470,10 @@ function robotDiscardScenario({ eastHand, goldCode }: { eastHand: string[]; gold
     lastDiscard: undefined,
     players: {
       ...state.players,
-      east: { ...state.players.east, hand: eastTiles, drawnTile: undefined, melds: [], discards: [], hosted: true },
-      south: { ...state.players.south, hand: [], drawnTile: undefined, melds: [], discards: [], hosted: true },
-      west: { ...state.players.west, hand: [], drawnTile: undefined, melds: [], discards: [], hosted: true },
-      north: { ...state.players.north, hand: [], drawnTile: undefined, melds: [], discards: [], hosted: true },
+      east: { ...state.players.east, hand: eastTiles, drawnTile: undefined, melds: [], discards: discards.east, hosted: true },
+      south: { ...state.players.south, hand: [], drawnTile: undefined, melds: [], discards: discards.south, hosted: true },
+      west: { ...state.players.west, hand: [], drawnTile: undefined, melds: [], discards: discards.west, hosted: true },
+      north: { ...state.players.north, hand: [], drawnTile: undefined, melds: [], discards: discards.north, hosted: true },
     },
   };
 }

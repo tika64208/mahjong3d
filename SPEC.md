@@ -521,6 +521,7 @@ Discard scoring heuristics:
 - Preserve connected sequences.
 - Preserve gold-related tiles.
 - Avoid discarding gold unless strategy specifically allows it.
+- Prefer discarding tile types already visible in public discards or public melds.
 
 ### 9.3 Full Hosting Acceptance
 

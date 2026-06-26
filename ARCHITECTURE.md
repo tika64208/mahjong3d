@@ -80,7 +80,7 @@ Current robot priorities:
 1. Win if legal.
 2. Claim Kong or Peng when exposed as a legal action.
 3. Draw when required.
-4. Discard the lowest-value tile according to a hand-shape heuristic.
+4. Discard the lowest-value tile according to a hand-shape heuristic and public-visible safety signal.
 
 Discard scoring preserves:
 
@@ -89,7 +89,7 @@ Discard scoring preserves:
 - Completed sequence members.
 - Adjacent and gap waits.
 
-It prefers discarding isolated honors or isolated terminals before breaking useful numbered-tile structure.
+It prefers discarding isolated honors or isolated terminals before breaking useful numbered-tile structure. It also lowers discard priority for tile types already visible in public discards or public melds, making those tiles more likely to be selected as safer robot discards.
 
 The robot must only use:
 
@@ -214,9 +214,10 @@ Completed:
 - HUD scenario switcher for deterministic response, self-Hu, three-gold, and rob-kong demos while preserving shareable URL parameters.
 - Static deployment check script for GitLab Pages readiness.
 - Animated current-player focus ring rendered on the 3D table.
+- Robot discard heuristic that uses public discards and public melds as a simple safety signal.
 
 In progress:
 
 - Full Longyan scoring table beyond the MVP settlement model.
-- Better robot discard and response strategy.
+- Better robot response strategy and defensive passing rules.
 - Higher-fidelity 3D assets and animations.

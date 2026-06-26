@@ -66,4 +66,4 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Advanced settlement variants beyond the MVP win/draw flow.
 - Qiang Jin.
 - You Jin / Double You / Triple You.
-- Further robot strategy: defensive discard, visible discard awareness, and optional passing on low-value Peng/Kong.
+- Further robot strategy: stronger defensive discard, visible meld awareness, and optional passing on low-value Peng/Kong.

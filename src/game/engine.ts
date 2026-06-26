@@ -963,7 +963,8 @@ function canQiangJin(state: GameState, seat: Seat): boolean {
 
 function collectDiscardResponses(state: GameState, fromSeat: Seat, discarded: Tile): PendingResponse[] {
   const huResponses: PendingResponse[] = [];
-  const claimResponses: PendingResponse[] = [];
+  const kongResponses: PendingResponse[] = [];
+  const pengResponses: PendingResponse[] = [];
   let seat = nextSeat(fromSeat);
   for (let offset = 0; offset < 3; offset += 1) {
     const player = state.players[seat];
@@ -981,10 +982,14 @@ function collectDiscardResponses(state: GameState, fromSeat: Seat, discarded: Ti
       if (!blocksOtherPengByYouJin(state, seat) && matchingCount >= 2) actions.push("peng");
     }
 
-    if (actions.length > 0) claimResponses.push({ seat, actions });
+    if (actions.includes("openKong")) {
+      kongResponses.push({ seat, actions });
+    } else if (actions.includes("peng")) {
+      pengResponses.push({ seat, actions });
+    }
     seat = nextSeat(seat);
   }
-  return huResponses.length > 0 ? huResponses : claimResponses;
+  return huResponses.length > 0 ? huResponses : [...kongResponses, ...pengResponses];
 }
 
 function collectRobKongResponses(state: GameState, fromSeat: Seat, addedTile: Tile): PendingResponse[] {

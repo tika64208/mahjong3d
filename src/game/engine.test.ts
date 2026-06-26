@@ -260,6 +260,40 @@ describe("rules engine state machine", () => {
     expect(getLegalActions(response).map((action) => action.label)).toEqual(["胡", "过"]);
   });
 
+  it("prioritizes open Kong responses over lower-priority Peng claims", () => {
+    const { state: baseState, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: [],
+      westHand: [],
+    });
+    // A legal four-copy deck cannot naturally produce both another player's Peng and a third player's open Kong on the same discard.
+    const state = {
+      ...baseState,
+      players: {
+        ...baseState.players,
+        south: { ...baseState.players.south, hand: [uniqueTile("5m", "south-peng-1"), uniqueTile("5m", "south-peng-2")] },
+        west: {
+          ...baseState.players.west,
+          hand: [uniqueTile("5m", "west-kong-1"), uniqueTile("5m", "west-kong-2"), uniqueTile("5m", "west-kong-3")],
+        },
+      },
+    };
+
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+
+    expect(response.phase).toBe("discardResponse");
+    expect(response.currentSeat).toBe("west");
+    expect(response.pendingResponses).toEqual([
+      { seat: "west", actions: ["openKong", "peng"] },
+      { seat: "south", actions: ["peng"] },
+    ]);
+    expect(getLegalActions(response).map((action) => action.label)).toEqual(["公杠", "碰", "过"]);
+
+    const afterWestPass = reduceGame(response, { type: "pass", seat: "west" });
+    expect(afterWestPass.currentSeat).toBe("south");
+    expect(getLegalActions(afterWestPass).map((action) => action.label)).toEqual(["碰", "过"]);
+  });
+
   it("claims Peng and makes the responder discard next", () => {
     const { state, discard } = responseScenario({
       eastHand: ["5m"],

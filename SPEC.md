@@ -446,6 +446,7 @@ System responsibilities:
   2. Gang
   3. Peng
 - If at least one player can Hu, only Hu responses are offered for that discard.
+- If no player can Hu but at least one player can Gang, Gang-capable players respond before Peng-only players.
 - Chi is never offered.
 - Resolve ties according to seat order and selected rule variant.
 - If no one responds, commit the discard to the discarding player's discard pile and advance turn.

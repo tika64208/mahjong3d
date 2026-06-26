@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { reduceGame } from "./engine";
 import { toGameView } from "./presentation";
-import { createEastQiangJinDemoGame, createEastResponseDemoGame, createEastRobKongDemoGame, createEastSevenPairsDemoGame, createWallDrawDemoGame } from "./scenarios";
+import {
+  createEastPengDemoGame,
+  createEastQiangJinDemoGame,
+  createEastResponseDemoGame,
+  createEastRobKongDemoGame,
+  createEastSevenPairsDemoGame,
+  createWallDrawDemoGame,
+} from "./scenarios";
 
 describe("presentation view model", () => {
   it("keeps private robot hands hidden before settlement", () => {
@@ -84,5 +91,16 @@ describe("presentation view model", () => {
     });
     expect(view.responseCue?.detail).toContain("南家补杠 五万");
     expect(view.responseCue?.detail).toContain("胡 / 过");
+  });
+
+  it("exposes structured latest-action details for the 3D action cue", () => {
+    const discardState = createEastSevenPairsDemoGame();
+    const afterDiscard = toGameView(reduceGame(discardState, { type: "discard", seat: "east", tileId: discardState.players.east.hand[0].id }));
+    const afterPeng = toGameView(reduceGame(createEastPengDemoGame(), { type: "peng", seat: "east" }));
+    const afterPass = toGameView(reduceGame(createEastResponseDemoGame(), { type: "pass", seat: "east" }));
+
+    expect(afterDiscard.actionCue).toMatchObject({ kind: "discard", seat: "east", seatLabel: "东家", label: "出" });
+    expect(afterPeng.actionCue).toMatchObject({ kind: "peng", seat: "east", seatLabel: "东家", label: "碰" });
+    expect(afterPass.actionCue).toMatchObject({ kind: "pass", seat: "east", seatLabel: "东家", label: "过" });
   });
 });

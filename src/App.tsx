@@ -349,6 +349,7 @@ export default function App() {
           goldTile={view.goldTile}
           settlement={view.settlement}
           responseCue={view.responseCue}
+          actionCue={view.actionCue}
           wallCount={view.wallCount}
           latestLog={view.logs[0]}
           latestLogId={gameState.logs[0]?.id}

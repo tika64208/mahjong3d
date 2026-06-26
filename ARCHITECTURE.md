@@ -225,6 +225,7 @@ Completed:
 - Static deployment check script for GitLab Pages readiness.
 - Animated current-player focus ring rendered on the 3D table.
 - Animated 3D action cue for major game events.
+- Structured latest-action view model with a 3D source trail from the acting seat toward the table center.
 - Persistent 3D response cue for discard, rob-kong, and opening special-win response windows.
 - Temporary 3D responding discard tile rendered in the discarder river slot while `lastDiscard` is waiting for responses.
 - Dedicated 3D gold-reveal cue when the gold tile is flipped.

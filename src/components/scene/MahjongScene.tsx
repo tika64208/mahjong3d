@@ -3,7 +3,7 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { CanvasTexture, DoubleSide, RepeatWrapping, SRGBColorSpace, Vector3, type Group, type Mesh, type MeshBasicMaterial } from "three";
 import { OrbitControls as OrbitControlsImpl } from "three/examples/jsm/controls/OrbitControls.js";
 import { seatConfig, TILE_DEPTH, TILE_HEIGHT, TILE_WIDTH, type Vec3 } from "../../demoData/seatLayout";
-import type { PlayerView, ResponseCueView, SettlementView, ViewTile } from "../../game/presentation";
+import type { ActionCueView, PlayerView, ResponseCueView, SettlementView, ViewTile } from "../../game/presentation";
 import type { Seat } from "../../game/types";
 import { SEAT_ORDER } from "../../game/tiles";
 
@@ -312,25 +312,12 @@ function makeResponseLabelTexture(title: string, detail: string, accent = "#f6e8
   return texture;
 }
 
-function actionCueFromLog(log?: string): { label: string; accent: string } | undefined {
-  if (!log) return undefined;
-  if (log.includes("胡") || log.includes("三金倒") || log.includes("抢金")) return { label: "胡", accent: "#ffe37d" };
-  if (log.includes("公杠") || log.includes("暗杠") || log.includes("补杠") || log.includes("抢杠")) return { label: "杠", accent: "#f1c45f" };
-  if (log.includes("碰")) return { label: "碰", accent: "#87e5bd" };
-  if (log.includes("打出")) return { label: "出", accent: "#f39a7d" };
-  if (log.includes("翻金")) return undefined;
-  if (log.includes("摸牌") || log.includes("补花")) return { label: "流", accent: "#9dd7ff" };
-  if (log.includes("过")) return { label: "过", accent: "#d6d0bf" };
-  return { label: "系", accent: "#f6e8b8" };
-}
-
-function ActionCue({ latestLog, latestLogId }: { latestLog?: string; latestLogId?: number }) {
+function ActionCue({ actionCue, latestLogId }: { actionCue?: ActionCueView; latestLogId?: number }) {
   const groupRef = useRef<Group>(null);
   const materialRef = useRef<MeshBasicMaterial>(null);
   const ringRef = useRef<MeshBasicMaterial>(null);
   const startTimeRef = useRef(0);
-  const cue = useMemo(() => actionCueFromLog(latestLog), [latestLog]);
-  const texture = useMemo(() => (cue ? makeLabelTexture(cue.label, cue.accent) : undefined), [cue]);
+  const texture = useMemo(() => (actionCue ? makeLabelTexture(actionCue.label, actionCue.accent) : undefined), [actionCue]);
 
   useEffect(() => {
     startTimeRef.current = 0;
@@ -341,7 +328,7 @@ function ActionCue({ latestLog, latestLogId }: { latestLog?: string; latestLogId
   }, [texture]);
 
   useFrame(({ clock }) => {
-    if (!cue) return;
+    if (!actionCue) return;
     if (startTimeRef.current === 0) startTimeRef.current = clock.elapsedTime;
     const age = clock.elapsedTime - startTimeRef.current;
     const fade = Math.max(0, 1 - age / 1.8);
@@ -356,13 +343,13 @@ function ActionCue({ latestLog, latestLogId }: { latestLog?: string; latestLogId
     if (ringRef.current) ringRef.current.opacity = fade * 0.38;
   });
 
-  if (!cue || !texture) return null;
+  if (!actionCue || !texture) return null;
 
   return (
     <group ref={groupRef} position={[0, 0.18, 1.08]} rotation={[-Math.PI / 2, 0, 0]}>
       <mesh position={[0, 0, -0.003]}>
         <ringGeometry args={[0.82, 0.91, 96]} />
-        <meshBasicMaterial ref={ringRef} color={cue.accent} transparent opacity={0.34} side={DoubleSide} depthWrite={false} />
+        <meshBasicMaterial ref={ringRef} color={actionCue.accent} transparent opacity={0.34} side={DoubleSide} depthWrite={false} />
       </mesh>
       <mesh position={[0, 0, 0.004]}>
         <planeGeometry args={[1.18, 0.38]} />
@@ -370,6 +357,59 @@ function ActionCue({ latestLog, latestLogId }: { latestLog?: string; latestLogId
       </mesh>
     </group>
   );
+}
+
+function ActionTrailCue({ actionCue, latestLogId }: { actionCue?: ActionCueView; latestLogId?: number }) {
+  const groupRef = useRef<Group>(null);
+  const beamRef = useRef<MeshBasicMaterial>(null);
+  const sourceRef = useRef<MeshBasicMaterial>(null);
+  const startTimeRef = useRef(0);
+  const seat = actionCue?.seat;
+  const trail = useMemo(() => (seat ? actionTrailGeometry(seat) : undefined), [seat]);
+
+  useEffect(() => {
+    startTimeRef.current = 0;
+  }, [latestLogId]);
+
+  useFrame(({ clock }) => {
+    if (!actionCue || !trail) return;
+    if (startTimeRef.current === 0) startTimeRef.current = clock.elapsedTime;
+    const age = clock.elapsedTime - startTimeRef.current;
+    const fade = Math.max(0, 1 - age / 1.35);
+    const grow = Math.min(1, age * 3.4);
+    if (groupRef.current) groupRef.current.scale.set(grow, 1, 1);
+    if (beamRef.current) beamRef.current.opacity = fade * 0.34;
+    if (sourceRef.current) sourceRef.current.opacity = fade * 0.48;
+  });
+
+  if (!actionCue || !trail || actionCue.kind === "system") return null;
+
+  return (
+    <group ref={groupRef} position={trail.midpoint} rotation={[-Math.PI / 2, 0, trail.rotationZ]}>
+      <mesh>
+        <planeGeometry args={[trail.length, 0.075]} />
+        <meshBasicMaterial ref={beamRef} color={actionCue.accent} transparent opacity={0.3} side={DoubleSide} depthWrite={false} />
+      </mesh>
+      <mesh position={[-trail.length / 2, 0, 0.002]}>
+        <circleGeometry args={[0.13, 40]} />
+        <meshBasicMaterial ref={sourceRef} color={actionCue.accent} transparent opacity={0.42} side={DoubleSide} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+function actionTrailGeometry(seat: Seat) {
+  const start = seatConfig[seat].markerPosition;
+  const end: Vec3 = [0, 0.16, 0.42];
+  const dx = end[0] - start[0];
+  const dz = end[2] - start[2];
+  const length = Math.hypot(dx, dz);
+  const midpoint: Vec3 = [(start[0] + end[0]) / 2, 0.14, (start[2] + end[2]) / 2];
+  return {
+    length,
+    midpoint,
+    rotationZ: Math.atan2(dz, dx),
+  };
 }
 
 function GoldRevealCue({ goldTile, latestLog, latestLogId }: { goldTile?: ViewTile; latestLog?: string; latestLogId?: number }) {
@@ -1115,6 +1155,7 @@ export function MahjongScene({
   goldTile,
   settlement,
   responseCue,
+  actionCue,
   wallCount,
   latestLog,
   latestLogId,
@@ -1129,6 +1170,7 @@ export function MahjongScene({
   goldTile?: ViewTile;
   settlement?: SettlementView;
   responseCue?: ResponseCueView;
+  actionCue?: ActionCueView;
   wallCount: number;
   latestLog?: string;
   latestLogId?: number;
@@ -1148,7 +1190,8 @@ export function MahjongScene({
       <TexturedTable />
       <DealerToken />
       <ActiveSeatMarker seat={activeSeat} />
-      <ActionCue latestLog={latestLog} latestLogId={latestLogId} />
+      <ActionTrailCue actionCue={actionCue} latestLogId={latestLogId} />
+      <ActionCue actionCue={actionCue} latestLogId={latestLogId} />
       <GoldRevealCue goldTile={goldTile} latestLog={latestLog} latestLogId={latestLogId} />
       <SettlementCue settlement={settlement} />
       <ResponseCue responseCue={settlement ? undefined : responseCue} />

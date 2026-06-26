@@ -38,6 +38,7 @@ export type GameView = {
   logs: string[];
   settlement?: SettlementView;
   responseCue?: ResponseCueView;
+  actionCue?: ActionCueView;
 };
 
 export type SettlementView = {
@@ -65,6 +66,15 @@ export type ResponseCueView = {
   accent: "win" | "kong" | "peng" | "special";
 };
 
+export type ActionCueView = {
+  kind: "win" | "kong" | "peng" | "discard" | "flow" | "pass" | "system";
+  label: string;
+  accent: string;
+  text: string;
+  seat?: Seat;
+  seatLabel?: string;
+};
+
 export function toGameView(state: GameState): GameView {
   const players = Object.fromEntries(SEAT_ORDER.map((seat) => [seat, toPlayerView(state.players[seat], state)])) as Record<Seat, PlayerView>;
   return {
@@ -80,6 +90,7 @@ export function toGameView(state: GameState): GameView {
     logs: state.logs.map((entry) => entry.text),
     settlement: toSettlementView(state),
     responseCue: toResponseCueView(state),
+    actionCue: toActionCueView(state.logs[0]?.text),
   };
 }
 
@@ -142,6 +153,32 @@ function responseActionLabel(action: "hu" | "peng" | "openKong"): string {
   if (action === "hu") return "胡";
   if (action === "openKong") return "公杠";
   return "碰";
+}
+
+function toActionCueView(logText?: string): ActionCueView | undefined {
+  if (!logText || logText.includes("翻金")) return undefined;
+
+  const seat = seatFromLog(logText);
+  const base = { text: logText, seat, seatLabel: seat ? seatLabel(seat) : undefined };
+  if (logText.includes("胡") || logText.includes("三金倒") || logText.includes("抢金")) {
+    return { ...base, kind: "win", label: "胡", accent: "#ffe37d" };
+  }
+  if (logText.includes("公杠") || logText.includes("暗杠") || logText.includes("补杠") || logText.includes("抢杠") || logText.includes("花杠")) {
+    return { ...base, kind: "kong", label: "杠", accent: "#f1c45f" };
+  }
+  if (logText.includes("碰")) return { ...base, kind: "peng", label: "碰", accent: "#87e5bd" };
+  if (logText.includes("打出")) return { ...base, kind: "discard", label: "出", accent: "#f39a7d" };
+  if (logText.includes("摸牌") || logText.includes("补花")) return { ...base, kind: "flow", label: "流", accent: "#9dd7ff" };
+  if (logText.includes("过")) return { ...base, kind: "pass", label: "过", accent: "#d6d0bf" };
+  return { ...base, kind: "system", label: "系", accent: "#f6e8b8" };
+}
+
+function seatFromLog(logText: string): Seat | undefined {
+  if (logText.startsWith("东家")) return "east";
+  if (logText.startsWith("南家")) return "south";
+  if (logText.startsWith("西家")) return "west";
+  if (logText.startsWith("北家")) return "north";
+  return undefined;
 }
 
 function toPlayerView(player: PlayerState, state: GameState): PlayerView {

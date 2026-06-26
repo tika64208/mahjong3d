@@ -38,6 +38,7 @@ The current implementation supports:
 - Deterministic 144-tile deck creation
 - Four-player deal
 - Opening flower replacement
+- Flower Kong scoring for `春夏秋冬` and `梅兰竹菊`
 - Gold reveal
 - White dragon replacement for the original gold tile in win checks
 - Draw and discard loop
@@ -257,7 +258,7 @@ Completed:
 - In-HUD deterministic scenario switcher
 - Deterministic wall-draw settlement scenario
 - Replay import/export helpers for deterministic action traces
-- MVP win/draw/Kong score settlement and next-round flow
+- MVP win/draw/Kong/flower-Kong score settlement and next-round flow
 - Visible gold tile indicator
 - Hosted robot speed controls
 - Conservative robot Peng/open-Kong heuristic that can pass low-value sequence-supporting claims

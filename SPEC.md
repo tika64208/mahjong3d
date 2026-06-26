@@ -86,6 +86,15 @@ When a player has a flower tile:
 
 Opening flower replacement begins from the dealer and proceeds around the table until all players have no flower tiles in hand.
 
+Flower Kong scoring:
+
+- `春夏秋冬` is one flower Kong set.
+- `梅兰竹菊` is one flower Kong set.
+- Completing one set scores immediately and only once for that set.
+- If the completing player is the dealer, each other player pays 2 points.
+- If the completing player is not the dealer, each other player pays 1 point.
+- A flower revealed during gold reveal and assigned to the dealer can also complete a flower Kong set.
+
 ### 4.5 Gold Tile
 
 After opening flower replacement, the system reveals a gold indicator tile.
@@ -260,6 +269,7 @@ System responsibilities:
 - Draw replacement tiles from the wall.
 - Continue until no player has flowers in hand.
 - Record all flower actions in the log.
+- Score completed flower Kong sets and record them so they cannot score twice.
 - Animate tile movement in 3D.
 
 Player responsibilities:
@@ -652,7 +662,7 @@ The MVP is acceptable when:
 - Rob Kong
 - Seven pairs
 - Improved robot discard strategy
-- Win, draw, and MVP Kong score settlement
+- Win, draw, MVP Kong score settlement, and flower Kong scoring
 
 ### Iteration 3
 

@@ -119,6 +119,111 @@ describe("rules engine state machine", () => {
     expect(state.players.east.drawnTile && isFlower(state.players.east.drawnTile)).toBe(false);
   });
 
+  it("scores a non-dealer flower Kong when a flower group is completed", () => {
+    const deck = createLongyanDeck();
+    const spring = takeTileByCode(deck, "spring");
+    const summer = takeTileByCode(deck, "summer");
+    const autumn = takeTileByCode(deck, "autumn");
+    const winter = takeTileByCode(deck, "winter");
+    const replacement = takeTileByCode(deck, "1m");
+    const base = advanceSystemUntilDecision(createGame(hosted, 20260715));
+    const state = {
+      ...base,
+      phase: "flowerReplacement" as const,
+      currentSeat: "south" as const,
+      wall: [replacement],
+      players: {
+        ...base.players,
+        south: {
+          ...base.players.south,
+          hand: [spring],
+          drawnTile: undefined,
+          flowers: [summer, autumn, winter],
+          flowerKongSets: [],
+        },
+      },
+    };
+
+    const afterFlower = reduceGame(state, { type: "replaceFlower", seat: "south" });
+
+    expect(afterFlower.players.south.flowerKongSets).toEqual(["season"]);
+    expect(afterFlower.players.south.score).toBe(99);
+    expect(afterFlower.players.east.score).toBe(119);
+    expect(afterFlower.players.west.score).toBe(103);
+    expect(afterFlower.players.north.score).toBe(87);
+    expect(afterFlower.logs.some((entry) => entry.text.includes("花杠 春夏秋冬"))).toBe(true);
+  });
+
+  it("scores a dealer flower Kong at the dealer payment rate", () => {
+    const deck = createLongyanDeck();
+    const plum = takeTileByCode(deck, "plum");
+    const orchid = takeTileByCode(deck, "orchid");
+    const bamboo = takeTileByCode(deck, "bamboo");
+    const chrysanthemum = takeTileByCode(deck, "chrysanthemum");
+    const replacement = takeTileByCode(deck, "1m");
+    const base = advanceSystemUntilDecision(createGame(hosted, 20260715));
+    const state = {
+      ...base,
+      phase: "flowerReplacement" as const,
+      currentSeat: "east" as const,
+      wall: [replacement],
+      players: {
+        ...base.players,
+        east: {
+          ...base.players.east,
+          hand: [plum],
+          drawnTile: undefined,
+          flowers: [orchid, bamboo, chrysanthemum],
+          flowerKongSets: [],
+        },
+      },
+    };
+
+    const afterFlower = reduceGame(state, { type: "replaceFlower", seat: "east" });
+
+    expect(afterFlower.players.east.flowerKongSets).toEqual(["plant"]);
+    expect(afterFlower.players.east.score).toBe(126);
+    expect(afterFlower.players.south.score).toBe(94);
+    expect(afterFlower.players.west.score).toBe(102);
+    expect(afterFlower.players.north.score).toBe(86);
+  });
+
+  it("does not rescore an already recorded flower Kong set", () => {
+    const deck = createLongyanDeck();
+    const spring = takeTileByCode(deck, "spring");
+    const summer = takeTileByCode(deck, "summer");
+    const autumn = takeTileByCode(deck, "autumn");
+    const winter = takeTileByCode(deck, "winter");
+    const plum = takeTileByCode(deck, "plum");
+    const replacement = takeTileByCode(deck, "1m");
+    const base = advanceSystemUntilDecision(createGame(hosted, 20260715));
+    const state = {
+      ...base,
+      phase: "flowerReplacement" as const,
+      currentSeat: "south" as const,
+      wall: [replacement],
+      players: {
+        ...base.players,
+        south: {
+          ...base.players.south,
+          hand: [plum],
+          drawnTile: undefined,
+          flowers: [spring, summer, autumn, winter],
+          flowerKongSets: ["season" as const],
+        },
+      },
+    };
+
+    const afterFlower = reduceGame(state, { type: "replaceFlower", seat: "south" });
+
+    expect(afterFlower.players.south.flowerKongSets).toEqual(["season"]);
+    expect(afterFlower.players.east.score).toBe(120);
+    expect(afterFlower.players.south.score).toBe(96);
+    expect(afterFlower.players.west.score).toBe(104);
+    expect(afterFlower.players.north.score).toBe(88);
+    expect(afterFlower.logs.filter((entry) => entry.text.includes("花杠")).length).toBe(0);
+  });
+
   it("exposes legal discard action after opening automation", () => {
     const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
     const actions = getLegalActions(state);
@@ -998,6 +1103,14 @@ function takeTileByCode(deck: Tile[], code: string): Tile {
 
 function matchesCode(tile: Tile, code: string): boolean {
   const rank = Number(code[0]);
+  if (code === "spring") return tile.flower === "spring";
+  if (code === "summer") return tile.flower === "summer";
+  if (code === "autumn") return tile.flower === "autumn";
+  if (code === "winter") return tile.flower === "winter";
+  if (code === "plum") return tile.flower === "plum";
+  if (code === "orchid") return tile.flower === "orchid";
+  if (code === "bamboo") return tile.flower === "bamboo";
+  if (code === "chrysanthemum") return tile.flower === "chrysanthemum";
   if (code.endsWith("m")) return tile.suit === "wan" && tile.rank === rank;
   if (code.endsWith("p")) return tile.suit === "tong" && tile.rank === rank;
   if (code.endsWith("s")) return tile.suit === "tiao" && tile.rank === rank;

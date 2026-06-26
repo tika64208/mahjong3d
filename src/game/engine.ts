@@ -1,4 +1,5 @@
 import type {
+  FlowerKongSet,
   GameAction,
   GameLogEntry,
   GameState,
@@ -76,6 +77,7 @@ function createPlayer(seat: Seat, hosted: boolean, score: number): PlayerState {
     hosted,
     hand: [],
     flowers: [],
+    flowerKongSets: [],
     melds: [],
     discards: [],
   };
@@ -115,6 +117,20 @@ function normalizeHand(player: PlayerState): PlayerState {
 
 function seatHasFlower(player: PlayerState): boolean {
   return player.hand.some(isFlower) || Boolean(player.drawnTile && isFlower(player.drawnTile));
+}
+
+const flowerKongGroups: Record<FlowerKongSet, NonNullable<Tile["flower"]>[]> = {
+  season: ["spring", "summer", "autumn", "winter"],
+  plant: ["plum", "orchid", "bamboo", "chrysanthemum"],
+};
+
+function completedFlowerKongSets(flowers: Tile[]): FlowerKongSet[] {
+  const flowerNames = new Set(flowers.map((tile) => tile.flower).filter(Boolean));
+  return (Object.keys(flowerKongGroups) as FlowerKongSet[]).filter((set) => flowerKongGroups[set].every((flower) => flowerNames.has(flower)));
+}
+
+function flowerKongLabel(set: FlowerKongSet): string {
+  return set === "season" ? "春夏秋冬" : "梅兰竹菊";
 }
 
 function nextSeatWithFlower(state: GameState): Seat | undefined {
@@ -198,7 +214,8 @@ function replaceOneFlower(state: GameState, seat: Seat): GameState {
     players: { ...next.players, [seat]: updatedPlayer },
   };
 
-  return log(next, `${seatLabelForLog(seat)}：补花 ${tileLabel(flower)}。`);
+  next = log(next, `${seatLabelForLog(seat)}：补花 ${tileLabel(flower)}。`);
+  return applyNewFlowerKongScores(next, seat);
 }
 
 function revealGold(state: GameState): GameState {
@@ -212,6 +229,7 @@ function revealGold(state: GameState): GameState {
     if (isFlower(tile)) {
       next = updatePlayer(next, next.dealer, (player) => ({ ...player, flowers: [...player.flowers, tile] }));
       next = log(next, `系统：翻到花牌 ${tileLabel(tile)}，归庄家后重新翻金。`);
+      next = applyNewFlowerKongScores(next, next.dealer);
     } else {
       indicator = tile;
     }
@@ -638,6 +656,22 @@ function applyKongScore(state: GameState, konger: Seat, kongType: "openKong" | "
   return applyScoreDeltas(state, buildKongDeltas(konger, state.dealer, kongType));
 }
 
+function applyNewFlowerKongScores(state: GameState, seat: Seat): GameState {
+  let next = state;
+  const player = next.players[seat];
+  const completedSets = completedFlowerKongSets(player.flowers);
+  const alreadyScored = new Set(player.flowerKongSets);
+  const newSets = completedSets.filter((set) => !alreadyScored.has(set));
+
+  for (const set of newSets) {
+    next = applyScoreDeltas(next, buildFlowerKongDeltas(seat, next.dealer, set));
+    next = updatePlayer(next, seat, (current) => ({ ...current, flowerKongSets: [...current.flowerKongSets, set] }));
+    next = log(next, `${seatLabelForLog(seat)}：花杠 ${flowerKongLabel(set)}。`);
+  }
+
+  return next;
+}
+
 function buildKongDeltas(konger: Seat, dealer: Seat, kongType: "openKong" | "concealedKong"): ScoreDelta[] {
   const multiplier = kongType === "concealedKong" ? 2 : 1;
   const label = kongType === "concealedKong" ? "暗杠" : "明杠";
@@ -646,6 +680,20 @@ function buildKongDeltas(konger: Seat, dealer: Seat, kongType: "openKong" | "con
   const deltas = SEAT_ORDER.map((seat) => {
     if (seat === konger) return { seat, delta: 0, reason: `${label}收入` };
     const payment = (konger === dealer || seat === dealer ? 2 : 1) * multiplier;
+    income += payment;
+    return { seat, delta: -payment, reason: `${label}支付` };
+  });
+
+  return deltas.map((delta) => (delta.seat === konger ? { ...delta, delta: income } : delta));
+}
+
+function buildFlowerKongDeltas(konger: Seat, dealer: Seat, set: FlowerKongSet): ScoreDelta[] {
+  const payment = konger === dealer ? 2 : 1;
+  const label = `${flowerKongLabel(set)}花杠`;
+  let income = 0;
+
+  const deltas = SEAT_ORDER.map((seat) => {
+    if (seat === konger) return { seat, delta: 0, reason: `${label}收入` };
     income += payment;
     return { seat, delta: -payment, reason: `${label}支付` };
   });

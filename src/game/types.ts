@@ -8,6 +8,8 @@ export type KongDrawType = "openKong" | "concealedKong" | "addedKong";
 
 export type WinType = "selfDraw" | "discard" | "robKong" | "threeGold" | "qiangJin" | "youJin" | "doubleYou" | "tripleYou";
 
+export type FlowerKongSet = "season" | "plant";
+
 export type TileZone =
   | "wall"
   | "hand"
@@ -43,6 +45,7 @@ export type PlayerState = {
   hand: Tile[];
   drawnTile?: Tile;
   flowers: Tile[];
+  flowerKongSets: FlowerKongSet[];
   melds: Meld[];
   discards: Tile[];
 };

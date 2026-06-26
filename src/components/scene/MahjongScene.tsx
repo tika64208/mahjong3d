@@ -1478,6 +1478,31 @@ function CornerServiceCap({ position }: { position: Vec3 }) {
   );
 }
 
+function RailCupHolder({ position }: { position: Vec3 }) {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  return (
+    <group position={position}>
+      <mesh castShadow receiveShadow>
+        <cylinderGeometry args={[0.28, 0.28, 0.026, 72]} />
+        <meshStandardMaterial color={isRealTableSkin ? "#c9c6b9" : skin.colors.tableTrim} roughness={isRealTableSkin ? 0.5 : 0.28} metalness={isRealTableSkin ? 0.12 : 0.52} />
+      </mesh>
+      <mesh position={[0, 0.018, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.205, 0.218, 0.026, 72]} />
+        <meshStandardMaterial color={isRealTableSkin ? "#2f3434" : "#130a05"} roughness={0.76} metalness={0.08} />
+      </mesh>
+      <mesh position={[0, 0.034, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.19, 0.205, 72]} />
+        <meshBasicMaterial color={isRealTableSkin ? "#f1eee0" : "#f4c65f"} transparent opacity={0.48} depthWrite={false} side={DoubleSide} />
+      </mesh>
+      <mesh position={[-0.075, 0.038, -0.075]} rotation={[-Math.PI / 2, 0, -0.55]}>
+        <planeGeometry args={[0.12, 0.018]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={isRealTableSkin ? 0.18 : 0.12} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
 function RailSeam({ position, size }: { position: Vec3; size: [number, number, number] }) {
   const skin = useSceneSkin();
   return (
@@ -1502,6 +1527,14 @@ function TableHardwareDetails() {
         [4.34, 0.326, 3.28],
       ].map((position, index) => (
         <CornerServiceCap key={index} position={position as Vec3} />
+      ))}
+      {[
+        [-4.8, 0.348, -2.72],
+        [4.8, 0.348, -2.72],
+        [-4.8, 0.348, 2.72],
+        [4.8, 0.348, 2.72],
+      ].map((position, index) => (
+        <RailCupHolder key={`cup-${index}`} position={position as Vec3} />
       ))}
       {[-2.5, 2.5].map((x) => (
         <RailSeam key={`front-${x}`} position={[x, 0.342, 3.66]} size={[0.035, 0.044, 0.16]} />

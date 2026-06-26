@@ -925,6 +925,13 @@ function HandRack({ seat, start, step, tileCount, scale = 1 }: { seat: Seat; sta
   const baseColor = isRealTableSkin ? "#d9dbcf" : "#06251d";
   const rearLipColor = isRealTableSkin ? "#83b8e8" : "#b98a31";
   const frontLipColor = isRealTableSkin ? "#a8a79b" : "#6d4a18";
+  const slotCount = Math.max(0, Math.floor(tileCount));
+  const grooveArgs: [number, number, number] = isHorizontal ? [0.012, 0.016, 0.22] : [0.22, 0.016, 0.012];
+  const grooveHighlightArgs: [number, number, number] = isHorizontal ? [0.006, 0.018, 0.18] : [0.18, 0.018, 0.006];
+  const grooveColor = isRealTableSkin ? "#838579" : "#02120d";
+  const grooveHighlightColor = isRealTableSkin ? "#f4f1df" : "#d7a63a";
+  const groovePositions = Array.from({ length: Math.max(0, slotCount - 1) }, (_, index) => addVec(start, step, index + 0.5));
+  const highlightOffset: Vec3 = [outward[0] * 0.052, 0, outward[2] * 0.052];
 
   return (
     <group>
@@ -940,6 +947,24 @@ function HandRack({ seat, start, step, tileCount, scale = 1 }: { seat: Seat; sta
         <boxGeometry args={frontLipArgs} />
         <meshStandardMaterial color={frontLipColor} roughness={0.58} metalness={isRealTableSkin ? 0.08 : 0.16} />
       </mesh>
+      {groovePositions.map((position, index) => (
+        <group key={`hand-rack-groove-${seat}-${index}`} position={[position[0], center[1] + 0.044, position[2]]}>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={grooveArgs} />
+            <meshStandardMaterial color={grooveColor} roughness={0.68} metalness={isRealTableSkin ? 0.05 : 0.02} transparent opacity={isRealTableSkin ? 0.42 : 0.36} />
+          </mesh>
+          <mesh position={highlightOffset} castShadow receiveShadow>
+            <boxGeometry args={grooveHighlightArgs} />
+            <meshStandardMaterial
+              color={grooveHighlightColor}
+              roughness={0.46}
+              metalness={isRealTableSkin ? 0.04 : 0.28}
+              transparent
+              opacity={isRealTableSkin ? 0.34 : 0.28}
+            />
+          </mesh>
+        </group>
+      ))}
     </group>
   );
 }

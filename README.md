@@ -107,7 +107,7 @@ The current implementation supports:
 - Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, pressed-ink bullseye dots, segmented bamboo bars, and brush-style Wan symbols
 - Enlarged face-up tile texture coverage so markings read as engraved directly into the tile face instead of a small label panel
 - Rounded 3D Mahjong tile bodies with ivory side faces and separate face panels
-- Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails
+- Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
 - Hidden tiles and walls include colored back-wrap side bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
 - Real-table-style double-layer Mahjong wall layout using compact two-tile stacks
 - Wall trays with dark recessed bases, trim rails, end-stop blocks, and soft shadows under each remaining wall segment
@@ -434,7 +434,7 @@ Completed:
 - Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, pressed-ink bullseye dots, segmented bamboo bars, and brush-style Wan symbols
 - Enlarged face-up tile texture coverage so markings read as engraved directly into the tile face instead of a small label panel
 - Rounded 3D Mahjong tile bodies with ivory side faces and separate face panels
-- Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails
+- Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
 - Hidden tiles and walls include colored back-wrap side bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
 - Real-table-style double-layer Mahjong wall layout using compact two-tile stacks
 - Wall trays with dark recessed bases, trim rails, end-stop blocks, and soft shadows under each remaining wall segment

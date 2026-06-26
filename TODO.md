@@ -46,7 +46,6 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 
 - Split 3D scene components into smaller files.
 - Add typed domain models for tile zones and visibility.
-- Add replay/export support for deterministic scenario debugging.
 - Revisit deeper scene-level lazy loading if real GLB assets make the deployed bundle much larger.
 
 ## Repository And Submission Still Needed

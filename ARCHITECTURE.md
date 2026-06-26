@@ -215,6 +215,7 @@ Completed:
 - Rules engine loop for deal, flower replacement, gold reveal, White dragon replacement in win checks, draw, discard, Hu, Peng, Kong, added-Kong lockout after passed open Kong, three-gold instant Hu, opening Qiang Jin, rob-kong response, MVP settlement, and next round.
 - HUD support for a visible gold tile indicator and adjustable hosted robot speed.
 - HUD scenario switcher for deterministic response, self-Hu, three-gold, Qiang Jin, rob-kong, and wall-draw demos while preserving shareable URL parameters.
+- Replay import/export helpers for seed-based deterministic action traces.
 - Static deployment check script for GitLab Pages readiness.
 - Animated current-player focus ring rendered on the 3D table.
 - Robot discard heuristic that uses public discards and public melds as a simple safety signal, while protecting gold-related White replacement value.

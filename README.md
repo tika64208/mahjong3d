@@ -53,6 +53,7 @@ The current implementation supports:
 - Click-selectable 3D hand tiles for human discard
 - Deterministic response demo scenario
 - In-HUD deterministic scenario switcher
+- Replay import/export helpers for deterministic action traces
 - MVP score settlement, dealer continuation, dealer rotation, and next-round flow
 - Full robot hosting
 - Per-seat hosting status badges and toggles
@@ -234,6 +235,7 @@ Completed:
 - Deterministic response demo scenario
 - In-HUD deterministic scenario switcher
 - Deterministic wall-draw settlement scenario
+- Replay import/export helpers for deterministic action traces
 - MVP score settlement and next-round flow
 - Visible gold tile indicator
 - Hosted robot speed controls

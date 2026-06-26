@@ -209,6 +209,7 @@ Completed:
 - Visual representation of private, public, and semi-public tile zones.
 - Code split into scene, HUD, data, and domain modules.
 - Real state-driven table instead of hardcoded mock state.
+- Per-seat hosting badges and toggles in the HUD seat cards.
 - Rules engine loop for deal, flower replacement, gold reveal, draw, discard, Hu, Peng, Kong, three-gold instant Hu, rob-kong response, MVP settlement, and next round.
 - HUD support for a visible gold tile indicator and adjustable hosted robot speed.
 - HUD scenario switcher for deterministic response, self-Hu, three-gold, and rob-kong demos while preserving shareable URL parameters.

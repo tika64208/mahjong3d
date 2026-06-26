@@ -52,6 +52,7 @@ The current implementation supports:
 - In-HUD deterministic scenario switcher
 - MVP score settlement, dealer continuation, dealer rotation, and next-round flow
 - Full robot hosting
+- Per-seat hosting status badges and toggles
 - Robot discard heuristic that preserves sequences, pairs, triplets, and gold while preferring safer public-visible discards
 - Hosted robot speed controls
 - Pause, resume, and single-step controls
@@ -200,6 +201,7 @@ Completed:
 - Rob-kong Hu response after added Kong
 - State-driven UI
 - Full-hosting step flow
+- Per-seat hosting status badges and toggles
 - Deterministic response demo scenario
 - In-HUD deterministic scenario switcher
 - MVP score settlement and next-round flow

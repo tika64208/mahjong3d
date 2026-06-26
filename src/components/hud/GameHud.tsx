@@ -40,9 +40,10 @@ function SeatCard({
           <span>{player.role}</span>
           <span>{player.score} 分</span>
           <span>{player.tileCount} 张</span>
+          <span className={`hosting-status ${player.hosted ? "hosted" : "manual"}`}>{player.hosted ? "托管" : "手动"}</span>
         </div>
       </div>
-      <button className={`icon-toggle ${player.hosted ? "on" : ""}`} onClick={onToggle} aria-label={`${player.seatLabel}托管`}>
+      <button className={`icon-toggle ${player.hosted ? "on" : ""}`} onClick={onToggle} aria-label={`切换${player.seatLabel}托管状态`}>
         <Bot size={16} />
       </button>
     </div>

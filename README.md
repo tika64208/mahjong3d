@@ -39,6 +39,7 @@ The current implementation supports:
 - Four-player deal
 - Opening flower replacement
 - Gold reveal
+- White dragon replacement for the original gold tile in win checks
 - Draw and discard loop
 - Basic standard-hand and seven-pairs Hu detection
 - Three-gold instant Hu
@@ -55,6 +56,7 @@ The current implementation supports:
 - Full robot hosting
 - Per-seat hosting status badges and toggles
 - Robot discard heuristic that preserves sequences, pairs, triplets, and gold while preferring safer public-visible discards
+- Robot discard heuristic protects White when it can represent the original gold tile
 - Conservative robot Peng heuristic that can pass low-value sequence-supporting Peng claims
 - Hosted robot speed controls
 - Pause, resume, and single-step controls
@@ -219,6 +221,7 @@ Completed:
 - Basic Hu detection
 - Three-gold instant Hu
 - Opening Qiang Jin instant win
+- White dragon replacement in win checks
 - Discard response window
 - Human response popup with countdown
 - Basic Peng, open Kong, concealed Kong, and added Kong actions

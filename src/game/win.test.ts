@@ -26,6 +26,27 @@ describe("winning hand detection", () => {
     expect(canWin(hand, [], gold)).toBe(true);
   });
 
+  it("uses White as the original gold tile when the gold tile is not White", () => {
+    const gold = tile("8p");
+    const hand = tiles(["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "6p", "7p", "white", "east", "east"]);
+
+    expect(canWin(hand, [], gold)).toBe(true);
+  });
+
+  it("uses White as the original gold tile for pairs", () => {
+    const gold = tile("8p");
+    const hand = tiles(["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "8p", "white"]);
+
+    expect(canWin(hand, [], gold)).toBe(true);
+  });
+
+  it("treats White itself as gold when White is the revealed gold tile", () => {
+    const gold = tile("white");
+    const hand = tiles(["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "white"]);
+
+    expect(canWin(hand, [], gold)).toBe(true);
+  });
+
   it("detects three-gold instant win independent of regular hand shape", () => {
     const deck = createLongyanDeck();
     const gold = takeTile(deck, "red");

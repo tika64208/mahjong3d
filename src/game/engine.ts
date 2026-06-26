@@ -626,6 +626,7 @@ function scoreTileKeepValue(tile: Tile, candidates: Tile[], counts: Map<string, 
   const sameCount = counts.get(tileTypeKey(tile)) ?? 1;
 
   if (goldTile && sameTileType(tile, goldTile)) score += 1000;
+  if (isWhiteReplacementForGold(tile, goldTile)) score += 90;
   if (sameCount >= 4) score += 132;
   else if (sameCount === 3) score += 96;
   else if (sameCount === 2) score += 54;
@@ -656,6 +657,10 @@ function scoreTileKeepValue(tile: Tile, candidates: Tile[], counts: Map<string, 
 
 function isNumberedTile(tile: Tile): boolean {
   return tile.suit === "wan" || tile.suit === "tong" || tile.suit === "tiao";
+}
+
+function isWhiteReplacementForGold(tile: Tile, goldTile?: Tile): boolean {
+  return Boolean(goldTile) && tile.suit === "dragon" && tile.honor === "white" && !(goldTile?.suit === "dragon" && goldTile.honor === "white");
 }
 
 function hasNumberedTile(tiles: Tile[], suit: Tile["suit"], rank: number): boolean {

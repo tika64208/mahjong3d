@@ -212,12 +212,12 @@ Completed:
 - Real state-driven table instead of hardcoded mock state.
 - Per-seat hosting badges and toggles in the HUD seat cards.
 - Compact action history chips in the HUD log.
-- Rules engine loop for deal, flower replacement, gold reveal, draw, discard, Hu, Peng, Kong, three-gold instant Hu, opening Qiang Jin, rob-kong response, MVP settlement, and next round.
+- Rules engine loop for deal, flower replacement, gold reveal, White dragon replacement in win checks, draw, discard, Hu, Peng, Kong, three-gold instant Hu, opening Qiang Jin, rob-kong response, MVP settlement, and next round.
 - HUD support for a visible gold tile indicator and adjustable hosted robot speed.
 - HUD scenario switcher for deterministic response, self-Hu, three-gold, Qiang Jin, rob-kong, and wall-draw demos while preserving shareable URL parameters.
 - Static deployment check script for GitLab Pages readiness.
 - Animated current-player focus ring rendered on the 3D table.
-- Robot discard heuristic that uses public discards and public melds as a simple safety signal.
+- Robot discard heuristic that uses public discards and public melds as a simple safety signal, while protecting gold-related White replacement value.
 - Conservative robot Peng heuristic that can pass low-value sequence-supporting Peng claims.
 
 In progress:

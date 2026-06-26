@@ -64,6 +64,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Advanced settlement variants beyond the MVP win/draw flow.
 - Qiang Jin edge cases and exact final scoring confirmation.
 - You Jin / Double You / Triple You.
+- White dragon replacement edge cases outside basic win checks, including final scoring treatment.
 - Further robot strategy: stronger defensive discard, deeper visible meld awareness, and optional passing on low-value Kong.
 
 ## Current Local Release Evidence

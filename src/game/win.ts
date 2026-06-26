@@ -18,7 +18,7 @@ export function canWin(concealedTiles: Tile[], melds: Meld[] = [], goldTile?: Ti
 
   const goldCount = goldTile ? tiles.filter((tile) => sameTileType(tile, goldTile)).length : 0;
   const normalTiles = goldTile ? tiles.filter((tile) => !sameTileType(tile, goldTile)) : tiles;
-  const counts = countTiles(normalTiles);
+  const counts = countTiles(normalTiles, goldTile);
 
   if (completedMelds === 0 && canWinSevenPairs(counts, goldCount, tiles.length)) return true;
   return canWinStandard(counts, goldCount, requiredMelds);
@@ -106,13 +106,29 @@ function canFormMelds(counts: Map<string, number>, goldCount: number, meldsRemai
   return false;
 }
 
-function countTiles(tiles: Tile[]): Map<string, number> {
+function countTiles(tiles: Tile[], goldTile?: Tile): Map<string, number> {
   const counts = new Map<string, number>();
   for (const tile of tiles) {
-    const key = tileTypeKey(tile);
+    const key = tileTypeKey(tilePatternForWin(tile, goldTile));
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   return counts;
+}
+
+function tilePatternForWin(tile: Tile, goldTile?: Tile): TilePattern {
+  if (isWhite(tile) && goldTile && !isWhite(goldTile)) {
+    return {
+      suit: goldTile.suit,
+      rank: goldTile.rank,
+      honor: goldTile.honor,
+      flower: goldTile.flower,
+    };
+  }
+  return tile;
+}
+
+function isWhite(tile: Tile): boolean {
+  return tile.suit === "dragon" && tile.honor === "white";
 }
 
 function firstNonEmptyKey(counts: Map<string, number>): string | undefined {

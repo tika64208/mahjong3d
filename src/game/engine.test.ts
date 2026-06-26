@@ -78,6 +78,19 @@ describe("rules engine state machine", () => {
     expect(tileLabel(state.players.east.hand.find((tile) => tile.id === action.tileId)!)).toBe("发财");
   });
 
+  it("robot discard strategy protects White when it can represent the original gold tile", () => {
+    const state = robotDiscardScenario({
+      eastHand: ["1m", "2m", "4m", "4p", "5p", "6p", "7s", "8s", "9s", "east", "east", "east", "white", "green"],
+      goldCode: "8p",
+    });
+
+    const action = chooseRobotAction(state, "east");
+
+    expect(action).toMatchObject({ type: "discard", seat: "east" });
+    if (action?.type !== "discard") throw new Error("Expected discard action");
+    expect(tileLabel(state.players.east.hand.find((tile) => tile.id === action.tileId)!)).toBe("发财");
+  });
+
   it("robot discard strategy prefers safer tiles already visible in public discards", () => {
     const state = robotDiscardScenario({
       eastHand: ["1m", "2m", "3m", "4p", "5p", "6p", "7s", "8s", "9s", "east", "east", "red", "green", "white"],

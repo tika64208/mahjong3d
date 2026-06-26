@@ -638,6 +638,29 @@ function TileContactShadow({
   );
 }
 
+function TileFaceInsetRim({ dimmed }: { dimmed: boolean }) {
+  const skin = useSceneSkin();
+  const highlightColor = skin.id === "real-blue" ? "#fffaf0" : "#fff3dc";
+  const shadowColor = skin.id === "real-blue" ? "#c6bea8" : "#b8a282";
+  const opacity = dimmed ? 0.2 : 0.32;
+  const width = TILE_WIDTH * 0.84;
+  const depth = TILE_DEPTH * 0.86;
+  const line = 0.008;
+
+  return (
+    <group>
+      <mesh position={[0, depth / 2, 0.001]}>
+        <planeGeometry args={[width, line]} />
+        <meshBasicMaterial color={highlightColor} transparent opacity={opacity} depthWrite={false} side={DoubleSide} />
+      </mesh>
+      <mesh position={[0, -depth / 2, 0.001]}>
+        <planeGeometry args={[width, line]} />
+        <meshBasicMaterial color={shadowColor} transparent opacity={opacity * 0.72} depthWrite={false} side={DoubleSide} />
+      </mesh>
+    </group>
+  );
+}
+
 const TileMesh = memo(function TileMesh({
   tile,
   faceUp,
@@ -766,6 +789,9 @@ const TileMesh = memo(function TileMesh({
             <planeGeometry args={facePlaneSize} />
             <meshStandardMaterial map={texture} color="#fffaf0" roughness={0.72} metalness={0.015} transparent opacity={dimmed ? 0.78 : 1} depthWrite={false} />
           </mesh>
+          <group position={isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.01] : [0, TILE_HEIGHT / 2 + 0.01, 0]} rotation={faceRotation}>
+            <TileFaceInsetRim dimmed={dimmed} />
+          </group>
         </>
       ) : (
         <group position={faceTexturePosition} rotation={faceRotation}>

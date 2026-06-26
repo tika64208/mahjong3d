@@ -106,7 +106,7 @@ The current implementation supports:
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
 - Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, pressed-ink bullseye dots, segmented bamboo bars, and brush-style Wan symbols
 - Enlarged face-up tile texture coverage so markings read as engraved directly into the tile face instead of a small label panel
-- Rounded 3D Mahjong tile bodies with ivory side faces and separate face panels
+- Rounded 3D Mahjong tile bodies with ivory side faces, separate face panels, and subtle inset face-rim highlights
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
 - Hidden tiles and walls include colored back-wrap side bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
 - Soft per-tile contact shadows under hands, discards, melds, and wall tiles so pieces feel seated on the table
@@ -435,7 +435,7 @@ Completed:
 - Basic 3D tile drop-in and position-smoothing animation
 - Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, pressed-ink bullseye dots, segmented bamboo bars, and brush-style Wan symbols
 - Enlarged face-up tile texture coverage so markings read as engraved directly into the tile face instead of a small label panel
-- Rounded 3D Mahjong tile bodies with ivory side faces and separate face panels
+- Rounded 3D Mahjong tile bodies with ivory side faces, separate face panels, and subtle inset face-rim highlights
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
 - Hidden tiles and walls include colored back-wrap side bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
 - Soft per-tile contact shadows under hands, discards, melds, and wall tiles so pieces feel seated on the table

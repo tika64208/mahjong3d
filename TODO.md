@@ -76,6 +76,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Current win tests distinguish standard and seven-pairs patterns for settlement.
 - Current response-window tests cover Hu priority over lower-priority claims and open-Kong priority over Peng-only claims.
 - Current presentation tests cover settlement reason propagation into the UI view model.
+- The in-HUD scenario switcher includes a deterministic open-Kong scoring demo.
 - The in-HUD scenario switcher includes a deterministic seven-pairs Hu settlement demo.
 - The in-HUD scenario switcher includes a deterministic concealed-Kong scoring demo.
 - The in-HUD scenario switcher includes a deterministic added-Kong scoring demo.

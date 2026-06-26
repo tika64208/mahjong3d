@@ -49,6 +49,50 @@ export function createEastResponseDemoGame(): GameState {
   };
 }
 
+export function createEastOpenKongDemoGame(): GameState {
+  const deck = createLongyanDeck();
+  const discard = takeTileByCode(deck, "5m");
+  const replacement = takeTileByCode(deck, "9m");
+  const eastTiles = ["5m", "5m", "5m", "1m", "2m", "3m", "1p", "2p", "3p", "1s", "2s", "3s", "east"].map((code) =>
+    takeTileByCode(deck, code),
+  );
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+  return {
+    ...state,
+    goldTile: undefined,
+    goldIndicator: undefined,
+    phase: "discardResponse",
+    currentSeat: "east",
+    lastDiscard: {
+      tile: discard,
+      fromSeat: "south",
+    },
+    pendingResponses: [{ seat: "east", actions: ["openKong", "peng"] }],
+    pendingSpecialWins: [],
+    wall: [replacement, ...deck],
+    logs: [{ id: state.step + 1, text: "系统：公杠计分演示，南家打出五万，东家可公杠后补牌。" }],
+    players: {
+      ...state.players,
+      east: {
+        ...state.players.east,
+        hand: sortTiles(eastTiles),
+        drawnTile: undefined,
+        melds: [],
+        discards: [],
+        hosted: false,
+      },
+      south: {
+        ...state.players.south,
+        hand: [],
+        drawnTile: undefined,
+        discards: [],
+        hosted: true,
+      },
+    },
+  };
+}
+
 export function createEastSelfHuDemoGame(): GameState {
   const deck = createLongyanDeck();
   const eastTiles = ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "red"].map((code) =>

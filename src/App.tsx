@@ -15,6 +15,7 @@ import {
   createEastQiangJinDemoGame,
   createEastConcealedKongDemoGame,
   createEastFlowerKongDemoGame,
+  createEastOpenKongDemoGame,
   createEastResponseDemoGame,
   createEastRobKongDemoGame,
   createEastSevenPairsDemoGame,
@@ -39,6 +40,7 @@ type HostedSpeedLabel = (typeof hostedSpeedOptions)[number]["label"];
 const demoScenarios = [
   { id: "default", label: "普通" },
   { id: "east-response", label: "响应" },
+  { id: "east-open-kong", label: "公杠" },
   { id: "east-self-hu", label: "自摸" },
   { id: "east-seven-pairs", label: "七对" },
   { id: "east-concealed-kong", label: "暗杠" },
@@ -68,6 +70,9 @@ function scenarioFromUrl(): DemoScenarioId {
 function createDemoGame(scenario: DemoScenarioId) {
   if (scenario === "east-response") {
     return createEastResponseDemoGame();
+  }
+  if (scenario === "east-open-kong") {
+    return createEastOpenKongDemoGame();
   }
   if (scenario === "east-self-hu") {
     return createEastSelfHuDemoGame();

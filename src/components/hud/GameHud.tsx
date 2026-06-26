@@ -1,6 +1,7 @@
 import {
   Bot,
   CircleDot,
+  Gauge,
   Eye,
   EyeOff,
   Hand,
@@ -16,6 +17,8 @@ import type { Seat } from "../../game/types";
 import { SEAT_ORDER } from "../../game/tiles";
 
 const actionLabels = ["摸牌", "出牌", "碰", "公杠", "暗杠", "补杠", "胡", "过", "下一局"];
+const hostedSpeedLabels = ["慢", "中", "快"] as const;
+type HostedSpeedLabel = (typeof hostedSpeedLabels)[number];
 
 function SeatCard({
   player,
@@ -81,11 +84,13 @@ export function GameHud({
   view,
   running,
   revealRobots,
+  hostedSpeed,
   selectedAction,
   legalActionLabels,
   onToggleSeat,
   onToggleAllHosted,
   onToggleRunning,
+  onHostedSpeed,
   onStep,
   onToggleRevealRobots,
   onReset,
@@ -94,11 +99,13 @@ export function GameHud({
   view: GameView;
   running: boolean;
   revealRobots: boolean;
+  hostedSpeed: HostedSpeedLabel;
   selectedAction: string;
   legalActionLabels: string[];
   onToggleSeat: (seat: Seat) => void;
   onToggleAllHosted: () => void;
   onToggleRunning: () => void;
+  onHostedSpeed: (speed: HostedSpeedLabel) => void;
   onStep: () => void;
   onToggleRevealRobots: () => void;
   onReset: () => void;
@@ -136,6 +143,16 @@ export function GameHud({
         </div>
 
         <div className="panel-section">
+          <div className="gold-indicator">
+            <div className="gold-indicator-copy">
+              <span>金牌</span>
+              <strong>{view.goldLabel}</strong>
+            </div>
+            <div className={`gold-tile-face ${view.goldTile?.kind ?? "normal"}`}>{view.goldTile?.label ?? "?"}</div>
+          </div>
+        </div>
+
+        <div className="panel-section">
           <div className="section-title">牌区</div>
           <div className="legend-list">
             <span className="legend private">手牌 / 新摸牌</span>
@@ -167,6 +184,20 @@ export function GameHud({
             {revealRobots ? <EyeOff size={18} /> : <Eye size={18} />}
             <span>{revealRobots ? "隐藏" : "明牌"}</span>
           </button>
+        </div>
+
+        <div className="panel-section compact-section">
+          <div className="section-title speed-title">
+            <span>托管速度</span>
+            <Gauge size={15} />
+          </div>
+          <div className="speed-control" role="group" aria-label="托管速度">
+            {hostedSpeedLabels.map((speed) => (
+              <button key={speed} className={hostedSpeed === speed ? "selected" : ""} onClick={() => onHostedSpeed(speed)}>
+                {speed}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="panel-section">

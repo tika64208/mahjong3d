@@ -36,13 +36,11 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Animate Peng, Kong, discard, and Hu actions.
 - Add richer playable tile affordances for invalid actions.
 - Add clear current-player focus ring on the table.
-- Add speed controls for hosted robot play.
 
 ### UI/HUD Improvements
 
 - Refine side panels toward a premium game-table HUD style.
 - Keep action buttons compact and icon-led.
-- Add a visible gold tile indicator.
 - Add per-seat robot hosting status.
 - Add action history with compact event chips.
 - Add optional debug toggle to reveal robot private hands.

@@ -30,6 +30,7 @@ export type GameView = {
   dealer: Seat;
   phaseLabel: string;
   goldLabel: string;
+  goldTile?: ViewTile;
   wallCount: number;
   players: Record<Seat, PlayerView>;
   logs: string[];
@@ -57,6 +58,7 @@ export function toGameView(state: GameState): GameView {
     dealer: state.dealer,
     phaseLabel: phaseLabel(state.phase, state.currentSeat),
     goldLabel: state.goldTile ? tileLabel(state.goldTile) : "未翻金",
+    goldTile: state.goldTile ? toViewTile(state.goldTile, state.goldTile) : undefined,
     wallCount: state.wall.length,
     players,
     logs: state.logs.map((entry) => entry.text),

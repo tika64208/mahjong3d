@@ -52,7 +52,9 @@ The current implementation supports:
 - MVP score settlement, dealer continuation, dealer rotation, and next-round flow
 - Full robot hosting
 - Robot discard heuristic that preserves sequences, pairs, triplets, and gold
+- Hosted robot speed controls
 - Pause, resume, and single-step controls
+- Visible gold tile indicator
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
 - Procedural table felt, wood grain, brushed gold trim, and focused table lighting
 
@@ -182,6 +184,8 @@ Completed:
 - Full-hosting step flow
 - Deterministic response demo scenario
 - MVP score settlement and next-round flow
+- Visible gold tile indicator
+- Hosted robot speed controls
 - README
 - Screenshot
 - Test framework setup

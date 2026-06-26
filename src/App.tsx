@@ -16,6 +16,14 @@ import { SEAT_ORDER, seatLabel, tileLabel } from "./game/tiles";
 
 const RESPONSE_SECONDS = 8;
 
+const hostedSpeedOptions = [
+  { label: "慢", intervalMs: 1300 },
+  { label: "中", intervalMs: 850 },
+  { label: "快", intervalMs: 420 },
+] as const;
+
+type HostedSpeedLabel = (typeof hostedSpeedOptions)[number]["label"];
+
 const initialHosted: Record<Seat, boolean> = {
   east: false,
   south: true,
@@ -83,6 +91,7 @@ export default function App() {
   const [selectedAction, setSelectedAction] = useState("出牌");
   const [selectedTileId, setSelectedTileId] = useState<string | undefined>();
   const [responseSeconds, setResponseSeconds] = useState(RESPONSE_SECONDS);
+  const [hostedSpeed, setHostedSpeed] = useState<HostedSpeedLabel>("中");
 
   const view = useMemo(() => toGameView(gameState), [gameState]);
   const legalActions = useMemo(() => getLegalActions(gameState), [gameState]);
@@ -107,11 +116,12 @@ export default function App() {
 
   useEffect(() => {
     if (!running) return;
+    const intervalMs = hostedSpeedOptions.find((option) => option.label === hostedSpeed)?.intervalMs ?? 850;
     const timer = window.setInterval(() => {
       setGameState((state) => stepHosted(state));
-    }, 850);
+    }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [running]);
+  }, [hostedSpeed, running]);
 
   useEffect(() => {
     if (selectedTileId && !playableTileIds.includes(selectedTileId)) setSelectedTileId(undefined);
@@ -232,11 +242,13 @@ export default function App() {
         view={view}
         running={running}
         revealRobots={revealRobots}
+        hostedSpeed={hostedSpeed}
         selectedAction={selectedAction}
         legalActionLabels={legalLabels}
         onToggleSeat={toggleSeat}
         onToggleAllHosted={toggleAllHosted}
         onToggleRunning={() => setRunning((value) => !value)}
+        onHostedSpeed={setHostedSpeed}
         onStep={runStep}
         onToggleRevealRobots={() => setRevealRobots((value) => !value)}
         onReset={resetDemo}

@@ -1086,6 +1086,58 @@ function TableDie({
   );
 }
 
+function ConsoleScrew({ position, rotationY }: { position: Vec3; rotationY: number }) {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh castShadow receiveShadow>
+        <cylinderGeometry args={[0.028, 0.028, 0.012, 24]} />
+        <meshStandardMaterial color="#c3c5bd" roughness={0.38} metalness={0.36} />
+      </mesh>
+      <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.042, 0.006]} />
+        <meshBasicMaterial color="#454946" transparent opacity={0.58} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+function DiceWellDetails() {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  return (
+    <group>
+      <mesh position={[0, 0.071, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.36, 72]} />
+        <meshBasicMaterial color="#37b9ff" transparent opacity={isRealTableSkin ? 0.24 : 0.16} depthWrite={false} side={DoubleSide} />
+      </mesh>
+      <mesh position={[0, 0.074, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.23, 0.35, 72]} />
+        <meshBasicMaterial color={isRealTableSkin ? "#9fe6ff" : "#6cc8ff"} transparent opacity={isRealTableSkin ? 0.3 : 0.22} depthWrite={false} side={DoubleSide} />
+      </mesh>
+      <mesh position={[0, 0.145, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.28, 0.36, 0.132, 72, 1, true]} />
+        <meshStandardMaterial color="#d9f6ff" roughness={0.12} metalness={0.02} transparent opacity={0.22} side={DoubleSide} />
+      </mesh>
+      <mesh position={[0, 0.214, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.27, 0.33, 72]} />
+        <meshBasicMaterial color="#f8ffff" transparent opacity={0.34} depthWrite={false} side={DoubleSide} />
+      </mesh>
+      <mesh position={[-0.12, 0.217, -0.11]} rotation={[-Math.PI / 2, 0, -0.58]}>
+        <planeGeometry args={[0.15, 0.02]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.35} depthWrite={false} />
+      </mesh>
+      {[
+        { position: [-0.41, 0.087, -0.28] as Vec3, rotationY: -0.24 },
+        { position: [0.41, 0.087, -0.28] as Vec3, rotationY: 0.28 },
+        { position: [-0.41, 0.087, 0.28] as Vec3, rotationY: 0.35 },
+        { position: [0.41, 0.087, 0.28] as Vec3, rotationY: -0.32 },
+      ].map((screw, index) => (
+        <ConsoleScrew key={index} position={screw.position} rotationY={screw.rotationY} />
+      ))}
+    </group>
+  );
+}
+
 function DealerToken({ dealer }: { dealer: Seat }) {
   const ref = useRef<Group>(null);
   const skin = useSceneSkin();
@@ -1113,6 +1165,7 @@ function DealerToken({ dealer }: { dealer: Seat }) {
         <circleGeometry args={[0.2, 64]} />
         <meshBasicMaterial color="#dce9ed" transparent opacity={0.82} />
       </mesh>
+      <DiceWellDetails />
       <group ref={ref} position={[0, 0.083, 0]}>
         <TableDie position={[-0.072, 0.04, 0.03]} rotation={[0.08, 0.32, -0.05]} topValue={5} frontValue={2} rightValue={6} />
         <TableDie position={[0.078, 0.04, -0.026]} rotation={[-0.04, 0.88, 0.06]} topValue={3} frontValue={4} rightValue={1} />

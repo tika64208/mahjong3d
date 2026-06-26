@@ -104,7 +104,7 @@ The current implementation supports:
 - Basic 3D tile drop-in and position-smoothing animation when tile zones change
 - Debug reveal toggle for robot private hands and concealed Kongs
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
-- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, carved bullseye dots, segmented bamboo bars, and brush-style Wan symbols
+- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, pressed-ink bullseye dots, segmented bamboo bars, and brush-style Wan symbols
 - Enlarged face-up tile texture coverage so markings read as engraved directly into the tile face instead of a small label panel
 - Rounded 3D Mahjong tile bodies with ivory side faces and separate face panels
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails
@@ -431,7 +431,7 @@ Completed:
 - Animated current-player table focus ring
 - Animated 3D action cue for major game actions
 - Basic 3D tile drop-in and position-smoothing animation
-- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, carved bullseye dots, segmented bamboo bars, and brush-style Wan symbols
+- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, pressed-ink bullseye dots, segmented bamboo bars, and brush-style Wan symbols
 - Enlarged face-up tile texture coverage so markings read as engraved directly into the tile face instead of a small label panel
 - Rounded 3D Mahjong tile bodies with ivory side faces and separate face panels
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails

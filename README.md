@@ -60,6 +60,7 @@ The current implementation supports:
 - Human response popup with countdown auto-pass
 - Click-selectable 3D hand tiles for human discard
 - HUD discard hint for selected 3D hand tiles
+- Subtle 3D playable-tile cues with hover and selected states
 - Deterministic response demo scenario
 - In-HUD deterministic scenario switcher
 - Deterministic Peng flow demo scenario
@@ -296,6 +297,7 @@ Completed:
 - Human response popup with countdown
 - Basic Peng, open Kong, concealed Kong, and added Kong actions
 - HUD discard hint for selected 3D hand tiles
+- Subtle 3D playable-tile cues with hover and selected states
 - Added-Kong lockout after passing an available open Kong by choosing Peng
 - Rob-kong Hu response after added Kong
 - MVP Kong scoring for open Kong, concealed Kong, and added Kong

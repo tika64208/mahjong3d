@@ -348,6 +348,7 @@ const TileMesh = memo(function TileMesh({
   onTileClick?: (tileId: string) => void;
 }) {
   const groupRef = useRef<Group>(null);
+  const cueMaterialRef = useRef<MeshBasicMaterial>(null);
   const standingYOffset = posture === "standing" ? (TILE_DEPTH - TILE_HEIGHT) / 2 : 0;
   const initialY = position[1] + standingYOffset;
   const animatedPositionRef = useRef(new Vector3(position[0], initialY + 0.34, position[2]));
@@ -367,9 +368,10 @@ const TileMesh = memo(function TileMesh({
   const visualScale = interactive && hovered ? scale * 1.035 : scale;
   const facePlaneSize: [number, number] = faceUp ? [TILE_WIDTH * 0.82, TILE_DEPTH * 0.84] : [TILE_WIDTH * 0.94, TILE_DEPTH * 0.94];
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     const positionEase = Math.min(1, delta * 9);
     const scaleEase = Math.min(1, delta * 10);
+    const cuePulse = (Math.sin(clock.elapsedTime * 4.2) + 1) / 2;
     targetPositionRef.current.set(position[0], position[1] + standingYOffset + lifted, position[2]);
     animatedPositionRef.current.lerp(targetPositionRef.current, positionEase);
     animatedScaleRef.current += (visualScale - animatedScaleRef.current) * scaleEase;
@@ -377,6 +379,9 @@ const TileMesh = memo(function TileMesh({
     if (groupRef.current) {
       groupRef.current.position.copy(animatedPositionRef.current);
       groupRef.current.scale.setScalar(animatedScaleRef.current);
+    }
+    if (cueMaterialRef.current) {
+      cueMaterialRef.current.opacity = selected ? 0.42 : hovered ? 0.3 : 0.12 + cuePulse * 0.08;
     }
   });
 
@@ -409,8 +414,8 @@ const TileMesh = memo(function TileMesh({
       }}
       onPointerLeave={() => setHovered(false)}
     >
-      {(selected || (interactive && hovered)) && (
-        <mesh castShadow>
+      {interactive && (
+        <mesh>
           <boxGeometry
             args={
               isStanding
@@ -423,8 +428,18 @@ const TileMesh = memo(function TileMesh({
             emissive={selected ? "#9a6f0d" : "#5f4a12"}
             roughness={0.5}
             transparent
-            opacity={selected ? 0.24 : 0.16}
+            opacity={selected ? 0.24 : hovered ? 0.16 : 0.08}
+            depthWrite={false}
           />
+        </mesh>
+      )}
+      {interactive && (
+        <mesh
+          position={isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.01] : [0, TILE_HEIGHT / 2 + 0.01, -TILE_DEPTH * 0.38]}
+          rotation={isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}
+        >
+          <planeGeometry args={[TILE_WIDTH * 0.72, TILE_DEPTH * 0.055]} />
+          <meshBasicMaterial ref={cueMaterialRef} color={selected ? "#fff0a6" : "#f7d75d"} transparent opacity={0.16} depthWrite={false} />
         </mesh>
       )}
       <mesh castShadow receiveShadow>

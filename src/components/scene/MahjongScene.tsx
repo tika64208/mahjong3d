@@ -1646,9 +1646,80 @@ function InnerRailCushions() {
   );
 }
 
+function RailGrooveLine({
+  position,
+  size,
+  rotationZ = 0,
+  highlight = false,
+}: {
+  position: Vec3;
+  size: [number, number];
+  rotationZ?: number;
+  highlight?: boolean;
+}) {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  const color = highlight ? (isRealTableSkin ? "#f1eedf" : "#d7a63a") : isRealTableSkin ? "#8e8a80" : "#25150c";
+  return (
+    <mesh position={position} rotation={[-Math.PI / 2, 0, rotationZ]}>
+      <planeGeometry args={size} />
+      <meshBasicMaterial color={color} transparent opacity={highlight ? 0.24 : 0.34} depthWrite={false} side={DoubleSide} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-3} />
+    </mesh>
+  );
+}
+
+function RailMoldedGrooves() {
+  const y = 0.384;
+  const horizontal: Array<{ position: Vec3; size: [number, number] }> = [
+    { position: [-2.62, y, 3.91], size: [2.7, 0.026] },
+    { position: [2.62, y, 3.91], size: [2.7, 0.026] },
+    { position: [-2.62, y, 3.62], size: [2.44, 0.018] },
+    { position: [2.62, y, 3.62], size: [2.44, 0.018] },
+    { position: [-2.62, y, -3.91], size: [2.7, 0.026] },
+    { position: [2.62, y, -3.91], size: [2.7, 0.026] },
+    { position: [-2.62, y, -3.62], size: [2.44, 0.018] },
+    { position: [2.62, y, -3.62], size: [2.44, 0.018] },
+  ];
+  const vertical: Array<{ position: Vec3; size: [number, number] }> = [
+    { position: [4.93, y, -1.58], size: [2.32, 0.026] },
+    { position: [4.93, y, 1.58], size: [2.32, 0.026] },
+    { position: [4.58, y, -1.58], size: [2.06, 0.018] },
+    { position: [4.58, y, 1.58], size: [2.06, 0.018] },
+    { position: [-4.93, y, -1.58], size: [2.32, 0.026] },
+    { position: [-4.93, y, 1.58], size: [2.32, 0.026] },
+    { position: [-4.58, y, -1.58], size: [2.06, 0.018] },
+    { position: [-4.58, y, 1.58], size: [2.06, 0.018] },
+  ];
+  const highlights: Array<{ position: Vec3; size: [number, number]; rotationZ?: number }> = [
+    { position: [-2.62, y + 0.002, 3.875], size: [2.45, 0.01] },
+    { position: [2.62, y + 0.002, 3.875], size: [2.45, 0.01] },
+    { position: [-2.62, y + 0.002, -3.875], size: [2.45, 0.01] },
+    { position: [2.62, y + 0.002, -3.875], size: [2.45, 0.01] },
+    { position: [4.89, y + 0.002, -1.58], size: [2.05, 0.01], rotationZ: Math.PI / 2 },
+    { position: [4.89, y + 0.002, 1.58], size: [2.05, 0.01], rotationZ: Math.PI / 2 },
+    { position: [-4.89, y + 0.002, -1.58], size: [2.05, 0.01], rotationZ: Math.PI / 2 },
+    { position: [-4.89, y + 0.002, 1.58], size: [2.05, 0.01], rotationZ: Math.PI / 2 },
+  ];
+
+  return (
+    <group>
+      {horizontal.map((line, index) => (
+        <RailGrooveLine key={`outer-rail-horizontal-${index}`} position={line.position} size={line.size} />
+      ))}
+      {vertical.map((line, index) => (
+        <RailGrooveLine key={`outer-rail-vertical-${index}`} position={line.position} size={line.size} rotationZ={Math.PI / 2} />
+      ))}
+      {highlights.map((line, index) => (
+        <RailGrooveLine key={`outer-rail-highlight-${index}`} position={line.position} size={line.size} rotationZ={line.rotationZ ?? 0} highlight />
+      ))}
+    </group>
+  );
+}
+
 function TableHardwareDetails() {
   return (
     <group>
+      <RailMoldedGrooves />
       <InnerRailCushions />
       <TableSidePanel position={[0, 0.336, 3.77]} rotationY={0} />
       <TableSidePanel position={[0, 0.336, -3.77]} rotationY={Math.PI} />

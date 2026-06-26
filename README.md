@@ -70,6 +70,10 @@ Rob-kong response window:
 
 ![Rob-kong response demo](docs/screenshots/rob-kong-response.png)
 
+Three-gold settlement:
+
+![Three-gold settlement demo](docs/screenshots/three-gold-settlement.png)
+
 ## Tech Stack
 
 - Vite

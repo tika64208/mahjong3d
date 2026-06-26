@@ -68,6 +68,7 @@ The current implementation supports:
 - Visible gold tile indicator
 - Animated current-player table focus ring
 - Animated 3D action cue for draw, discard, Peng, Kong, Hu, and Pass feedback
+- Basic 3D tile drop-in and position-smoothing animation when tile zones change
 - Debug reveal toggle for robot private hands and concealed Kongs
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
 - Procedural table felt, wood grain, brushed gold trim, and focused table lighting
@@ -249,6 +250,7 @@ Completed:
 - Compact action history chips
 - Animated current-player table focus ring
 - Animated 3D action cue for major game actions
+- Basic 3D tile drop-in and position-smoothing animation
 - Debug reveal toggle for robot private hands and concealed Kongs
 - README
 - Screenshot

@@ -30,9 +30,9 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 
 ### Interaction And Animation Improvements
 
-- Animate dealing tiles from wall to player hands.
-- Animate flower replacement.
-- Animate gold tile reveal.
+- Replace generic tile drop/position smoothing with explicit dealing from wall to player hands.
+- Replace generic tile motion with explicit flower replacement.
+- Replace action cue with a dedicated gold tile reveal animation.
 - Replace the lightweight action-cue animation with full tile movement for Peng, Kong, discard, and Hu actions.
 - Add richer playable tile affordances for invalid actions.
 

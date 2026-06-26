@@ -1,6 +1,6 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { CanvasTexture, DoubleSide, RepeatWrapping, SRGBColorSpace, type Group, type Mesh, type MeshBasicMaterial } from "three";
+import { CanvasTexture, DoubleSide, RepeatWrapping, SRGBColorSpace, Vector3, type Group, type Mesh, type MeshBasicMaterial } from "three";
 import { OrbitControls as OrbitControlsImpl } from "three/examples/jsm/controls/OrbitControls.js";
 import { seatConfig, TILE_DEPTH, TILE_HEIGHT, TILE_WIDTH, type Vec3 } from "../../demoData/seatLayout";
 import type { PlayerView, ViewTile } from "../../game/presentation";
@@ -331,6 +331,10 @@ const TileMesh = memo(function TileMesh({
   selected?: boolean;
   onTileClick?: (tileId: string) => void;
 }) {
+  const groupRef = useRef<Group>(null);
+  const animatedPositionRef = useRef(new Vector3(position[0], position[1] + 0.34, position[2]));
+  const targetPositionRef = useRef(new Vector3(position[0], position[1], position[2]));
+  const animatedScaleRef = useRef(scale * 0.92);
   const [hovered, setHovered] = useState(false);
   const texture = useMemo(() => makeTileTexture(tile.label, faceUp, tile.kind), [faceUp, tile.kind, tile.label]);
   const baseColor = faceUp
@@ -341,8 +345,20 @@ const TileMesh = memo(function TileMesh({
         : "#efe2c6"
     : "#1f6654";
   const lifted = selected ? 0.22 : interactive && hovered ? 0.12 : 0;
-  const visualPosition: Vec3 = [position[0], position[1] + lifted, position[2]];
   const visualScale = interactive && hovered ? scale * 1.035 : scale;
+
+  useFrame((_, delta) => {
+    const positionEase = Math.min(1, delta * 9);
+    const scaleEase = Math.min(1, delta * 10);
+    targetPositionRef.current.set(position[0], position[1] + lifted, position[2]);
+    animatedPositionRef.current.lerp(targetPositionRef.current, positionEase);
+    animatedScaleRef.current += (visualScale - animatedScaleRef.current) * scaleEase;
+
+    if (groupRef.current) {
+      groupRef.current.position.copy(animatedPositionRef.current);
+      groupRef.current.scale.setScalar(animatedScaleRef.current);
+    }
+  });
 
   useEffect(() => {
     if (!interactive || !hovered) return;
@@ -361,9 +377,10 @@ const TileMesh = memo(function TileMesh({
 
   return (
     <group
-      position={visualPosition}
+      ref={groupRef}
+      position={animatedPositionRef.current}
       rotation={[0, rotationY, 0]}
-      scale={visualScale}
+      scale={animatedScaleRef.current}
       onClick={handleClick}
       onPointerEnter={(event) => {
         if (!interactive) return;

@@ -39,6 +39,8 @@ type OpponentSeat = Exclude<Seat, "east">;
 const OPPONENT_HAND_SCALE = 0.72;
 const OPPONENT_HAND_STEP = 0.28;
 const OPPONENT_DRAWN_SLOT_GAP = 0.34;
+const DISCARD_GRID_COLUMNS = 6;
+const DISCARD_MAT_ROWS = 3;
 const HAND_RACK_OUTWARD: Record<Seat, Vec3> = {
   east: [0, 0, 1],
   south: [1, 0, 0],
@@ -795,13 +797,60 @@ function TileGrid({
 }
 
 function gridPosition(origin: Vec3, colStep: Vec3, rowStep: Vec3, index: number): Vec3 {
-  const col = index % 6;
-  const row = Math.floor(index / 6);
+  const col = index % DISCARD_GRID_COLUMNS;
+  const row = Math.floor(index / DISCARD_GRID_COLUMNS);
   return [
     origin[0] + colStep[0] * col + rowStep[0] * row,
     origin[1],
     origin[2] + colStep[2] * col + rowStep[2] * row,
   ];
+}
+
+function DiscardZoneMat({
+  origin,
+  colStep,
+  rowStep,
+}: {
+  origin: Vec3;
+  colStep: Vec3;
+  rowStep: Vec3;
+}) {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  const center: Vec3 = [
+    origin[0] + colStep[0] * ((DISCARD_GRID_COLUMNS - 1) / 2) + rowStep[0] * ((DISCARD_MAT_ROWS - 1) / 2),
+    0.066,
+    origin[2] + colStep[2] * ((DISCARD_GRID_COLUMNS - 1) / 2) + rowStep[2] * ((DISCARD_MAT_ROWS - 1) / 2),
+  ];
+  const columnsRunOnX = Math.abs(colStep[0]) >= Math.abs(colStep[2]);
+  const tileFootprintX = columnsRunOnX ? TILE_WIDTH : TILE_DEPTH;
+  const tileFootprintZ = columnsRunOnX ? TILE_DEPTH : TILE_WIDTH;
+  const sizeX = Math.abs(colStep[0]) * (DISCARD_GRID_COLUMNS - 1) + Math.abs(rowStep[0]) * (DISCARD_MAT_ROWS - 1) + tileFootprintX + 0.2;
+  const sizeZ = Math.abs(colStep[2]) * (DISCARD_GRID_COLUMNS - 1) + Math.abs(rowStep[2]) * (DISCARD_MAT_ROWS - 1) + tileFootprintZ + 0.2;
+  const railThickness = 0.026;
+  const railHeight = 0.016;
+  const matColor = isRealTableSkin ? "#0f6040" : "#0b3027";
+  const railColor = isRealTableSkin ? "#d6d7c8" : "#b98a31";
+
+  return (
+    <group>
+      <mesh position={center} receiveShadow>
+        <boxGeometry args={[sizeX, 0.016, sizeZ]} />
+        <meshStandardMaterial color={matColor} roughness={0.78} metalness={0.01} transparent opacity={isRealTableSkin ? 0.52 : 0.42} />
+      </mesh>
+      {[
+        { key: "front", position: [center[0], center[1] + 0.015, center[2] - sizeZ / 2], args: [sizeX, railHeight, railThickness] },
+        { key: "back", position: [center[0], center[1] + 0.015, center[2] + sizeZ / 2], args: [sizeX, railHeight, railThickness] },
+        { key: "left", position: [center[0] - sizeX / 2, center[1] + 0.015, center[2]], args: [railThickness, railHeight, sizeZ] },
+        { key: "right", position: [center[0] + sizeX / 2, center[1] + 0.015, center[2]], args: [railThickness, railHeight, sizeZ] },
+      ].map((rail) => (
+        <mesh key={rail.key} position={rail.position as Vec3} receiveShadow>
+          <boxGeometry args={rail.args as [number, number, number]} />
+          <meshStandardMaterial color={railColor} roughness={isRealTableSkin ? 0.58 : 0.36} metalness={isRealTableSkin ? 0.06 : 0.32} transparent opacity={0.5} />
+        </mesh>
+      ))}
+    </group>
+  );
 }
 
 function PendingDiscardTile({ tile, position, rotationY }: { tile: ViewTile; position: Vec3; rotationY: number }) {
@@ -1542,6 +1591,7 @@ function PlayerAreas({
         faceUp={concealedVisible}
         scale={0.84}
       />
+      <DiscardZoneMat origin={config.discardOrigin} colStep={config.discardColStep} rowStep={config.discardRowStep} />
       <TileGrid
         tiles={player.discards}
         pendingTile={player.pendingDiscard}

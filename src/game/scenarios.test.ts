@@ -5,6 +5,7 @@ import {
   createEastConcealedKongDemoGame,
   createEastFlowerKongDemoGame,
   createEastOpenKongDemoGame,
+  createEastPengDemoGame,
   createEastQiangJinDemoGame,
   createEastResponseDemoGame,
   createEastRobKongDemoGame,
@@ -24,6 +25,29 @@ describe("deterministic demo scenarios", () => {
     expect(state.currentSeat).toBe("east");
     expect(state.lastDiscard?.fromSeat).toBe("south");
     expect(labels).toEqual(["公杠", "碰", "过"]);
+  });
+
+  it("creates an East Peng scenario that returns to discard after claiming", () => {
+    const state = createEastPengDemoGame();
+    const labels = getLegalActions(state).map((action) => action.label);
+
+    expect(state.phase).toBe("discardResponse");
+    expect(state.currentSeat).toBe("east");
+    expect(state.lastDiscard?.fromSeat).toBe("south");
+    expect(labels).toEqual(["碰", "过"]);
+
+    const afterPeng = reduceGame(state, { type: "peng", seat: "east" });
+
+    expect(afterPeng.phase).toBe("discard");
+    expect(afterPeng.currentSeat).toBe("east");
+    expect(afterPeng.pendingResponses).toEqual([]);
+    expect(afterPeng.lastDiscard).toBeUndefined();
+    expect(afterPeng.players.east.melds[0]).toMatchObject({ type: "peng", fromSeat: "south", addedKongForbidden: false });
+    expect(afterPeng.players.east.melds[0].tiles).toHaveLength(3);
+    expect(afterPeng.players.east.score).toBe(120);
+    expect(afterPeng.players.south.score).toBe(96);
+    expect(getLegalActions(afterPeng).map((action) => action.label)).toContain("出牌");
+    expect(afterPeng.logs[0].text).toContain("碰 五万");
   });
 
   it("creates an East open-Kong scoring scenario with replacement draw", () => {

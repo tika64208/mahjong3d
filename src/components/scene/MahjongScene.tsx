@@ -21,9 +21,9 @@ function centeredLineStart(originalStart: Vec3, originalStep: Vec3, newStep: Vec
   return addVec(originalCenter, newStep, -lastIndex / 2);
 }
 
-const OPPONENT_HAND_SCALE = 0.9;
-const OPPONENT_HAND_STEP_FACTOR = 0.82;
-const OPPONENT_DRAWN_SLOT_GAP = 0.34;
+const OPPONENT_HAND_SCALE = 0.78;
+const OPPONENT_HAND_STEP_FACTOR = 0.74;
+const OPPONENT_DRAWN_SLOT_GAP = 0.24;
 
 function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
   ctx.beginPath();

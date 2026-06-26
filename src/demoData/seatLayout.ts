@@ -52,7 +52,7 @@ export const seatConfig: Record<Seat, SeatConfig> = {
     markerPosition: [0, 0.08, 3.02],
   },
   south: {
-    handStart: [3.58, 0.17, -2.46],
+    handStart: [3.18, 0.17, -2.46],
     handStep: [0, 0, HAND_TILE_SPACING],
     handRotation: Math.PI / 2,
     drawnPosition: [3.83, 0.17, 3.02],
@@ -73,7 +73,7 @@ export const seatConfig: Record<Seat, SeatConfig> = {
     markerPosition: [3.38, 0.08, 0],
   },
   west: {
-    handStart: [2.46, 0.17, -3.04],
+    handStart: [2.46, 0.17, -2.76],
     handStep: [-HAND_TILE_SPACING, 0, 0],
     handRotation: Math.PI,
     drawnPosition: [-3.02, 0.17, -3.04],
@@ -94,7 +94,7 @@ export const seatConfig: Record<Seat, SeatConfig> = {
     markerPosition: [0, 0.08, -3.02],
   },
   north: {
-    handStart: [-3.58, 0.17, 2.46],
+    handStart: [-3.18, 0.17, 2.46],
     handStep: [0, 0, -HAND_TILE_SPACING],
     handRotation: -Math.PI / 2,
     drawnPosition: [-3.83, 0.17, -3.02],

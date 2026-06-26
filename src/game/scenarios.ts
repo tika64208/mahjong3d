@@ -49,6 +49,48 @@ export function createEastResponseDemoGame(): GameState {
   };
 }
 
+export function createEastPengDemoGame(): GameState {
+  const deck = createLongyanDeck();
+  const discard = takeTileByCode(deck, "5m");
+  const eastTiles = ["5m", "5m", "1m", "2m", "3m", "1p", "2p", "3p", "1s", "2s", "3s", "east", "red"].map((code) =>
+    takeTileByCode(deck, code),
+  );
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+  return {
+    ...state,
+    goldTile: undefined,
+    goldIndicator: undefined,
+    phase: "discardResponse",
+    currentSeat: "east",
+    lastDiscard: {
+      tile: discard,
+      fromSeat: "south",
+    },
+    pendingResponses: [{ seat: "east", actions: ["peng"] }],
+    pendingSpecialWins: [],
+    logs: [{ id: state.step + 1, text: "系统：碰牌演示，南家打出五万，东家可碰后出牌。" }],
+    players: {
+      ...state.players,
+      east: {
+        ...state.players.east,
+        hand: sortTiles(eastTiles),
+        drawnTile: undefined,
+        melds: [],
+        discards: [],
+        hosted: false,
+      },
+      south: {
+        ...state.players.south,
+        hand: [],
+        drawnTile: undefined,
+        discards: [],
+        hosted: true,
+      },
+    },
+  };
+}
+
 export function createEastOpenKongDemoGame(): GameState {
   const deck = createLongyanDeck();
   const discard = takeTileByCode(deck, "5m");

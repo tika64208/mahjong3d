@@ -62,6 +62,7 @@ The current implementation supports:
 - HUD discard hint for selected 3D hand tiles
 - Deterministic response demo scenario
 - In-HUD deterministic scenario switcher
+- Deterministic Peng flow demo scenario
 - Deterministic open-Kong scoring demo scenario
 - Deterministic seven-pairs Hu settlement demo scenario
 - Deterministic concealed-Kong scoring demo scenario
@@ -138,12 +139,18 @@ Then open:
 http://localhost:5173/
 ```
 
-The right-side HUD includes an `演示场景` switcher for the normal round, response window, open Kong, self-Hu, seven-pairs Hu, concealed Kong, added Kong, You Jin, flower Kong, three-gold, Qiang Jin, rob-kong, and wall-draw demos.
+The right-side HUD includes an `演示场景` switcher for the normal round, response window, Peng, open Kong, self-Hu, seven-pairs Hu, concealed Kong, added Kong, You Jin, flower Kong, three-gold, Qiang Jin, rob-kong, and wall-draw demos.
 
 To open the deterministic response-window demo:
 
 ```text
 http://localhost:5173/?scenario=east-response
+```
+
+To open a deterministic Peng flow demo:
+
+```text
+http://localhost:5173/?scenario=east-peng
 ```
 
 To open a deterministic open-Kong scoring demo:
@@ -297,6 +304,7 @@ Completed:
 - Per-seat hosting status badges and toggles
 - Deterministic response demo scenario
 - In-HUD deterministic scenario switcher
+- Deterministic Peng flow demo scenario
 - Deterministic open-Kong scoring demo scenario
 - Deterministic seven-pairs Hu settlement demo scenario
 - Deterministic concealed-Kong scoring demo scenario

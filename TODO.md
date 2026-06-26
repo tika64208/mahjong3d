@@ -78,11 +78,13 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Current response-window tests cover Hu priority over lower-priority claims and open-Kong priority over Peng-only claims.
 - Current presentation tests cover settlement reason propagation into the UI view model.
 - The HUD shows a contextual discard hint for selectable 3D hand tiles.
+- The in-HUD scenario switcher includes a deterministic Peng flow demo.
 - The in-HUD scenario switcher includes a deterministic open-Kong scoring demo.
 - The in-HUD scenario switcher includes a deterministic seven-pairs Hu settlement demo.
 - The in-HUD scenario switcher includes a deterministic concealed-Kong scoring demo.
 - The in-HUD scenario switcher includes a deterministic added-Kong scoring demo.
 - The in-HUD scenario switcher includes a deterministic flower Kong scoring demo.
+- The opponent hidden-hand racks are tightened and pulled inward from the table edge for a more believable 3D table layout.
 - `npm run verify:static` checks relative asset paths, required screenshots, and JavaScript bundle budgets.
 - README screenshots exist for the main table, rob-kong response, three-gold settlement, Qiang Jin response, and wall-draw settlement.
 - No GitLab remote is configured yet, so the one-click playable link is still pending external repository creation and Pages/GitDocs deployment.

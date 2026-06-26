@@ -518,7 +518,7 @@ Initial robot strategy:
 1. Win if legal.
 2. Trigger three-gold win if legal.
 3. Rob Kong if legal and available.
-4. Kong if the expected value is positive.
+4. Kong if the expected value is positive; pass low-value middle-tile open Kong when the triplet supports useful sequences.
 5. Peng if it improves hand structure; pass low-value middle-tile Peng when the pair supports useful sequences.
 6. Discard the lowest-value tile.
 

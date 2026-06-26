@@ -64,7 +64,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - You Jin / Double You / Triple You.
 - White dragon replacement edge cases outside basic win checks, including final scoring treatment.
 - Kong scoring edge cases and final scoring-table confirmation beyond the MVP open/concealed/added Kong model.
-- Further robot strategy: stronger defensive discard, deeper visible meld awareness, and optional passing on low-value Kong.
+- Further robot strategy: stronger defensive discard, deeper visible meld awareness, and richer Kong expected-value rules.
 
 ## Current Local Release Evidence
 

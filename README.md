@@ -61,7 +61,7 @@ The current implementation supports:
 - Per-seat hosting status badges and toggles
 - Robot discard heuristic that preserves sequences, pairs, triplets, and gold while preferring safer public-visible discards
 - Robot discard heuristic protects White when it can represent the original gold tile
-- Conservative robot Peng heuristic that can pass low-value sequence-supporting Peng claims
+- Conservative robot Peng/open-Kong heuristic that can pass low-value sequence-supporting claims
 - Hosted robot speed controls
 - Pause, resume, and single-step controls
 - Compact action history chips
@@ -245,6 +245,7 @@ Completed:
 - MVP win/draw/Kong score settlement and next-round flow
 - Visible gold tile indicator
 - Hosted robot speed controls
+- Conservative robot Peng/open-Kong heuristic that can pass low-value sequence-supporting claims
 - Compact action history chips
 - Animated current-player table focus ring
 - Animated 3D action cue for major game actions

@@ -388,7 +388,7 @@ export function chooseRobotAction(state: GameState, seat: Seat): GameAction | un
   if (hu) return { type: "hu", seat };
 
   const openKong = legalActions.find((action) => action.type === "openKong");
-  if (openKong) return { type: "openKong", seat };
+  if (openKong && shouldClaimPengOrOpenKong(state, seat)) return { type: "openKong", seat };
 
   const concealedKong = legalActions.find((action) => action.type === "concealedKong");
   if (concealedKong?.type === "concealedKong") return { type: "concealedKong", seat, tileIds: concealedKong.tileIds };
@@ -397,7 +397,7 @@ export function chooseRobotAction(state: GameState, seat: Seat): GameAction | un
   if (addedKong?.type === "addedKong") return { type: "addedKong", seat, tileId: addedKong.tileId, meldId: addedKong.meldId };
 
   const peng = legalActions.find((action) => action.type === "peng");
-  if (peng && shouldClaimPeng(state, seat)) return { type: "peng", seat };
+  if (peng && shouldClaimPengOrOpenKong(state, seat)) return { type: "peng", seat };
 
   const draw = legalActions.find((action) => action.type === "draw");
   if (draw) return { type: "draw", seat };
@@ -414,7 +414,7 @@ export function chooseRobotAction(state: GameState, seat: Seat): GameAction | un
   return undefined;
 }
 
-function shouldClaimPeng(state: GameState, seat: Seat): boolean {
+function shouldClaimPengOrOpenKong(state: GameState, seat: Seat): boolean {
   const discarded = state.lastDiscard?.tile;
   if (!discarded) return true;
   if (state.goldTile && sameTileType(discarded, state.goldTile)) return false;

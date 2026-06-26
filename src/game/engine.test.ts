@@ -176,6 +176,29 @@ describe("rules engine state machine", () => {
     expect(action).toEqual({ type: "pass", seat: "south" });
   });
 
+  it("hosted robot claims an isolated honor open Kong", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["red"],
+      southHand: ["red", "red", "red"],
+    });
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+    const action = chooseRobotAction(response, "south");
+
+    expect(action).toEqual({ type: "openKong", seat: "south" });
+  });
+
+  it("hosted robot passes a low-value open Kong when the triplet supports a sequence", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["4m", "5m", "5m", "5m", "6m"],
+    });
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+    const action = chooseRobotAction(response, "south");
+
+    expect(getLegalActions(response).map((candidate) => candidate.label)).toEqual(["公杠", "碰", "过"]);
+    expect(action).toEqual({ type: "pass", seat: "south" });
+  });
+
   it("claims open Kong and makes the responder draw a replacement next", () => {
     const { state, discard } = responseScenario({
       eastHand: ["5m"],

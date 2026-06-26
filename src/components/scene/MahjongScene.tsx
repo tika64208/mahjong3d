@@ -21,6 +21,10 @@ function centeredLineStart(originalStart: Vec3, originalStep: Vec3, newStep: Vec
   return addVec(originalCenter, newStep, -lastIndex / 2);
 }
 
+const OPPONENT_HAND_SCALE = 0.9;
+const OPPONENT_HAND_STEP_FACTOR = 0.82;
+const OPPONENT_DRAWN_SLOT_GAP = 0.34;
+
 function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
   ctx.beginPath();
   ctx.moveTo(x + radius, y);
@@ -361,6 +365,7 @@ const TileMesh = memo(function TileMesh({
     : "#1f6654";
   const lifted = selected ? 0.22 : interactive && hovered ? 0.12 : 0;
   const visualScale = interactive && hovered ? scale * 1.035 : scale;
+  const facePlaneSize: [number, number] = faceUp ? [TILE_WIDTH * 0.82, TILE_DEPTH * 0.84] : [TILE_WIDTH * 0.94, TILE_DEPTH * 0.94];
 
   useFrame((_, delta) => {
     const positionEase = Math.min(1, delta * 9);
@@ -430,7 +435,7 @@ const TileMesh = memo(function TileMesh({
         position={isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.004] : [0, TILE_HEIGHT / 2 + 0.004, 0]}
         rotation={isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}
       >
-        <planeGeometry args={[TILE_WIDTH * 0.82, TILE_DEPTH * 0.84]} />
+        <planeGeometry args={facePlaneSize} />
         <meshBasicMaterial map={texture} transparent opacity={dimmed ? 0.72 : 1} />
       </mesh>
       {tile.kind === "gold" && (
@@ -776,15 +781,16 @@ function PlayerAreas({
   const drawnTileInteractive = Boolean(player.drawnTile && interactiveTileIds.includes(player.drawnTile.id));
   const handPosture = isHumanSeat ? "flat" : "standing";
   const handRotation = isHumanSeat ? config.handRotation : config.handRotation + Math.PI;
-  const handScale = isHumanSeat ? 1 : 0.86;
-  const handStep = isHumanSeat ? config.handStep : scaleVec(config.handStep, 0.86);
-  const handStart = isHumanSeat ? config.handStart : centeredLineStart(config.handStart, config.handStep, handStep, player.hand.length);
-  const drawnPosition = isHumanSeat ? config.drawnPosition : addVec(handStart, handStep, player.hand.length + 0.82);
+  const handScale = isHumanSeat ? 1 : OPPONENT_HAND_SCALE;
+  const handStep = isHumanSeat ? config.handStep : scaleVec(config.handStep, OPPONENT_HAND_STEP_FACTOR);
+  const privateSlotCount = player.hand.length + (player.drawnTile ? 1 + OPPONENT_DRAWN_SLOT_GAP : 0);
+  const handStart = isHumanSeat ? config.handStart : centeredLineStart(config.handStart, config.handStep, handStep, privateSlotCount);
+  const drawnPosition = isHumanSeat ? config.drawnPosition : addVec(handStart, handStep, player.hand.length + OPPONENT_DRAWN_SLOT_GAP);
 
   return (
     <>
       <TableLabel text={`${player.seatLabel} ${player.role}`} position={config.labelPosition} rotationY={config.labelRotation} />
-      {!isHumanSeat && <HandRack start={handStart} step={handStep} tileCount={player.hand.length + (player.drawnTile ? 2 : 0)} scale={handScale} />}
+      {!isHumanSeat && <HandRack start={handStart} step={handStep} tileCount={privateSlotCount} scale={handScale} />}
       <TileLine
         tiles={player.hand}
         start={handStart}

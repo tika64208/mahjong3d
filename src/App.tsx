@@ -181,6 +181,7 @@ export default function App() {
   const legalLabels = useMemo(() => legalActionLabels(legalActions), [legalActions]);
   const humanDiscardAction = useMemo(() => findDiscardAction(legalActions, "east"), [legalActions]);
   const playableTileIds = useMemo(() => humanDiscardAction?.tileIds ?? [], [humanDiscardAction]);
+  const revealPrivateTiles = revealRobots || view.revealHands;
   const selectedTileLabel = useMemo(() => {
     if (!selectedTileId) return undefined;
     const eastView = view.players.east;
@@ -317,7 +318,7 @@ export default function App() {
         <MahjongScene
           players={view.players}
           activeSeat={view.activeSeat}
-          revealRobots={revealRobots}
+          revealRobots={revealPrivateTiles}
           goldTile={view.goldTile}
           wallCount={view.wallCount}
           latestLog={view.logs[0]}

@@ -497,6 +497,17 @@ h1 {
   background: rgba(232, 198, 106, 0.18);
 }
 
+.transport-button:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.transport-button:disabled:hover {
+  transform: none;
+  border-color: rgba(238, 213, 151, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+}
+
 .speed-control {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

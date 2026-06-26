@@ -132,6 +132,8 @@ export function GameHud({
   onAction: (label: string) => void;
 }) {
   const allHosted = SEAT_ORDER.every((seat) => view.players[seat].hosted);
+  const privateHandsVisible = revealRobots || view.revealHands;
+  const revealButtonLabel = view.revealHands ? "结算明牌" : revealRobots ? "隐藏" : "明牌";
 
   return (
     <>
@@ -200,9 +202,9 @@ export function GameHud({
             <StepForward size={18} />
             <span>单步</span>
           </button>
-          <button className="transport-button" onClick={onToggleRevealRobots}>
-            {revealRobots ? <EyeOff size={18} /> : <Eye size={18} />}
-            <span>{revealRobots ? "隐藏" : "明牌"}</span>
+          <button className="transport-button" onClick={onToggleRevealRobots} disabled={view.revealHands}>
+            {privateHandsVisible ? <EyeOff size={18} /> : <Eye size={18} />}
+            <span>{revealButtonLabel}</span>
           </button>
         </div>
 

@@ -108,8 +108,9 @@ Responsibilities:
 
 - Convert tile codes into Chinese display labels.
 - Mark tiles as `normal`, `gold`, or `flower`.
-- Preserve private hand data so the 3D layer can render it face down or reveal it in debug mode.
+- Preserve private hand data so the 3D layer can render it face down, reveal it in debug mode, or automatically reveal it during settlement.
 - Preserve public visibility for discards, flowers, Peng, and Kongs.
+- Expose settlement/showdown visibility flags without leaking private tiles into robot decision logic.
 - Provide compact player summaries for HUD cards.
 
 This layer lets the rules engine remain clean while allowing the UI to evolve quickly.
@@ -122,6 +123,7 @@ Responsibilities:
 
 - Render the table, tile wall, player hands, flowers, melds, concealed Kongs, and discards.
 - Represent private tiles face down when they are not visible to the current viewer.
+- Reveal all private hands and concealed Kongs after settlement so the finished hand can be reviewed.
 - Represent concealed Kongs as semi-public covered sets.
 - Render current player focus.
 - Render lightweight action-cue feedback for draw, discard, Peng, Kong, Hu, and Pass events.
@@ -223,6 +225,7 @@ Completed:
 - Animated 3D action cue for major game events.
 - Dedicated 3D gold-reveal cue when the gold tile is flipped.
 - Basic 3D tile drop-in and position-smoothing animation for tile-zone changes.
+- Settlement auto-reveal for robot private hands and concealed Kongs.
 - Debug reveal control for robot private hands and concealed Kongs.
 - Robot discard heuristic that uses public discards and public melds as a simple safety signal, while protecting gold-related White replacement value.
 - Conservative robot Peng/open-Kong heuristic that can pass low-value sequence-supporting claims.

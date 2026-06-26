@@ -32,6 +32,7 @@ export type GameView = {
   goldLabel: string;
   goldTile?: ViewTile;
   wallCount: number;
+  revealHands: boolean;
   players: Record<Seat, PlayerView>;
   logs: string[];
   settlement?: SettlementView;
@@ -60,6 +61,7 @@ export function toGameView(state: GameState): GameView {
     goldLabel: state.goldTile ? tileLabel(state.goldTile) : "未翻金",
     goldTile: state.goldTile ? toViewTile(state.goldTile, state.goldTile) : undefined,
     wallCount: state.wall.length,
+    revealHands: state.phase === "roundEnded" || Boolean(state.settlement),
     players,
     logs: state.logs.map((entry) => entry.text),
     settlement: toSettlementView(state),

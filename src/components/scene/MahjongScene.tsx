@@ -1573,14 +1573,15 @@ function CameraControls() {
   useEffect(() => {
     const isRealTableSkin = skin.id === "real-blue";
     const controls = new OrbitControlsImpl(camera, gl.domElement);
+    camera.position.set(...(isRealTableSkin ? ([0.18, 4.45, 6.05] as Vec3) : ([0, 6.8, 7.3] as Vec3)));
     controls.enablePan = false;
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minDistance = isRealTableSkin ? 4.8 : 5.5;
-    controls.maxDistance = isRealTableSkin ? 9.2 : 10.5;
-    controls.minPolarAngle = isRealTableSkin ? 0.48 : 0.4;
-    controls.maxPolarAngle = isRealTableSkin ? 1.08 : 1.15;
-    controls.target.set(0, 0.18, isRealTableSkin ? 0.46 : 0);
+    controls.minDistance = isRealTableSkin ? 4.25 : 5.5;
+    controls.maxDistance = isRealTableSkin ? 8.4 : 10.5;
+    controls.minPolarAngle = isRealTableSkin ? 0.62 : 0.4;
+    controls.maxPolarAngle = isRealTableSkin ? 1.2 : 1.15;
+    controls.target.set(0, 0.2, isRealTableSkin ? 0.76 : 0);
     controlsRef.current = controls;
     return () => {
       controls.dispose();
@@ -2211,7 +2212,7 @@ export function MahjongScene({
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ position: isRealTableSkin ? [0, 5.4, 6.25] : [0, 6.8, 7.3], fov: isRealTableSkin ? 48 : 43 }}
+      camera={{ position: isRealTableSkin ? [0.18, 4.45, 6.05] : [0, 6.8, 7.3], fov: isRealTableSkin ? 52 : 43 }}
       onPointerMissed={onClearTileSelection}
       onCreated={({ gl }) => {
         gl.shadowMap.type = PCFSoftShadowMap;

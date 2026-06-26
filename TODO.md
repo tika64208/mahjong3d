@@ -25,7 +25,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Further refine wood, gold trim, and fabric materials from authored assets.
 - Retune focused table lighting after final GLB assets are in place.
 - Continue improving shadows under tiles, walls, and meld areas.
-- Tune camera angle to feel closer to a real tabletop game.
+- Further tune camera angle and camera presets after final table / tile models are in place.
 
 ### Interaction And Animation Improvements
 
@@ -120,6 +120,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The real-table skin now includes light machine-table frame textures, silver trim textures, brighter lighting, and a central automatic Mahjong control/dice console.
 - The real-table skin now includes molded blue-plastic tile-back base / normal / roughness maps with grain, inset borders, scuffs, and diagonal sheen.
 - The 3D renderer now uses ACES tone mapping, PCF soft shadows, and tuned table lights.
+- The real-table skin now opens from a lower table-side camera with constrained orbit limits, closer to a seated-player tabletop view.
 - The in-HUD scenario switcher includes a deterministic Peng flow demo.
 - The in-HUD scenario switcher includes a deterministic open-Kong scoring demo.
 - The in-HUD scenario switcher includes a deterministic seven-pairs Hu settlement demo.

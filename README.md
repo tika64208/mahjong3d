@@ -122,6 +122,7 @@ The current implementation supports:
 - Raised inner rubber rail / cushion ring around the felt so the table edge reads like a real automatic Mahjong table
 - Recessed rail cup holders / small storage wells on the table frame corners
 - Central automatic-table control disk with raised buttons, rounded 3D dice pips, dealer wind-position lights, transparent dice well cover, blue LED glow, and screw heads
+- Lower table-side default camera for the real-table skin, with tighter orbit limits so the first view feels closer to sitting at a Mahjong table
 - Mahjong skin manager with selectable texture collections, currently including `翡翠金边` and a real-table-inspired `蓝背实战` set
 - `蓝背实战` skin now swaps the whole table look: dedicated real-table face atlas, light automatic-table frame, silver-gray trim, brighter room lighting, green felt, molded blue-plastic tile backs, and a central automatic Mahjong console
 
@@ -455,6 +456,7 @@ Completed:
 - Selectable Mahjong skin sets for switching tile-face atlas, table felt, tile-back texture, and tile material colors from the HUD
 - Real-table skin package with a dedicated real-table face atlas, light machine-table frame textures, silver trim textures, molded blue-plastic tile-back base / normal / roughness maps, brighter lighting, and a central control/dice console
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table
+- Lower real-table default camera and constrained orbit range for a more table-side first view
 - Debug reveal toggle for robot private hands and concealed Kongs
 - README
 - Screenshot

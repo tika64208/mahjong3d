@@ -1,0 +1,207 @@
+# Jed Wu Longyan Mahjong 3D - Architecture
+
+## 1. Technology Stack
+
+The project is a static browser game built with:
+
+- `Vite` for local development, bundling, and static production output.
+- `React` for the application shell and HUD.
+- `TypeScript` for typed domain models and safer refactoring.
+- `Three.js` for real WebGL rendering.
+- `@react-three/fiber` for React-driven Three.js scene composition.
+- `lucide-react` for lightweight HUD icons.
+- GitLab Pages or GitDocs for one-click playable deployment.
+
+The current UI demo intentionally avoids a server. The game should remain deployable as static assets unless a future multiplayer mode explicitly requires backend services.
+
+## 2. Architecture Overview
+
+The codebase is organized around four layers:
+
+1. Rules engine
+2. Robot strategy
+3. Presentation state adapter
+4. UI and 3D rendering
+
+```mermaid
+flowchart TD
+  A["React App Shell"] --> B["Game Controller"]
+  B --> C["Rules Engine"]
+  B --> D["Robot Strategy"]
+  C --> E["GameState"]
+  D --> E
+  E --> F["Presentation Adapter"]
+  F --> G["3D Scene"]
+  F --> H["HUD Panels"]
+```
+
+## 3. Rules Engine
+
+The rules engine owns game truth. It must not depend on React, Three.js, browser APIs, or rendering components.
+
+Responsibilities:
+
+- Build the 144-tile Longyan Mahjong deck.
+- Shuffle or load a deterministic wall.
+- Deal dealer and non-dealer hands.
+- Run opening flower replacement.
+- Reveal the gold tile.
+- Track all player tile zones:
+  - hand
+  - drawn tile
+  - flower area
+  - Peng melds
+  - open Kongs
+  - concealed Kongs
+  - discards
+- Expose legal actions for the current phase.
+- Apply actions and return the next immutable game state.
+- Preserve tile visibility rules.
+
+Initial state machine scope:
+
+- `setup`
+- `opening-flower-replacement`
+- `gold-reveal`
+- `dealer-discard`
+- `draw`
+- `flower-replacement`
+- `discard`
+- `drawn`
+
+Later iterations will add complete Hu, Peng, Kong, discard response windows, scoring, and advanced Longyan gold rules.
+
+## 4. Robot Strategy
+
+The robot strategy is a separate module that reads the legal actions exposed by the rules engine and chooses one action.
+
+Initial robot priorities:
+
+1. Complete mandatory system actions.
+2. Discard when required.
+3. Draw when required.
+4. Prefer non-gold, non-pair, isolated tiles as discard candidates.
+
+The robot must only use:
+
+- Its own hand.
+- Public tile zones.
+- Current rule state.
+
+It must not inspect other players' private hands unless debug mode is enabled.
+
+## 5. Presentation Adapter
+
+The presentation adapter converts engine state into view models suitable for the 3D table and HUD.
+
+Responsibilities:
+
+- Convert tile codes into Chinese display labels.
+- Mark tiles as `normal`, `gold`, or `flower`.
+- Hide robot private hands unless debug reveal is enabled.
+- Preserve public visibility for discards, flowers, Peng, and Kongs.
+- Provide compact player summaries for HUD cards.
+
+This layer lets the rules engine remain clean while allowing the UI to evolve quickly.
+
+## 6. 3D Rendering Layer
+
+The 3D rendering layer owns visual layout only.
+
+Responsibilities:
+
+- Render the table, tile wall, player hands, flowers, melds, concealed Kongs, and discards.
+- Represent private tiles face down when they are not visible to the current viewer.
+- Represent concealed Kongs as semi-public covered sets.
+- Render current player focus.
+- Support later animation hooks for dealing, flower replacement, gold reveal, Peng, Kong, discard, and Hu.
+
+The current implementation uses generated tile textures and simple geometry. The visual backlog tracks future GLB models, PBR materials, table felt, wood trim, and more premium casino-style lighting.
+
+## 7. HUD Layer
+
+The HUD is a React/CSS overlay above the WebGL canvas.
+
+Responsibilities:
+
+- Seat list and hosting controls.
+- Current phase and gold tile status.
+- Action buttons.
+- Full hosting, pause/resume, step, and debug reveal controls.
+- Action log.
+
+The HUD calls the game controller. It should not mutate low-level game state directly.
+
+## 8. Major Design Decisions
+
+### Static-first frontend
+
+The MVP stays frontend-only so it can be played from GitLab Pages or GitDocs.
+
+### Rules before animation
+
+The first real game milestone prioritizes a valid state machine over polished motion. Animation hooks should be added without coupling rules to visuals.
+
+### Explicit tile zones
+
+Each player has separate areas for private, public, and semi-public tiles. This directly supports Longyan Mahjong's hand, flower, meld, concealed Kong, and discard rules.
+
+### Real 3D engine
+
+The project uses a WebGL scene through Three.js and `@react-three/fiber`. CSS-only pseudo-3D is out of scope.
+
+### Robot-hosting as core workflow
+
+All four seats can be robot-hosted. This supports demo mode, testing, and deterministic scenario playback.
+
+## 9. AI Tooling Used
+
+AI tooling used so far:
+
+- Codex for requirements discussion, rule research, implementation, refactoring, and verification.
+- Web search for public Longyan Mahjong rule references.
+- In-app browser verification for local UI demo validation.
+
+Expected ongoing AI-native workflow:
+
+1. Discuss and refine a small requirement slice.
+2. Update specification or architecture documents.
+3. Implement a narrow vertical slice.
+4. Run build and browser checks.
+5. Record surprises, failures, and reusable patterns for `RETROSPECTIVE.md`.
+
+## 10. Deployment Architecture
+
+The production build is generated by:
+
+```bash
+npm run build
+```
+
+Expected deployment path:
+
+- GitLab CI installs dependencies.
+- GitLab CI runs type check and Vite build.
+- GitLab Pages or GitDocs serves the `dist/` directory.
+- `README.md` links directly to the playable page.
+
+No credentials should be stored in the repository. Any tokens required by GitLab deployment must live in GitLab CI/CD variables or local secure storage.
+
+## 11. Current Implementation Status
+
+Completed:
+
+- Initial specification.
+- 3D UI demo.
+- HUD for seats, hosting, actions, and logs.
+- Visual representation of private, public, and semi-public tile zones.
+- Code split into scene, HUD, data, and domain modules.
+- Real state-driven table instead of hardcoded mock state.
+- Rules engine loop for deal, flower replacement, gold reveal, draw, discard, Hu, Peng, and Kong.
+
+In progress:
+
+- Rob-kong response after added Kong.
+- Scoring and round settlement.
+- Better robot discard and response strategy.
+- Higher-fidelity 3D assets and animations.

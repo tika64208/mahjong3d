@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { createLongyanDeck } from "./tiles";
+import type { Tile } from "./types";
+import { canWin } from "./win";
+
+describe("winning hand detection", () => {
+  it("accepts a standard four-melds-and-pair hand", () => {
+    const hand = tiles(["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "red"]);
+
+    expect(canWin(hand)).toBe(true);
+  });
+
+  it("accepts seven pairs", () => {
+    const hand = tiles(["1m", "1m", "2m", "2m", "3p", "3p", "4p", "4p", "5s", "5s", "east", "east", "white", "white"]);
+
+    expect(canWin(hand)).toBe(true);
+  });
+
+  it("uses gold as wildcard for a missing sequence tile", () => {
+    const gold = tile("8p");
+    const hand = [
+      ...tiles(["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red"]),
+      gold,
+    ];
+
+    expect(canWin(hand, [], gold)).toBe(true);
+  });
+
+  it("rejects incomplete hands", () => {
+    const hand = tiles(["1m", "2m", "4m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "white"]);
+
+    expect(canWin(hand)).toBe(false);
+  });
+});
+
+function tiles(codes: string[]): Tile[] {
+  const deck = createLongyanDeck();
+  return codes.map((code) => {
+    const selected = takeTile(deck, code);
+    return selected;
+  });
+}
+
+function tile(code: string): Tile {
+  return tiles([code])[0];
+}
+
+function takeTile(deck: Tile[], code: string): Tile {
+  const index = deck.findIndex((candidate) => matches(candidate, code));
+  if (index < 0) throw new Error(`Missing tile ${code}`);
+  const [selected] = deck.splice(index, 1);
+  return selected;
+}
+
+function matches(tile: Tile, code: string): boolean {
+  const rank = Number(code[0]);
+  if (code.endsWith("m")) return tile.suit === "wan" && tile.rank === rank;
+  if (code.endsWith("p")) return tile.suit === "tong" && tile.rank === rank;
+  if (code.endsWith("s")) return tile.suit === "tiao" && tile.rank === rank;
+  if (code === "east") return tile.honor === "east";
+  if (code === "south") return tile.honor === "south";
+  if (code === "west") return tile.honor === "west";
+  if (code === "north") return tile.honor === "north";
+  if (code === "red") return tile.honor === "red";
+  if (code === "green") return tile.honor === "green";
+  if (code === "white") return tile.honor === "white";
+  return false;
+}

@@ -1,0 +1,141 @@
+import type { Meld, Tile } from "./types";
+import { isFlower, sameTileType } from "./tiles";
+
+type TilePattern = {
+  suit: Tile["suit"];
+  rank?: number;
+  honor?: Tile["honor"];
+  flower?: Tile["flower"];
+};
+
+export function canWin(concealedTiles: Tile[], melds: Meld[] = [], goldTile?: Tile): boolean {
+  const tiles = concealedTiles.filter((tile) => !isFlower(tile));
+  const completedMelds = melds.length;
+  const requiredMelds = 4 - completedMelds;
+
+  if (requiredMelds < 0) return false;
+  if (tiles.length !== requiredMelds * 3 + 2) return false;
+
+  const goldCount = goldTile ? tiles.filter((tile) => sameTileType(tile, goldTile)).length : 0;
+  const normalTiles = goldTile ? tiles.filter((tile) => !sameTileType(tile, goldTile)) : tiles;
+  const counts = countTiles(normalTiles);
+
+  if (completedMelds === 0 && canWinSevenPairs(counts, goldCount, tiles.length)) return true;
+  return canWinStandard(counts, goldCount, requiredMelds);
+}
+
+function canWinSevenPairs(counts: Map<string, number>, goldCount: number, tileCount: number): boolean {
+  if (tileCount !== 14) return false;
+
+  let pairs = 0;
+  let singleNeeds = 0;
+  for (const count of counts.values()) {
+    pairs += Math.floor(count / 2);
+    if (count % 2 === 1) singleNeeds += 1;
+  }
+
+  if (goldCount < singleNeeds) return false;
+  pairs += singleNeeds;
+  const remainingGold = goldCount - singleNeeds;
+  pairs += Math.floor(remainingGold / 2);
+  return pairs >= 7;
+}
+
+function canWinStandard(counts: Map<string, number>, goldCount: number, requiredMelds: number): boolean {
+  const pairOptions = collectPairOptions(counts, goldCount);
+
+  for (const option of pairOptions) {
+    const nextCounts = new Map(counts);
+    if (option.key) decrement(nextCounts, option.key, option.tilesUsed);
+    if (canFormMelds(nextCounts, goldCount - option.goldUsed, requiredMelds)) return true;
+  }
+
+  return false;
+}
+
+function collectPairOptions(counts: Map<string, number>, goldCount: number) {
+  const options: Array<{ key?: string; tilesUsed: number; goldUsed: number }> = [];
+
+  for (const [key, count] of counts.entries()) {
+    if (count >= 2) options.push({ key, tilesUsed: 2, goldUsed: 0 });
+    if (count >= 1 && goldCount >= 1) options.push({ key, tilesUsed: 1, goldUsed: 1 });
+  }
+
+  if (goldCount >= 2) options.push({ tilesUsed: 0, goldUsed: 2 });
+  return options;
+}
+
+function canFormMelds(counts: Map<string, number>, goldCount: number, meldsRemaining: number): boolean {
+  if (meldsRemaining === 0) {
+    return totalCount(counts) === 0 && goldCount === 0;
+  }
+
+  const key = firstNonEmptyKey(counts);
+  if (!key) return goldCount === meldsRemaining * 3;
+
+  const count = counts.get(key) ?? 0;
+  const tripletNeed = 3 - Math.min(3, count);
+  if (tripletNeed <= goldCount) {
+    const nextCounts = new Map(counts);
+    decrement(nextCounts, key, Math.min(3, count));
+    if (canFormMelds(nextCounts, goldCount - tripletNeed, meldsRemaining - 1)) return true;
+  }
+
+  const pattern = parseKey(key);
+  if (pattern.rank && ["wan", "tong", "tiao"].includes(pattern.suit) && pattern.rank <= 7) {
+    const sequenceKeys = [
+      tileTypeKey({ suit: pattern.suit, rank: pattern.rank }),
+      tileTypeKey({ suit: pattern.suit, rank: pattern.rank + 1 }),
+      tileTypeKey({ suit: pattern.suit, rank: pattern.rank + 2 }),
+    ];
+    const missing = sequenceKeys.filter((sequenceKey) => (counts.get(sequenceKey) ?? 0) <= 0).length;
+    if (missing <= goldCount) {
+      const nextCounts = new Map(counts);
+      for (const sequenceKey of sequenceKeys) {
+        if ((nextCounts.get(sequenceKey) ?? 0) > 0) decrement(nextCounts, sequenceKey, 1);
+      }
+      if (canFormMelds(nextCounts, goldCount - missing, meldsRemaining - 1)) return true;
+    }
+  }
+
+  return false;
+}
+
+function countTiles(tiles: Tile[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const tile of tiles) {
+    const key = tileTypeKey(tile);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return counts;
+}
+
+function firstNonEmptyKey(counts: Map<string, number>): string | undefined {
+  return [...counts.entries()]
+    .filter(([, count]) => count > 0)
+    .map(([key]) => key)
+    .sort()[0];
+}
+
+function decrement(counts: Map<string, number>, key: string, amount: number) {
+  const next = (counts.get(key) ?? 0) - amount;
+  if (next <= 0) counts.delete(key);
+  else counts.set(key, next);
+}
+
+function totalCount(counts: Map<string, number>) {
+  return [...counts.values()].reduce((sum, count) => sum + count, 0);
+}
+
+function tileTypeKey(tile: TilePattern): string {
+  return `${tile.suit}-${tile.rank ?? ""}-${tile.honor ?? ""}-${tile.flower ?? ""}`;
+}
+
+function parseKey(key: string): TilePattern {
+  const [suit, rank, honor] = key.split("-");
+  return {
+    suit: suit as Tile["suit"],
+    rank: rank ? Number(rank) : undefined,
+    honor: honor ? (honor as Tile["honor"]) : undefined,
+  };
+}

@@ -1,0 +1,197 @@
+import {
+  Bot,
+  CircleDot,
+  Eye,
+  EyeOff,
+  Hand,
+  Pause,
+  Play,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  StepForward,
+} from "lucide-react";
+import type { GameView, PlayerView } from "../../game/presentation";
+import type { Seat } from "../../game/types";
+import { SEAT_ORDER } from "../../game/tiles";
+
+const actionLabels = ["摸牌", "出牌", "碰", "公杠", "暗杠", "补杠", "胡", "过"];
+
+function SeatCard({
+  player,
+  active,
+  onToggle,
+}: {
+  player: PlayerView;
+  active: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <div className={`seat-card ${active ? "is-active" : ""}`}>
+      <div>
+        <div className="seat-title">
+          <span>{player.seatLabel}</span>
+          <strong>{player.name}</strong>
+        </div>
+        <div className="seat-meta">
+          <span>{player.role}</span>
+          <span>{player.score} 分</span>
+          <span>{player.tileCount} 张</span>
+        </div>
+      </div>
+      <button className={`icon-toggle ${player.hosted ? "on" : ""}`} onClick={onToggle} aria-label={`${player.seatLabel}托管`}>
+        <Bot size={16} />
+      </button>
+    </div>
+  );
+}
+
+function ActionButton({
+  label,
+  selected,
+  enabled,
+  onClick,
+}: {
+  label: string;
+  selected: boolean;
+  enabled: boolean;
+  onClick: () => void;
+}) {
+  const icon =
+    label === "胡" ? (
+      <Sparkles size={17} />
+    ) : label.includes("杠") ? (
+      <ShieldCheck size={17} />
+    ) : label === "碰" ? (
+      <CircleDot size={17} />
+    ) : (
+      <Hand size={17} />
+    );
+  return (
+    <button className={`action-button ${selected ? "selected" : ""}`} onClick={onClick} disabled={!enabled}>
+      {icon}
+      <span>{label}</span>
+    </button>
+  );
+}
+
+export function GameHud({
+  view,
+  running,
+  revealRobots,
+  selectedAction,
+  legalActionLabels,
+  onToggleSeat,
+  onToggleAllHosted,
+  onToggleRunning,
+  onStep,
+  onToggleRevealRobots,
+  onReset,
+  onAction,
+}: {
+  view: GameView;
+  running: boolean;
+  revealRobots: boolean;
+  selectedAction: string;
+  legalActionLabels: string[];
+  onToggleSeat: (seat: Seat) => void;
+  onToggleAllHosted: () => void;
+  onToggleRunning: () => void;
+  onStep: () => void;
+  onToggleRevealRobots: () => void;
+  onReset: () => void;
+  onAction: (label: string) => void;
+}) {
+  const allHosted = SEAT_ORDER.every((seat) => view.players[seat].hosted);
+
+  return (
+    <>
+      <header className="top-bar">
+        <div>
+          <p className="eyebrow">UI DEMO</p>
+          <h1>龙岩麻将 3D</h1>
+        </div>
+        <div className="status-cluster">
+          <span>金牌：{view.goldLabel}</span>
+          <span>牌墙：{view.wallCount} 张</span>
+          <span>{view.phaseLabel}</span>
+          <span>{running ? "自动运行" : "已暂停"}</span>
+        </div>
+      </header>
+
+      <aside className="left-panel panel">
+        <div className="panel-title">
+          <span>座位</span>
+          <button className="text-button" onClick={onToggleAllHosted}>
+            {allHosted ? "取消全托管" : "全托管"}
+          </button>
+        </div>
+        <div className="seat-list">
+          {SEAT_ORDER.map((seat) => (
+            <SeatCard key={seat} player={view.players[seat]} active={seat === view.activeSeat} onToggle={() => onToggleSeat(seat)} />
+          ))}
+        </div>
+
+        <div className="panel-section">
+          <div className="section-title">牌区</div>
+          <div className="legend-list">
+            <span className="legend private">手牌 / 新摸牌</span>
+            <span className="legend public">碰牌 / 公杠</span>
+            <span className="legend masked">暗杠</span>
+            <span className="legend flower">花牌</span>
+            <span className="legend discard">弃牌</span>
+          </div>
+        </div>
+      </aside>
+
+      <aside className="right-panel panel">
+        <div className="panel-title">
+          <span>控制</span>
+          <button className="icon-button" onClick={onReset} aria-label="重置 demo">
+            <RotateCcw size={16} />
+          </button>
+        </div>
+        <div className="transport-row">
+          <button className="transport-button primary" onClick={onToggleRunning}>
+            {running ? <Pause size={18} /> : <Play size={18} />}
+            <span>{running ? "暂停" : "继续"}</span>
+          </button>
+          <button className="transport-button" onClick={onStep}>
+            <StepForward size={18} />
+            <span>单步</span>
+          </button>
+          <button className="transport-button" onClick={onToggleRevealRobots}>
+            {revealRobots ? <EyeOff size={18} /> : <Eye size={18} />}
+            <span>{revealRobots ? "隐藏" : "明牌"}</span>
+          </button>
+        </div>
+
+        <div className="panel-section">
+          <div className="section-title">操作</div>
+          <div className="action-grid">
+            {actionLabels.map((label) => (
+              <ActionButton
+                key={label}
+                label={label}
+                selected={selectedAction === label}
+                enabled={legalActionLabels.includes(label)}
+                onClick={() => onAction(label)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="panel-section log-section">
+          <div className="section-title">日志</div>
+          <div className="log-list">
+            {view.logs.map((log, index) => (
+              <div className="log-item" key={`${log}-${index}`}>
+                {log}
+              </div>
+            ))}
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+}

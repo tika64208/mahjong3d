@@ -1,0 +1,75 @@
+# TODO
+
+## 3D UI Quality Backlog
+
+Reference target: premium casino-style 3D table UI, similar to the reviewed blackjack table screenshot.
+
+### Technology Stack To Keep
+
+- Keep `Vite + React + TypeScript`.
+- Keep `Three.js + @react-three/fiber` as the real 3D engine layer.
+- Keep HTML/CSS HUD overlays for control panels, action buttons, logs, and status badges.
+- Add a lightweight game state layer later, likely `Zustand` or `XState`.
+
+### Visual Quality Improvements
+
+- Add real GLB models for:
+  - Mahjong table
+  - Mahjong tiles
+  - Dice
+  - Dealer / wind marker
+  - Tile wall accessories
+- Add Blender-based asset workflow.
+- Use PBR materials instead of simple generated materials.
+- Add table felt texture.
+- Add tile face textures with higher fidelity.
+- Add tile back texture with carved or embossed detail.
+- Add wood, gold trim, and fabric materials.
+- Improve lighting with a focused table spotlight setup.
+- Improve shadows under tiles, walls, and meld areas.
+- Tune camera angle to feel closer to a real tabletop game.
+
+### Interaction And Animation Improvements
+
+- Animate dealing tiles from wall to player hands.
+- Animate flower replacement.
+- Animate gold tile reveal.
+- Animate Peng, Kong, discard, and Hu actions.
+- Add richer playable tile affordances for invalid actions and pending responses.
+- Add clear current-player focus ring on the table.
+- Add speed controls for hosted robot play.
+
+### UI/HUD Improvements
+
+- Refine side panels toward a premium game-table HUD style.
+- Keep action buttons compact and icon-led.
+- Add a visible gold tile indicator.
+- Add per-seat robot hosting status.
+- Add action history with compact event chips.
+- Add optional debug toggle to reveal robot private hands.
+
+### Engineering Follow-Ups
+
+- Split 3D scene components into smaller files.
+- Add typed domain models for tile zones and visibility.
+- Continue expanding the real rules engine independent from rendering.
+- Add more deterministic demo scenarios for UI and rule testing.
+- Reduce bundle size through route or scene code splitting before deployment.
+
+## Repository And Submission Still Needed
+
+- Create the GitLab repository under `https://git.ringcentral.com/rc-ai-learning`.
+- Make the first local commit after review.
+- Push source, docs, tests, and supporting assets.
+- Confirm GitLab Pages or GitDocs deployment runs successfully.
+- Update `README.md` with the final one-click playable link.
+- Finalize `RETROSPECTIVE.md` with actual time spent and lessons learned.
+
+## Rules Still Needed
+
+- Rob Kong response.
+- Complete Longyan scoring.
+- Dealer continuation and round settlement.
+- Qiang Jin.
+- You Jin / Double You / Triple You.
+- Better robot discard and response strategy.

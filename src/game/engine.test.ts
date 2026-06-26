@@ -1,0 +1,274 @@
+import { describe, expect, it } from "vitest";
+import { advanceSystemUntilDecision, createGame, createGameFromWall, getLegalActions, reduceGame, stepHosted } from "./engine";
+import { createLongyanDeck, isFlower, SEAT_ORDER, tileLabel } from "./tiles";
+import type { Seat, Tile } from "./types";
+
+const hosted: Record<Seat, boolean> = {
+  east: true,
+  south: true,
+  west: true,
+  north: true,
+};
+
+describe("Longyan Mahjong deck", () => {
+  it("creates the confirmed 144-tile set", () => {
+    const deck = createLongyanDeck();
+
+    expect(deck).toHaveLength(144);
+    expect(deck.filter((tile) => tile.suit === "wan")).toHaveLength(36);
+    expect(deck.filter((tile) => tile.suit === "tong")).toHaveLength(36);
+    expect(deck.filter((tile) => tile.suit === "tiao")).toHaveLength(36);
+    expect(deck.filter((tile) => tile.suit === "wind")).toHaveLength(16);
+    expect(deck.filter((tile) => tile.suit === "dragon")).toHaveLength(12);
+    expect(deck.filter((tile) => tile.suit === "flower")).toHaveLength(8);
+  });
+
+  it("has unique physical tile ids", () => {
+    const deck = createLongyanDeck();
+    expect(new Set(deck.map((tile) => tile.id)).size).toBe(144);
+  });
+});
+
+describe("rules engine state machine", () => {
+  it("deals four players, completes mandatory opening steps, and reveals gold", () => {
+    const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+    expect(state.phase).toBe("dealerDiscard");
+    expect(state.goldTile).toBeDefined();
+    expect(state.currentSeat).toBe("east");
+    expect(state.players.east.hand.length + (state.players.east.drawnTile ? 1 : 0)).toBe(14);
+    expect(state.players.south.hand.length + (state.players.south.drawnTile ? 1 : 0)).toBe(13);
+    expect(state.players.west.hand.length + (state.players.west.drawnTile ? 1 : 0)).toBe(13);
+    expect(state.players.north.hand.length + (state.players.north.drawnTile ? 1 : 0)).toBe(13);
+    expect(state.logs.some((entry) => entry.text.includes("翻金"))).toBe(true);
+  });
+
+  it("advances hosted robot play through actual discard state", () => {
+    const initial = advanceSystemUntilDecision(createGame(hosted, 20260715));
+    const afterStep = stepHosted(initial);
+
+    expect(afterStep.players.east.discards.length).toBe(1);
+    expect(afterStep.currentSeat).toBe("south");
+    expect(afterStep.phase).toBe("draw");
+    expect(afterStep.logs[0].text).toContain("东家：打出");
+  });
+
+  it("uses scripted walls for deterministic flower replacement scenarios", () => {
+    const wall = scriptedWallWithEastOpeningFlower();
+    const state = advanceSystemUntilDecision(createGameFromWall(hosted, wall));
+
+    expect(state.players.east.flowers.map(tileLabel)).toContain("春");
+    expect(state.phase).toBe("dealerDiscard");
+    expect(state.goldTile).toBeDefined();
+    expect(state.players.east.hand.some(isFlower)).toBe(false);
+    expect(state.players.east.drawnTile && isFlower(state.players.east.drawnTile)).toBe(false);
+  });
+
+  it("exposes legal discard action after opening automation", () => {
+    const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+    const actions = getLegalActions(state);
+
+    expect(actions).toHaveLength(1);
+    expect(actions[0]).toMatchObject({ type: "discard", seat: "east", label: "出牌" });
+  });
+
+  it("opens a Peng response window after a matching discard", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["5m", "5m"],
+    });
+
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+
+    expect(response.phase).toBe("discardResponse");
+    expect(response.currentSeat).toBe("south");
+    expect(getLegalActions(response).map((action) => action.label)).toEqual(["碰", "过"]);
+  });
+
+  it("claims Peng and makes the responder discard next", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["5m", "5m"],
+    });
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+    const afterPeng = reduceGame(response, { type: "peng", seat: "south" });
+
+    expect(afterPeng.phase).toBe("discard");
+    expect(afterPeng.currentSeat).toBe("south");
+    expect(afterPeng.players.south.melds[0]).toMatchObject({ type: "peng", fromSeat: "east" });
+    expect(afterPeng.players.south.melds[0].tiles).toHaveLength(3);
+  });
+
+  it("claims open Kong and makes the responder draw a replacement next", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["5m", "5m", "5m"],
+    });
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+    const afterKong = reduceGame(response, { type: "openKong", seat: "south" });
+
+    expect(afterKong.phase).toBe("draw");
+    expect(afterKong.currentSeat).toBe("south");
+    expect(afterKong.players.south.melds[0]).toMatchObject({ type: "openKong", fromSeat: "east" });
+    expect(afterKong.players.south.melds[0].tiles).toHaveLength(4);
+  });
+
+  it("claims concealed Kong from the active concealed tiles", () => {
+    const { state } = responseScenario({
+      eastHand: ["5m", "5m", "5m", "5m", "1p", "2p", "3p", "4s", "5s", "6s", "east", "south", "red", "green"],
+      southHand: [],
+    });
+    const legalKong = getLegalActions(state).find((action) => action.type === "concealedKong");
+
+    expect(legalKong).toMatchObject({ label: "暗杠", seat: "east" });
+    if (legalKong?.type !== "concealedKong") throw new Error("Missing concealed Kong action");
+
+    const afterKong = reduceGame(state, { type: "concealedKong", seat: "east", tileIds: legalKong.tileIds });
+
+    expect(afterKong.phase).toBe("draw");
+    expect(afterKong.currentSeat).toBe("east");
+    expect(afterKong.players.east.melds[0]).toMatchObject({ type: "concealedKong" });
+    expect(afterKong.players.east.melds[0].tiles).toHaveLength(4);
+    expect(afterKong.players.east.hand.filter((tile) => tile.rank === 5 && tile.suit === "wan")).toHaveLength(0);
+  });
+
+  it("upgrades Peng to added Kong and makes the player draw a replacement next", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["5m", "5m", "5m"],
+    });
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+    const afterPeng = reduceGame(response, { type: "peng", seat: "south" });
+    const legalKong = getLegalActions(afterPeng).find((action) => action.type === "addedKong");
+
+    expect(legalKong).toMatchObject({ label: "补杠", seat: "south" });
+    if (legalKong?.type !== "addedKong") throw new Error("Missing added Kong action");
+
+    const afterKong = reduceGame(afterPeng, {
+      type: "addedKong",
+      seat: "south",
+      tileId: legalKong.tileId,
+      meldId: legalKong.meldId,
+    });
+
+    expect(afterKong.phase).toBe("draw");
+    expect(afterKong.currentSeat).toBe("south");
+    expect(afterKong.players.south.melds[0]).toMatchObject({ type: "openKong", fromSeat: "east" });
+    expect(afterKong.players.south.melds[0].tiles).toHaveLength(4);
+    expect(afterKong.players.south.hand.filter((tile) => tile.rank === 5 && tile.suit === "wan")).toHaveLength(0);
+  });
+
+  it("claims Hu from a discard and ends the round", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["red"],
+      southHand: ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red"],
+    });
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+
+    expect(getLegalActions(response).map((action) => action.label)).toContain("胡");
+
+    const afterHu = reduceGame(response, { type: "hu", seat: "south" });
+    expect(afterHu.phase).toBe("roundEnded");
+    expect(afterHu.winner).toBe("south");
+    expect(afterHu.winType).toBe("discard");
+  });
+
+  it("passes a response and commits the discard to the river", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["5m", "5m"],
+    });
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+    const afterPass = reduceGame(response, { type: "pass", seat: "south" });
+
+    expect(afterPass.phase).toBe("draw");
+    expect(afterPass.currentSeat).toBe("south");
+    expect(afterPass.players.east.discards.map(tileLabel)).toContain("五万");
+    expect(afterPass.pendingResponses).toHaveLength(0);
+  });
+
+  it("allows self Hu from the current concealed hand", () => {
+    const { state } = responseScenario({
+      eastHand: ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "red"],
+      southHand: [],
+    });
+
+    expect(getLegalActions(state).map((action) => action.label)).toContain("胡");
+
+    const afterHu = reduceGame(state, { type: "hu", seat: "east" });
+    expect(afterHu.phase).toBe("roundEnded");
+    expect(afterHu.winner).toBe("east");
+    expect(afterHu.winType).toBe("selfDraw");
+  });
+});
+
+function scriptedWallWithEastOpeningFlower(): Tile[] {
+  const deck = createLongyanDeck();
+  const spring = takeTile(deck, (tile) => tile.flower === "spring");
+  const replacement = takeTile(deck, (tile) => tile.suit === "wan" && tile.rank === 1);
+  const gold = takeTile(deck, (tile) => tile.suit === "tong" && tile.rank === 8);
+
+  const dealCount = 53;
+  const dealTiles: Tile[] = [spring];
+  while (dealTiles.length < dealCount) {
+    const tile = deck.shift();
+    if (!tile) throw new Error("Not enough scripted tiles");
+    dealTiles.push(tile);
+  }
+
+  return [...dealTiles, replacement, gold, ...deck];
+}
+
+function takeTile(deck: Tile[], predicate: (tile: Tile) => boolean): Tile {
+  const index = deck.findIndex(predicate);
+  if (index < 0) throw new Error("Missing scripted tile");
+  const [tile] = deck.splice(index, 1);
+  return tile;
+}
+
+function responseScenario({ eastHand, southHand }: { eastHand: string[]; southHand: string[] }) {
+  const deck = createLongyanDeck();
+  const eastTiles = eastHand.map((code) => takeTileByCode(deck, code));
+  const southTiles = southHand.map((code) => takeTileByCode(deck, code));
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+  const discard = eastTiles[0];
+
+  return {
+    discard,
+    state: {
+      ...state,
+      goldTile: undefined,
+      goldIndicator: undefined,
+      phase: "dealerDiscard" as const,
+      currentSeat: "east" as const,
+      pendingResponses: [],
+      lastDiscard: undefined,
+      players: {
+        ...state.players,
+        east: { ...state.players.east, hand: eastTiles, drawnTile: undefined, discards: [] },
+        south: { ...state.players.south, hand: southTiles, drawnTile: undefined, melds: [], discards: [] },
+        west: { ...state.players.west, hand: [], drawnTile: undefined, melds: [], discards: [] },
+        north: { ...state.players.north, hand: [], drawnTile: undefined, melds: [], discards: [] },
+      },
+    },
+  };
+}
+
+function takeTileByCode(deck: Tile[], code: string): Tile {
+  return takeTile(deck, (tile) => matchesCode(tile, code));
+}
+
+function matchesCode(tile: Tile, code: string): boolean {
+  const rank = Number(code[0]);
+  if (code.endsWith("m")) return tile.suit === "wan" && tile.rank === rank;
+  if (code.endsWith("p")) return tile.suit === "tong" && tile.rank === rank;
+  if (code.endsWith("s")) return tile.suit === "tiao" && tile.rank === rank;
+  if (code === "east") return tile.honor === "east";
+  if (code === "south") return tile.honor === "south";
+  if (code === "west") return tile.honor === "west";
+  if (code === "north") return tile.honor === "north";
+  if (code === "red") return tile.honor === "red";
+  if (code === "green") return tile.honor === "green";
+  if (code === "white") return tile.honor === "white";
+  return false;
+}

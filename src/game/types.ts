@@ -1,0 +1,111 @@
+export type Seat = "east" | "south" | "west" | "north";
+
+export type TileSuit = "wan" | "tong" | "tiao" | "wind" | "dragon" | "flower";
+
+export type TileZone =
+  | "wall"
+  | "hand"
+  | "drawnTile"
+  | "flowers"
+  | "peng"
+  | "openKong"
+  | "concealedKong"
+  | "discards"
+  | "goldIndicator";
+
+export type Tile = {
+  id: string;
+  suit: TileSuit;
+  rank?: number;
+  honor?: "east" | "south" | "west" | "north" | "red" | "green" | "white";
+  flower?: "spring" | "summer" | "autumn" | "winter" | "plum" | "orchid" | "bamboo" | "chrysanthemum";
+};
+
+export type Meld = {
+  id: string;
+  type: "peng" | "openKong" | "concealedKong";
+  tiles: Tile[];
+  fromSeat?: Seat;
+};
+
+export type PlayerState = {
+  seat: Seat;
+  name: string;
+  score: number;
+  hosted: boolean;
+  hand: Tile[];
+  drawnTile?: Tile;
+  flowers: Tile[];
+  melds: Meld[];
+  discards: Tile[];
+};
+
+export type GamePhase =
+  | "setup"
+  | "openingFlowerReplacement"
+  | "goldReveal"
+  | "dealerDiscard"
+  | "draw"
+  | "flowerReplacement"
+  | "discard"
+  | "discardResponse"
+  | "drawn"
+  | "roundEnded";
+
+export type ResponseActionType = "hu" | "peng" | "openKong";
+
+export type PendingResponse = {
+  seat: Seat;
+  actions: ResponseActionType[];
+};
+
+export type GameAction =
+  | { type: "startRound" }
+  | { type: "replaceFlower"; seat: Seat }
+  | { type: "revealGold" }
+  | { type: "draw"; seat: Seat }
+  | { type: "discard"; seat: Seat; tileId: string }
+  | { type: "hu"; seat: Seat }
+  | { type: "peng"; seat: Seat }
+  | { type: "openKong"; seat: Seat }
+  | { type: "concealedKong"; seat: Seat; tileIds: string[] }
+  | { type: "addedKong"; seat: Seat; tileId: string; meldId: string }
+  | { type: "pass"; seat: Seat };
+
+export type GameLogEntry = {
+  id: number;
+  text: string;
+};
+
+export type GameState = {
+  round: number;
+  dealer: Seat;
+  currentSeat: Seat;
+  phase: GamePhase;
+  wall: Tile[];
+  reservedTiles: Tile[];
+  lastDiscard?: {
+    tile: Tile;
+    fromSeat: Seat;
+  };
+  pendingResponses: PendingResponse[];
+  goldIndicator?: Tile;
+  goldTile?: Tile;
+  winner?: Seat;
+  winType?: "selfDraw" | "discard";
+  players: Record<Seat, PlayerState>;
+  logs: GameLogEntry[];
+  step: number;
+};
+
+export type LegalAction =
+  | { type: "draw"; seat: Seat; label: string }
+  | { type: "discard"; seat: Seat; label: string; tileIds: string[] }
+  | { type: "hu"; seat: Seat; label: string }
+  | { type: "peng"; seat: Seat; label: string }
+  | { type: "openKong"; seat: Seat; label: string }
+  | { type: "concealedKong"; seat: Seat; label: string; tileIds: string[] }
+  | { type: "addedKong"; seat: Seat; label: string; tileId: string; meldId: string }
+  | { type: "replaceFlower"; seat: Seat; label: string }
+  | { type: "revealGold"; label: string }
+  | { type: "pass"; seat: Seat; label: string };

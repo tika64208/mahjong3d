@@ -1,0 +1,143 @@
+# Jed Wu Longyan Mahjong 3D
+
+A browser-based 3D Longyan Mahjong game built for the AI-Native Development Challenge.
+
+The project is currently in the playable-prototype stage: the table is rendered with a real WebGL 3D engine, the UI is driven by an initial rules state machine, and all four seats can be robot-hosted to step through the current deal/draw/discard flow.
+
+## Project Overview
+
+This project explores an AI-native development workflow end to end:
+
+- Requirements and rule research
+- Specification
+- Architecture design
+- 3D UI prototyping
+- Rules engine skeleton
+- Testing
+- Documentation
+- Deployment planning
+- Iteration and retrospective writing
+
+The intended final result is a one-click playable GitLab Pages or GitDocs game.
+
+## Game Description
+
+The game is based on the confirmed core Longyan Mahjong rules:
+
+- 144 tiles
+- Four seats: East, South, West, North
+- No Chi
+- Peng and Kong
+- Flower replacement
+- Gold tile reveal
+- Robot hosting for all four seats
+- Static frontend deployment
+
+The current implementation supports:
+
+- Deterministic 144-tile deck creation
+- Four-player deal
+- Opening flower replacement
+- Gold reveal
+- Draw and discard loop
+- Basic standard-hand and seven-pairs Hu detection
+- Self Hu and discard Hu state transitions
+- Discard response window for Hu / Peng / open Kong / Pass
+- Basic Peng, open Kong, concealed Kong, and added Kong claims
+- Click-selectable 3D hand tiles for human discard
+- Full robot hosting
+- Pause, resume, and single-step controls
+- 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
+
+Advanced Hu variants, rob-kong, scoring, and settlement are still in progress.
+
+## Screenshot
+
+![3D Mahjong UI demo](docs/screenshots/ui-demo.png)
+
+## Tech Stack
+
+- Vite
+- React
+- TypeScript
+- Three.js
+- `@react-three/fiber`
+- Vitest
+- GitLab Pages target deployment
+
+## Setup
+
+```bash
+npm install
+```
+
+## Run Locally
+
+```bash
+npm run dev
+```
+
+Then open:
+
+```text
+http://localhost:5173/
+```
+
+## Build
+
+```bash
+npm run build
+```
+
+The static build is emitted to `dist/`.
+
+## Test
+
+```bash
+npm test
+```
+
+## Deployment
+
+GitLab Pages deployment is planned through `.gitlab-ci.yml`.
+
+Playable link:
+
+```text
+Pending GitLab Pages/GitDocs deployment.
+```
+
+After the repository is pushed under `https://git.ringcentral.com/rc-ai-learning`, this README should be updated with the actual playable URL.
+
+## Current Status
+
+Completed:
+
+- `SPEC.md`
+- `ARCHITECTURE.md`
+- Initial 3D UI demo
+- Rules engine skeleton
+- Basic Hu detection
+- Discard response window
+- Basic Peng, open Kong, concealed Kong, and added Kong actions
+- State-driven UI
+- Full-hosting step flow
+- README
+- Screenshot
+- Test framework setup
+- GitLab Pages CI draft
+
+In progress:
+
+- Advanced Longyan Mahjong action response rules
+- Rob-kong response after added Kong
+- Scoring and round settlement
+- Higher-quality 3D assets
+- Final retrospective
+
+## Documentation
+
+- [SPEC.md](SPEC.md)
+- [ARCHITECTURE.md](ARCHITECTURE.md)
+- [RETROSPECTIVE.md](RETROSPECTIVE.md)
+- [TODO.md](TODO.md)

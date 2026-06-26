@@ -1,0 +1,530 @@
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { OrbitControls as OrbitControlsImpl } from "three/examples/jsm/controls/OrbitControls.js";
+import { seatConfig, TILE_DEPTH, TILE_HEIGHT, TILE_WIDTH, type Vec3 } from "../../demoData/seatLayout";
+import type { PlayerView, ViewTile } from "../../game/presentation";
+import type { Seat } from "../../game/types";
+import { SEAT_ORDER } from "../../game/tiles";
+
+function addVec(base: Vec3, step: Vec3, index: number): Vec3 {
+  return [base[0] + step[0] * index, base[1] + step[1] * index, base[2] + step[2] * index];
+}
+
+function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + width, y, x + width, y + height, radius);
+  ctx.arcTo(x + width, y + height, x, y + height, radius);
+  ctx.arcTo(x, y + height, x, y, radius);
+  ctx.arcTo(x, y, x + width, y, radius);
+  ctx.closePath();
+}
+
+function makeTileTexture(label: string, faceUp: boolean, kind: ViewTile["kind"] = "normal") {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 360;
+  const ctx = canvas.getContext("2d")!;
+
+  if (!faceUp) {
+    const gradient = ctx.createLinearGradient(0, 0, 256, 360);
+    gradient.addColorStop(0, "#2e8b71");
+    gradient.addColorStop(1, "#155444");
+    ctx.fillStyle = gradient;
+    drawRoundedRect(ctx, 12, 12, 232, 336, 22);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(232, 210, 148, 0.68)";
+    ctx.lineWidth = 8;
+    drawRoundedRect(ctx, 42, 50, 172, 260, 18);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 5; i += 1) {
+      ctx.beginPath();
+      ctx.arc(128, 180, 28 + i * 24, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else {
+    ctx.fillStyle = kind === "gold" ? "#f6df94" : kind === "flower" ? "#fff1c9" : "#f8f0df";
+    drawRoundedRect(ctx, 10, 10, 236, 340, 20);
+    ctx.fill();
+    ctx.strokeStyle = kind === "gold" ? "#ba7a18" : kind === "flower" ? "#b45f77" : "#d3b985";
+    ctx.lineWidth = 9;
+    drawRoundedRect(ctx, 23, 23, 210, 314, 16);
+    ctx.stroke();
+
+    const suitColor = label.includes("万")
+      ? "#b42920"
+      : label.includes("筒")
+        ? "#155db3"
+        : label.includes("条")
+          ? "#147246"
+          : label === "金"
+            ? "#8c5200"
+            : label === "白"
+              ? "#3f4e55"
+              : label === "发财"
+                ? "#0c7b46"
+                : label === "红中"
+                  ? "#ba1f1a"
+                  : kind === "flower"
+                    ? "#a83c6c"
+                    : "#232a2b";
+
+    ctx.fillStyle = suitColor;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const fontSize = label.length >= 3 ? 58 : label.length === 2 ? 82 : 112;
+    ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif`;
+
+    if (label.length === 1) {
+      ctx.fillText(label, 128, 178);
+    } else {
+      const chars = Array.from(label);
+      chars.forEach((char, index) => {
+        const offset = (index - (chars.length - 1) / 2) * (fontSize * 0.78);
+        ctx.fillText(char, 128, 178 + offset);
+      });
+    }
+
+    if (kind === "gold") {
+      ctx.fillStyle = "rgba(140, 82, 0, 0.13)";
+      ctx.beginPath();
+      ctx.arc(128, 178, 104, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+function makeLabelTexture(text: string, accent = "#f6e8b8") {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 160;
+  const ctx = canvas.getContext("2d")!;
+  ctx.clearRect(0, 0, 512, 160);
+  ctx.fillStyle = "rgba(17, 36, 31, 0.78)";
+  drawRoundedRect(ctx, 20, 24, 472, 112, 26);
+  ctx.fill();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 5;
+  drawRoundedRect(ctx, 20, 24, 472, 112, 26);
+  ctx.stroke();
+  ctx.fillStyle = "#fff8e6";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = '700 48px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText(text, 256, 82);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+const TileMesh = memo(function TileMesh({
+  tile,
+  faceUp,
+  position,
+  rotationY,
+  scale = 1,
+  dimmed = false,
+  interactive = false,
+  selected = false,
+  onTileClick,
+}: {
+  tile: ViewTile;
+  faceUp: boolean;
+  position: Vec3;
+  rotationY: number;
+  scale?: number;
+  dimmed?: boolean;
+  interactive?: boolean;
+  selected?: boolean;
+  onTileClick?: (tileId: string) => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const texture = useMemo(() => makeTileTexture(tile.label, faceUp, tile.kind), [faceUp, tile.kind, tile.label]);
+  const baseColor = faceUp
+    ? tile.kind === "gold"
+      ? "#f5d77b"
+      : tile.kind === "flower"
+        ? "#f6e4ad"
+        : "#efe2c6"
+    : "#1f6654";
+  const lifted = selected ? 0.22 : interactive && hovered ? 0.12 : 0;
+  const visualPosition: Vec3 = [position[0], position[1] + lifted, position[2]];
+  const visualScale = interactive && hovered ? scale * 1.035 : scale;
+
+  useEffect(() => {
+    if (!interactive || !hovered) return;
+    const previousCursor = document.body.style.cursor;
+    document.body.style.cursor = "pointer";
+    return () => {
+      document.body.style.cursor = previousCursor;
+    };
+  }, [hovered, interactive]);
+
+  function handleClick(event: { stopPropagation: () => void }) {
+    if (!interactive) return;
+    event.stopPropagation();
+    onTileClick?.(tile.id);
+  }
+
+  return (
+    <group
+      position={visualPosition}
+      rotation={[0, rotationY, 0]}
+      scale={visualScale}
+      onClick={handleClick}
+      onPointerEnter={(event) => {
+        if (!interactive) return;
+        event.stopPropagation();
+        setHovered(true);
+      }}
+      onPointerLeave={() => setHovered(false)}
+    >
+      {(selected || (interactive && hovered)) && (
+        <mesh castShadow>
+          <boxGeometry args={[TILE_WIDTH * 1.1, TILE_HEIGHT * 1.08, TILE_DEPTH * 1.1]} />
+          <meshStandardMaterial
+            color={selected ? "#f7d75d" : "#fff0a6"}
+            emissive={selected ? "#9a6f0d" : "#5f4a12"}
+            roughness={0.5}
+            transparent
+            opacity={selected ? 0.24 : 0.16}
+          />
+        </mesh>
+      )}
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[TILE_WIDTH, TILE_HEIGHT, TILE_DEPTH]} />
+        <meshStandardMaterial color={baseColor} roughness={0.64} metalness={0.03} transparent opacity={dimmed ? 0.62 : 1} />
+      </mesh>
+      <mesh position={[0, TILE_HEIGHT / 2 + 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[TILE_WIDTH * 0.82, TILE_DEPTH * 0.84]} />
+        <meshBasicMaterial map={texture} transparent opacity={dimmed ? 0.72 : 1} />
+      </mesh>
+      {tile.kind === "gold" && (
+        <mesh position={[0, TILE_HEIGHT / 2 + 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.29, 0.32, 48]} />
+          <meshBasicMaterial color="#d99a24" transparent opacity={0.78} />
+        </mesh>
+      )}
+    </group>
+  );
+});
+
+function TileLine({
+  tiles,
+  start,
+  step,
+  rotationY,
+  faceUp,
+  scale,
+  dimmed,
+  interactiveTileIds = [],
+  selectedTileId,
+  onTileClick,
+}: {
+  tiles: ViewTile[];
+  start: Vec3;
+  step: Vec3;
+  rotationY: number;
+  faceUp: boolean;
+  scale?: number;
+  dimmed?: boolean;
+  interactiveTileIds?: string[];
+  selectedTileId?: string;
+  onTileClick?: (tileId: string) => void;
+}) {
+  const interactiveSet = useMemo(() => new Set(interactiveTileIds), [interactiveTileIds]);
+  return (
+    <>
+      {tiles.map((tile, index) => {
+        const interactive = interactiveSet.has(tile.id);
+        return (
+          <TileMesh
+            key={tile.id}
+            tile={tile}
+            position={addVec(start, step, index)}
+            rotationY={rotationY}
+            faceUp={faceUp}
+            scale={scale}
+            dimmed={dimmed}
+            interactive={interactive}
+            selected={selectedTileId === tile.id}
+            onTileClick={interactive ? onTileClick : undefined}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+function TileGrid({
+  tiles,
+  origin,
+  colStep,
+  rowStep,
+  rotationY,
+}: {
+  tiles: ViewTile[];
+  origin: Vec3;
+  colStep: Vec3;
+  rowStep: Vec3;
+  rotationY: number;
+}) {
+  return (
+    <>
+      {tiles.map((tile, index) => {
+        const col = index % 6;
+        const row = Math.floor(index / 6);
+        const position: Vec3 = [
+          origin[0] + colStep[0] * col + rowStep[0] * row,
+          origin[1],
+          origin[2] + colStep[2] * col + rowStep[2] * row,
+        ];
+        return <TileMesh key={tile.id} tile={tile} position={position} rotationY={rotationY} faceUp scale={0.88} />;
+      })}
+    </>
+  );
+}
+
+function TableLabel({ text, position, rotationY }: { text: string; position: Vec3; rotationY: number }) {
+  const texture = useMemo(() => makeLabelTexture(text), [text]);
+  return (
+    <mesh position={position} rotation={[-Math.PI / 2, 0, rotationY]}>
+      <planeGeometry args={[1.58, 0.5]} />
+      <meshBasicMaterial map={texture} transparent />
+    </mesh>
+  );
+}
+
+function ActiveSeatMarker({ seat }: { seat: Seat }) {
+  const ref = useRef<THREE.Mesh>(null);
+  useFrame((_, delta) => {
+    if (ref.current) ref.current.rotation.z += delta * 0.55;
+  });
+  const position = seatConfig[seat].markerPosition;
+  return (
+    <mesh ref={ref} position={position} rotation={[-Math.PI / 2, 0, 0]}>
+      <ringGeometry args={[0.58, 0.64, 72]} />
+      <meshBasicMaterial color="#f4c441" transparent opacity={0.82} />
+    </mesh>
+  );
+}
+
+function DealerToken() {
+  const ref = useRef<THREE.Group>(null);
+  useFrame((_, delta) => {
+    if (ref.current) ref.current.rotation.y += delta;
+  });
+  return (
+    <group ref={ref} position={[0, 0.24, 0]}>
+      <mesh castShadow>
+        <cylinderGeometry args={[0.42, 0.42, 0.08, 64]} />
+        <meshStandardMaterial color="#dbb14a" roughness={0.36} metalness={0.22} />
+      </mesh>
+      <mesh position={[0, 0.046, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.34, 64]} />
+        <meshBasicMaterial color="#513217" transparent opacity={0.92} />
+      </mesh>
+    </group>
+  );
+}
+
+function CameraControls() {
+  const { camera, gl } = useThree();
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
+
+  useEffect(() => {
+    const controls = new OrbitControlsImpl(camera, gl.domElement);
+    controls.enablePan = false;
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 5.5;
+    controls.maxDistance = 10.5;
+    controls.minPolarAngle = 0.4;
+    controls.maxPolarAngle = 1.15;
+    controls.target.set(0, 0.2, 0);
+    controlsRef.current = controls;
+    return () => {
+      controls.dispose();
+      controlsRef.current = null;
+    };
+  }, [camera, gl]);
+
+  useFrame(() => controlsRef.current?.update());
+  return null;
+}
+
+function WallSegment({ side, wallCount }: { side: Seat; wallCount: number }) {
+  const perSide = Math.max(0, Math.ceil(wallCount / 4));
+  const tiles = Array.from({ length: Math.min(36, perSide) }, (_, index) => ({ id: `${side}-wall-${index}`, label: "背", kind: "normal" as const }));
+  const isHorizontal = side === "east" || side === "west";
+  const length = 18;
+  const rotationY = isHorizontal ? 0 : Math.PI / 2;
+  const start: Vec3 =
+    side === "east"
+      ? [-3.9, 0.14, 1.85]
+      : side === "west"
+        ? [3.9, 0.14, -1.85]
+        : side === "south"
+          ? [2.55, 0.14, -2.46]
+          : [-2.55, 0.14, 2.46];
+  const step: Vec3 =
+    side === "east"
+      ? [0.46, 0, 0]
+      : side === "west"
+        ? [-0.46, 0, 0]
+        : side === "south"
+          ? [0, 0, 0.46]
+          : [0, 0, -0.46];
+
+  return (
+    <>
+      {tiles.map((tile, index) => {
+        const stackIndex = index % length;
+        const layer = Math.floor(index / length);
+        const base = addVec(start, step, stackIndex);
+        const position: Vec3 = [base[0], base[1] + layer * 0.14, base[2]];
+        return <TileMesh key={tile.id} tile={tile} position={position} rotationY={rotationY} faceUp={false} scale={0.78} />;
+      })}
+    </>
+  );
+}
+
+function PlayerAreas({
+  player,
+  activeSeat,
+  revealRobots,
+  playableTileIds,
+  selectedTileId,
+  onTileClick,
+}: {
+  player: PlayerView;
+  activeSeat: Seat;
+  revealRobots: boolean;
+  playableTileIds: string[];
+  selectedTileId?: string;
+  onTileClick?: (tileId: string) => void;
+}) {
+  const config = seatConfig[player.seat];
+  const isHumanSeat = player.seat === "east";
+  const revealPrivateTiles = isHumanSeat || revealRobots;
+  const concealedVisible = isHumanSeat || revealRobots;
+  const exposed = [...player.peng, ...player.openKong];
+  const interactiveTileIds = isHumanSeat ? playableTileIds : [];
+  const drawnTileInteractive = Boolean(player.drawnTile && interactiveTileIds.includes(player.drawnTile.id));
+
+  return (
+    <>
+      <TableLabel text={`${player.seatLabel} ${player.role}`} position={config.labelPosition} rotationY={config.labelRotation} />
+      <TileLine
+        tiles={player.hand}
+        start={config.handStart}
+        step={config.handStep}
+        rotationY={config.handRotation}
+        faceUp={revealPrivateTiles}
+        dimmed={player.seat !== activeSeat}
+        interactiveTileIds={interactiveTileIds}
+        selectedTileId={selectedTileId}
+        onTileClick={onTileClick}
+      />
+      {player.drawnTile && (
+        <TileMesh
+          tile={player.drawnTile}
+          position={config.drawnPosition}
+          rotationY={config.handRotation}
+          faceUp={revealPrivateTiles}
+          dimmed={player.seat !== activeSeat}
+          interactive={drawnTileInteractive}
+          selected={selectedTileId === player.drawnTile.id}
+          onTileClick={drawnTileInteractive ? onTileClick : undefined}
+        />
+      )}
+      <TileLine tiles={player.flowers} start={config.flowerStart} step={config.flowerStep} rotationY={config.flowerRotation} faceUp scale={0.82} />
+      <TileLine tiles={exposed} start={config.meldStart} step={config.meldStep} rotationY={config.meldRotation} faceUp scale={0.84} />
+      <TileLine
+        tiles={player.concealedKong}
+        start={config.concealedStart}
+        step={config.concealedStep}
+        rotationY={config.meldRotation}
+        faceUp={concealedVisible}
+        scale={0.84}
+      />
+      <TileGrid
+        tiles={player.discards}
+        origin={config.discardOrigin}
+        colStep={config.discardColStep}
+        rowStep={config.discardRowStep}
+        rotationY={config.discardRotation}
+      />
+    </>
+  );
+}
+
+export function MahjongScene({
+  players,
+  activeSeat,
+  revealRobots,
+  wallCount,
+  playableTileIds = [],
+  selectedTileId,
+  onTileClick,
+  onClearTileSelection,
+}: {
+  players: Record<Seat, PlayerView>;
+  activeSeat: Seat;
+  revealRobots: boolean;
+  wallCount: number;
+  playableTileIds?: string[];
+  selectedTileId?: string;
+  onTileClick?: (tileId: string) => void;
+  onClearTileSelection?: () => void;
+}) {
+  return (
+    <Canvas shadows camera={{ position: [0, 6.8, 7.3], fov: 43 }} onPointerMissed={onClearTileSelection}>
+      <color attach="background" args={["#101915"]} />
+      <fog attach="fog" args={["#101915", 8, 18]} />
+      <ambientLight intensity={0.72} />
+      <directionalLight position={[3.8, 6.8, 4.2]} intensity={2.4} castShadow shadow-mapSize={[2048, 2048]} />
+      <mesh position={[0, -0.08, 0]} receiveShadow>
+        <boxGeometry args={[9.45, 0.2, 7.75]} />
+        <meshStandardMaterial color="#5a3524" roughness={0.62} />
+      </mesh>
+      <mesh position={[0, 0.03, 0]} receiveShadow>
+        <boxGeometry args={[8.85, 0.12, 7.15]} />
+        <meshStandardMaterial color="#1b5a45" roughness={0.86} />
+      </mesh>
+      <mesh position={[0, 0.105, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[1.24, 1.31, 96]} />
+        <meshBasicMaterial color="#dfc26f" transparent opacity={0.28} />
+      </mesh>
+      <DealerToken />
+      <ActiveSeatMarker seat={activeSeat} />
+      {SEAT_ORDER.map((seat) => (
+        <PlayerAreas
+          key={seat}
+          player={players[seat]}
+          activeSeat={activeSeat}
+          revealRobots={revealRobots}
+          playableTileIds={playableTileIds}
+          selectedTileId={selectedTileId}
+          onTileClick={onTileClick}
+        />
+      ))}
+      {SEAT_ORDER.map((seat) => (
+        <WallSegment key={`wall-${seat}`} side={seat} wallCount={wallCount} />
+      ))}
+      <mesh position={[0, -0.22, 0]} receiveShadow>
+        <planeGeometry args={[14, 12]} />
+        <shadowMaterial opacity={0.28} />
+      </mesh>
+      <CameraControls />
+    </Canvas>
+  );
+}

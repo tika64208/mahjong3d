@@ -112,6 +112,12 @@ const FLAT_TILE_HIT_GEOMETRY = new RoundedBoxGeometry(TILE_WIDTH * 1.1, TILE_HEI
 const STANDING_TILE_HIT_GEOMETRY = new RoundedBoxGeometry(TILE_WIDTH * 1.1, TILE_DEPTH * 1.08, TILE_HEIGHT * 1.1, 3, TILE_CORNER_RADIUS);
 const TABLE_DICE_SIZE = 0.13;
 const TABLE_DICE_GEOMETRY = new RoundedBoxGeometry(TABLE_DICE_SIZE, TABLE_DICE_SIZE, TABLE_DICE_SIZE, 4, 0.018);
+const CENTER_SEAT_LIGHTS: Record<Seat, { position: Vec3; rotationZ: number }> = {
+  east: { position: [0, 0.096, 0.34], rotationZ: 0 },
+  south: { position: [0.34, 0.096, 0], rotationZ: Math.PI / 2 },
+  west: { position: [0, 0.096, -0.34], rotationZ: Math.PI },
+  north: { position: [-0.34, 0.096, 0], rotationZ: -Math.PI / 2 },
+};
 
 function makeLabelTexture(text: string, accent = "#f6e8b8") {
   const canvas = document.createElement("canvas");
@@ -893,6 +899,31 @@ function CenterButton({ position, color, active = false }: { position: Vec3; col
   );
 }
 
+function DealerWindIndicator({ dealer }: { dealer: Seat }) {
+  const skin = useSceneSkin();
+  const indicator = CENTER_SEAT_LIGHTS[dealer];
+  return (
+    <group rotation={[-Math.PI / 2, 0, indicator.rotationZ]}>
+      <mesh position={[0, 0, 0.004]}>
+        <ringGeometry args={[0.49, 0.505, 96, 1, 0.16, 0.62]} />
+        <meshBasicMaterial color={skin.colors.centerAccent} transparent opacity={0.72} side={DoubleSide} depthWrite={false} />
+      </mesh>
+      <mesh position={[0, 0.47, 0.008]}>
+        <circleGeometry args={[0.065, 32]} />
+        <meshBasicMaterial color="#f3df76" transparent opacity={0.94} depthWrite={false} />
+      </mesh>
+      <mesh position={[0, 0.35, 0.01]}>
+        <circleGeometry args={[0.032, 32]} />
+        <meshBasicMaterial color="#fbf8d7" transparent opacity={0.82} depthWrite={false} />
+      </mesh>
+      <mesh position={[0, 0.535, 0.012]}>
+        <circleGeometry args={[0.018, 24]} />
+        <meshBasicMaterial color="#fffaf0" transparent opacity={0.88} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
 function dicePipOffsets(value: number) {
   const offset = TABLE_DICE_SIZE * 0.23;
   const left = -offset;
@@ -985,7 +1016,7 @@ function TableDie({
   );
 }
 
-function DealerToken() {
+function DealerToken({ dealer }: { dealer: Seat }) {
   const ref = useRef<Group>(null);
   const skin = useSceneSkin();
   useFrame((_, delta) => {
@@ -1005,6 +1036,9 @@ function DealerToken() {
         <ringGeometry args={[0.42, 0.47, 96]} />
         <meshBasicMaterial color={skin.colors.centerAccent} transparent opacity={0.46} side={DoubleSide} />
       </mesh>
+      <group position={[0, 0.074, 0]}>
+        <DealerWindIndicator dealer={dealer} />
+      </group>
       <mesh position={[0, 0.071, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.2, 64]} />
         <meshBasicMaterial color="#dce9ed" transparent opacity={0.82} />
@@ -1013,10 +1047,10 @@ function DealerToken() {
         <TableDie position={[-0.072, 0.04, 0.03]} rotation={[0.08, 0.32, -0.05]} topValue={5} frontValue={2} rightValue={6} />
         <TableDie position={[0.078, 0.04, -0.026]} rotation={[-0.04, 0.88, 0.06]} topValue={3} frontValue={4} rightValue={1} />
       </group>
-      <CenterButton position={[0.34, 0.096, 0]} color="#e94d4d" active />
-      <CenterButton position={[-0.34, 0.096, 0]} color="#e94d4d" />
-      <CenterButton position={[0, 0.096, 0.34]} color="#f5f1d8" />
-      <CenterButton position={[0, 0.096, -0.34]} color="#f5f1d8" />
+      <CenterButton position={CENTER_SEAT_LIGHTS.south.position} color="#e94d4d" active={dealer === "south"} />
+      <CenterButton position={CENTER_SEAT_LIGHTS.north.position} color="#e94d4d" active={dealer === "north"} />
+      <CenterButton position={CENTER_SEAT_LIGHTS.east.position} color="#f5f1d8" active={dealer === "east"} />
+      <CenterButton position={CENTER_SEAT_LIGHTS.west.position} color="#f5f1d8" active={dealer === "west"} />
       <CenterButton position={[0.24, 0.096, 0.24]} color="#f5f1d8" />
       <CenterButton position={[-0.24, 0.096, -0.24]} color="#f5f1d8" />
     </group>
@@ -1505,6 +1539,7 @@ export function MahjongScene({
   skinId = DEFAULT_MAHJONG_SKIN_ID,
   players,
   activeSeat,
+  dealer,
   revealRobots,
   goldTile,
   settlement,
@@ -1521,6 +1556,7 @@ export function MahjongScene({
   skinId?: MahjongSkinId;
   players: Record<Seat, PlayerView>;
   activeSeat: Seat;
+  dealer: Seat;
   revealRobots: boolean;
   goldTile?: ViewTile;
   settlement?: SettlementView;
@@ -1585,7 +1621,7 @@ export function MahjongScene({
             <TexturedTable />
             <TableHardwareDetails />
             <TableGuideLines />
-            <DealerToken />
+            <DealerToken dealer={dealer} />
             <ActiveSeatMarker seat={activeSeat} />
             <ActionTrailCue actionCue={actionCue} latestLogId={latestLogId} />
             <ActionCue actionCue={actionCue} latestLogId={latestLogId} />

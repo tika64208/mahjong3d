@@ -367,6 +367,7 @@ export default function App() {
             skinId={selectedSkinId}
             players={view.players}
             activeSeat={view.activeSeat}
+            dealer={view.dealer}
             revealRobots={revealPrivateTiles}
             goldTile={view.goldTile}
             settlement={view.settlement}

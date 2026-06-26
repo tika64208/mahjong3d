@@ -100,7 +100,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Wall stacks now sit on length-aware recessed trays with trim rails and soft shadow bases.
 - The 3D table now includes felt guide lines for wall lanes, center discard boundaries, and corner alignment ticks.
 - The 3D table frame now includes automatic-table side control panels, corner service caps, and rail seam marks.
-- The central automatic-table control disk now includes raised buttons and rounded 3D dice pips.
+- The central automatic-table control disk now includes raised buttons, rounded 3D dice pips, and dealer-driven wind-position lights.
 - The 3D table core is now loaded from a static GLB model instead of being assembled entirely from JSX meshes.
 - Hidden tile backs now use a GLB relief model for raised gold border and ring geometry.
 - The 3D table now uses static PBR-style texture maps for felt, wood, brushed gold trim, and hidden tile backs.

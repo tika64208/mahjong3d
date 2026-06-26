@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createLongyanDeck } from "./tiles";
 import type { Tile } from "./types";
-import { canWin, hasThreeGold } from "./win";
+import { canWin, canWinWithGoldPair, hasThreeGold } from "./win";
 
 describe("winning hand detection", () => {
   it("accepts a standard four-melds-and-pair hand", () => {
@@ -63,6 +63,20 @@ describe("winning hand detection", () => {
 
     expect(canWin(hand, [], gold)).toBe(false);
     expect(hasThreeGold(hand, gold)).toBe(true);
+  });
+
+  it("detects when a gold tile can be one half of the winning pair for You Jin", () => {
+    const deck = createLongyanDeck();
+    const gold = takeTile(deck, "red");
+    const hand = ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "green"].map((code) =>
+      takeTile(deck, code),
+    );
+    const green = hand.find((candidate) => candidate.honor === "green");
+    const twoWan = hand.find((candidate) => candidate.suit === "wan" && candidate.rank === 2);
+
+    if (!green || !twoWan) throw new Error("Missing scripted tiles");
+    expect(canWinWithGoldPair(hand, [], gold, green)).toBe(true);
+    expect(canWinWithGoldPair(hand, [], gold, twoWan)).toBe(false);
   });
 
   it("rejects incomplete hands", () => {

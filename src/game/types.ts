@@ -2,7 +2,9 @@ export type Seat = "east" | "south" | "west" | "north";
 
 export type TileSuit = "wan" | "tong" | "tiao" | "wind" | "dragon" | "flower";
 
-export type WinType = "selfDraw" | "discard" | "robKong" | "threeGold" | "qiangJin";
+export type YouJinLevel = 1 | 2 | 3;
+
+export type WinType = "selfDraw" | "discard" | "robKong" | "threeGold" | "qiangJin" | "youJin" | "doubleYou" | "tripleYou";
 
 export type TileZone =
   | "wall"
@@ -73,6 +75,11 @@ export type PendingSpecialWin = {
   winType: Extract<WinType, "threeGold" | "qiangJin">;
 };
 
+export type YouJinState = {
+  seat: Seat;
+  level: YouJinLevel;
+};
+
 export type GameAction =
   | { type: "startRound" }
   | { type: "replaceFlower"; seat: Seat }
@@ -84,6 +91,7 @@ export type GameAction =
   | { type: "openKong"; seat: Seat }
   | { type: "concealedKong"; seat: Seat; tileIds: string[] }
   | { type: "addedKong"; seat: Seat; tileId: string; meldId: string }
+  | { type: "youJin"; seat: Seat; tileId: string; level: YouJinLevel }
   | { type: "pass"; seat: Seat };
 
 export type GameLogEntry = {
@@ -123,6 +131,7 @@ export type GameState = {
   pendingAddedKong?: PendingAddedKong;
   pendingResponses: PendingResponse[];
   pendingSpecialWins?: PendingSpecialWin[];
+  youJin?: YouJinState;
   goldIndicator?: Tile;
   goldTile?: Tile;
   winner?: Seat;
@@ -142,6 +151,7 @@ export type LegalAction =
   | { type: "openKong"; seat: Seat; label: string }
   | { type: "concealedKong"; seat: Seat; label: string; tileIds: string[] }
   | { type: "addedKong"; seat: Seat; label: string; tileId: string; meldId: string }
+  | { type: "youJin"; seat: Seat; label: string; tileIds: string[]; level: YouJinLevel }
   | { type: "replaceFlower"; seat: Seat; label: string }
   | { type: "revealGold"; label: string }
   | { type: "pass"; seat: Seat; label: string };

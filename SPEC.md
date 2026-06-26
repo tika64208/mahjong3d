@@ -374,7 +374,32 @@ Other player responsibilities:
 
 - For added Kong, choose Hu or pass if rob-kong is available.
 
-### 8.10 Discard Phase
+### 8.10 You Jin Flow
+
+Current MVP behavior:
+
+- If a player can self-win and one gold tile forms one half of the winning pair, the player may declare You Jin by discarding the other half of that pair.
+- The game records a persistent You Jin state for that seat.
+- When that player next draws a non-flower tile, Hu is legal regardless of the drawn tile and settles as single You / `youJin`.
+- If that player is already in You Jin state and draws another gold, the player may discard that gold to upgrade to Double You.
+- If that player is already in Double You state and draws another gold, the player may discard that gold to upgrade to Triple You.
+- Single You, Double You, and Triple You have separate MVP settlement win types and base points.
+
+Deferred advanced behavior:
+
+- Full table restrictions after Double You / Triple You gold discards.
+- Complete Longyan scoring table integration.
+- Rule-preset differences for passing You Jin and later re-entering the same state.
+
+Current player responsibilities:
+
+- If not hosted, choose You Jin / Double You / Triple You or choose another legal action.
+
+Robot responsibilities:
+
+- If hosted, prefer You Jin upgrades over ordinary Hu to demonstrate the higher-value flow.
+
+### 8.11 Discard Phase
 
 System responsibilities:
 
@@ -395,7 +420,7 @@ Other player responsibilities:
 
 - Evaluate possible Hu, Gang, or Peng response.
 
-### 8.11 Discard Response Window
+### 8.12 Discard Response Window
 
 System responsibilities:
 
@@ -421,7 +446,7 @@ Discarding player responsibilities:
 
 - Wait for response resolution.
 
-### 8.12 Peng Flow
+### 8.13 Peng Flow
 
 System responsibilities:
 
@@ -439,7 +464,7 @@ Robot responsibilities:
 
 - If hosted, Peng only when it improves hand value or blocks a high-value threat.
 
-### 8.13 Open Kong Flow
+### 8.14 Open Kong Flow
 
 System responsibilities:
 
@@ -457,7 +482,7 @@ Robot responsibilities:
 
 - If hosted, decide automatically.
 
-### 8.14 Win Flow
+### 8.15 Win Flow
 
 System responsibilities:
 
@@ -467,6 +492,7 @@ System responsibilities:
   - Discard win
   - Rob-kong win
   - Three-gold win
+  - You Jin / Double You / Triple You
   - Gold-related special win if implemented
 - Reveal all hands.
 - Calculate score.
@@ -486,7 +512,7 @@ Other players:
 
 - Reveal hands during settlement.
 
-### 8.15 Draw Flow
+### 8.16 Draw Flow
 
 System responsibilities:
 
@@ -625,7 +651,7 @@ The MVP is acceptable when:
 
 ### Iteration 3
 
-- You Jin / Double You / Triple You
+- You Jin / Double You / Triple You MVP state and settlement
 - Follow-discard scoring
 - Advanced gold discard restrictions
 - Replay and deterministic scenario viewer

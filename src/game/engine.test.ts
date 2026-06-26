@@ -475,6 +475,80 @@ describe("rules engine state machine", () => {
     expect(afterHu.players.north.score).toBe(86);
   });
 
+  it("declares You Jin by discarding the non-gold half of a gold pair", () => {
+    const state = robotDiscardScenario({
+      eastHand: ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "green"],
+      goldCode: "red",
+    });
+    const youJinAction = getLegalActions(state).find((action) => action.type === "youJin");
+
+    expect(youJinAction).toMatchObject({ label: "游金", seat: "east", level: 1 });
+    if (youJinAction?.type !== "youJin") throw new Error("Missing You Jin action");
+    expect(youJinAction.tileIds.map((tileId) => tileLabel(state.players.east.hand.find((tile) => tile.id === tileId)!))).toEqual(["发财"]);
+    expect(chooseRobotAction(state, "east")).toEqual({ type: "youJin", seat: "east", tileId: youJinAction.tileIds[0], level: 1 });
+
+    const declared = reduceGame(state, { type: "youJin", seat: "east", tileId: youJinAction.tileIds[0], level: 1 });
+
+    expect(declared.youJin).toEqual({ seat: "east", level: 1 });
+    expect(declared.phase).toBe("draw");
+    expect(declared.currentSeat).toBe("south");
+    expect(declared.players.east.discards.map(tileLabel)).toContain("发财");
+  });
+
+  it("settles the next self draw as You Jin after a declaration", () => {
+    const state = robotDiscardScenario({
+      eastHand: ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "green"],
+      goldCode: "red",
+    });
+    const youJinAction = getLegalActions(state).find((action) => action.type === "youJin");
+    if (youJinAction?.type !== "youJin") throw new Error("Missing You Jin action");
+    const declared = reduceGame(state, { type: "youJin", seat: "east", tileId: youJinAction.tileIds[0], level: 1 });
+    const drawnTile = uniqueTile("9m", "you-jin-draw");
+    const readyToHu = setDrawnTile(declared, "east", drawnTile);
+
+    expect(getLegalActions(readyToHu).map((action) => action.label)).toContain("胡");
+
+    const afterHu = reduceGame(readyToHu, { type: "hu", seat: "east" });
+
+    expect(afterHu.phase).toBe("roundEnded");
+    expect(afterHu.winType).toBe("youJin");
+    expect(afterHu.settlement).toMatchObject({ type: "win", winner: "east", winType: "youJin", basePoints: 5 });
+    expect(afterHu.settlement?.summary).toContain("单游");
+    expect(afterHu.players.east.score).toBe(135);
+    expect(afterHu.players.south.score).toBe(91);
+    expect(afterHu.players.west.score).toBe(99);
+    expect(afterHu.players.north.score).toBe(83);
+  });
+
+  it("upgrades You Jin to Double You after drawing and discarding another gold", () => {
+    const state = robotDiscardScenario({
+      eastHand: ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red", "green"],
+      goldCode: "red",
+    });
+    const youJinAction = getLegalActions(state).find((action) => action.type === "youJin");
+    if (youJinAction?.type !== "youJin") throw new Error("Missing You Jin action");
+    const declared = reduceGame(state, { type: "youJin", seat: "east", tileId: youJinAction.tileIds[0], level: 1 });
+    const goldDraw = uniqueTile("red", "double-you-gold");
+    const readyToUpgrade = setDrawnTile(declared, "east", goldDraw);
+    const doubleYouAction = getLegalActions(readyToUpgrade).find((action) => action.type === "youJin");
+
+    expect(doubleYouAction).toMatchObject({ label: "双游", seat: "east", level: 2 });
+    if (doubleYouAction?.type !== "youJin") throw new Error("Missing Double You action");
+
+    const upgraded = reduceGame(readyToUpgrade, { type: "youJin", seat: "east", tileId: doubleYouAction.tileIds[0], level: 2 });
+    expect(upgraded.youJin).toEqual({ seat: "east", level: 2 });
+    expect(upgraded.players.east.discards.map(tileLabel)).toContain("红中");
+
+    const readyToHu = setDrawnTile(upgraded, "east", uniqueTile("9m", "double-you-draw"));
+    const afterHu = reduceGame(readyToHu, { type: "hu", seat: "east" });
+
+    expect(afterHu.winType).toBe("doubleYou");
+    expect(afterHu.settlement).toMatchObject({ type: "win", winner: "east", winType: "doubleYou", basePoints: 8 });
+    expect(afterHu.settlement?.summary).toContain("双游");
+    expect(afterHu.players.east.score).toBe(144);
+    expect(afterHu.players.south.score).toBe(88);
+  });
+
   it("opens an opening Qiang Jin window after gold reveal when taking gold completes a hand", () => {
     const state = openingSpecialState({
       goldCode: "red",
@@ -672,6 +746,26 @@ function addConcealedTile(state: ReturnType<typeof createGame>, seat: Seat, code
       },
     },
   };
+}
+
+function setDrawnTile(state: ReturnType<typeof createGame>, seat: Seat, tile: Tile): ReturnType<typeof createGame> {
+  return {
+    ...state,
+    currentSeat: seat,
+    phase: "discard" as const,
+    players: {
+      ...state.players,
+      [seat]: {
+        ...state.players[seat],
+        drawnTile: tile,
+      },
+    },
+  };
+}
+
+function uniqueTile(code: string, id: string): Tile {
+  const deck = createLongyanDeck();
+  return { ...takeTileByCode(deck, code), id };
 }
 
 function openingSpecialState({

@@ -6,6 +6,7 @@ import {
   createEastRobKongDemoGame,
   createEastSelfHuDemoGame,
   createEastThreeGoldDemoGame,
+  createEastYouJinDemoGame,
   createWallDrawDemoGame,
 } from "./scenarios";
 
@@ -37,6 +38,16 @@ describe("deterministic demo scenarios", () => {
     expect(state.currentSeat).toBe("east");
     expect(state.goldTile?.honor).toBe("red");
     expect(labels).toContain("胡");
+  });
+
+  it("creates an East You Jin scenario with a legal You Jin choice", () => {
+    const state = createEastYouJinDemoGame();
+    const labels = getLegalActions(state).map((action) => action.label);
+
+    expect(state.phase).toBe("dealerDiscard");
+    expect(state.currentSeat).toBe("east");
+    expect(state.goldTile?.honor).toBe("red");
+    expect(labels).toContain("游金");
   });
 
   it("creates an East rob-kong scenario with a legal Hu choice", () => {

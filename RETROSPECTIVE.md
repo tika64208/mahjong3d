@@ -26,7 +26,8 @@ The workflow so far:
 11. Added deterministic scenarios for response windows, self-Hu, three-gold, Qiang Jin, rob-kong, and wall-draw settlement.
 12. Added clickable 3D hand tiles, hover/selected affordances, response popup countdown, hosting controls, compact logs, and per-seat status badges.
 13. Added README, screenshots, Vitest coverage, Vite build optimization, and GitLab Pages CI configuration.
-14. Verified the local release path with `npm test`, `npm run build`, `npm run verify:static`, and browser screenshots.
+14. Added You Jin / Double You / Triple You MVP state, actions, settlement win types, and deterministic tests based on researched rule references.
+15. Verified the local release path with `npm test`, `npm run build`, `npm run verify:static`, and browser screenshots.
 
 ## What Worked Well
 
@@ -88,5 +89,5 @@ This excludes the pending GitLab project creation, remote push, Pages/GitDocs pi
 - Create or connect the GitLab repository under `https://git.ringcentral.com/rc-ai-learning`.
 - Push the local repository and verify the GitLab Pages or GitDocs pipeline.
 - Replace the pending playable-link placeholder in `README.md` with the real deployed URL.
-- Complete advanced Longyan scoring, Qiang Jin edge cases, and You Jin variants.
+- Complete advanced Longyan scoring, Qiang Jin edge cases, and Double You / Triple You table restrictions.
 - Replace procedural 3D assets with authored GLB/PBR assets and richer action animations if time allows.

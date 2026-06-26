@@ -16,6 +16,7 @@ import {
   createEastRobKongDemoGame,
   createEastSelfHuDemoGame,
   createEastThreeGoldDemoGame,
+  createEastYouJinDemoGame,
   createWallDrawDemoGame,
 } from "./game/scenarios";
 import type { GameAction, GameState, LegalAction, Seat } from "./game/types";
@@ -35,6 +36,7 @@ const demoScenarios = [
   { id: "default", label: "普通" },
   { id: "east-response", label: "响应" },
   { id: "east-self-hu", label: "自摸" },
+  { id: "east-you-jin", label: "游金" },
   { id: "east-three-gold", label: "三金" },
   { id: "east-qiang-jin", label: "抢金" },
   { id: "east-rob-kong", label: "抢杠" },
@@ -64,6 +66,9 @@ function createDemoGame(scenario: DemoScenarioId) {
   }
   if (scenario === "east-three-gold") {
     return createEastThreeGoldDemoGame();
+  }
+  if (scenario === "east-you-jin") {
+    return createEastYouJinDemoGame();
   }
   if (scenario === "east-qiang-jin") {
     return createEastQiangJinDemoGame();
@@ -110,6 +115,7 @@ function toGameAction(state: GameState, action: LegalAction): GameAction | undef
   if (action.type === "openKong") return { type: "openKong", seat: action.seat };
   if (action.type === "concealedKong") return { type: "concealedKong", seat: action.seat, tileIds: action.tileIds };
   if (action.type === "addedKong") return { type: "addedKong", seat: action.seat, tileId: action.tileId, meldId: action.meldId };
+  if (action.type === "youJin") return { type: "youJin", seat: action.seat, tileId: action.tileIds[0], level: action.level };
   if (action.type === "pass") return { type: "pass", seat: action.seat };
   if (action.type === "discard") {
     const player = state.players[action.seat];

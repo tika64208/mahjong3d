@@ -29,6 +29,26 @@ export function hasThreeGold(concealedTiles: Tile[], goldTile?: Tile): boolean {
   return concealedTiles.filter((tile) => !isFlower(tile) && sameTileType(tile, goldTile)).length >= 3;
 }
 
+export function canWinWithGoldPair(concealedTiles: Tile[], melds: Meld[] = [], goldTile: Tile | undefined, pairTile: Tile): boolean {
+  if (!goldTile || sameTileType(pairTile, goldTile) || isFlower(pairTile)) return false;
+
+  const tiles = concealedTiles.filter((tile) => !isFlower(tile));
+  const completedMelds = melds.length;
+  const requiredMelds = 4 - completedMelds;
+  if (requiredMelds < 0) return false;
+  if (tiles.length !== requiredMelds * 3 + 2) return false;
+
+  const pairIndex = tiles.findIndex((tile) => tile.id === pairTile.id);
+  const goldIndex = tiles.findIndex((tile) => sameTileType(tile, goldTile));
+  if (pairIndex < 0 || goldIndex < 0) return false;
+
+  const remaining = tiles.filter((_, index) => index !== pairIndex && index !== goldIndex);
+  const goldCount = remaining.filter((tile) => sameTileType(tile, goldTile)).length;
+  const normalTiles = remaining.filter((tile) => !sameTileType(tile, goldTile));
+  const counts = countTiles(normalTiles, goldTile);
+  return canFormMelds(counts, goldCount, requiredMelds);
+}
+
 function canWinSevenPairs(counts: Map<string, number>, goldCount: number, tileCount: number): boolean {
   if (tileCount !== 14) return false;
 

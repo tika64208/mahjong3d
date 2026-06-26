@@ -45,6 +45,8 @@ The current implementation supports:
 - Gold wildcard win checks, including edge-wait sequence completion
 - Three-gold instant Hu
 - Opening Qiang Jin instant win
+- You Jin declaration when gold forms one half of the winning pair
+- Double You and Triple You upgrade flow after drawing and discarding another gold
 - Self Hu and discard Hu state transitions
 - Discard response window for Hu / Peng / open Kong / Pass
 - Basic Peng, open Kong, concealed Kong, and added Kong claims
@@ -73,7 +75,7 @@ The current implementation supports:
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
 - Procedural table felt, wood grain, brushed gold trim, and focused table lighting
 
-You Jin variants, full Longyan scoring, and advanced settlement variants are still in progress.
+Full Longyan scoring and advanced Double You / Triple You restrictions are still in progress.
 
 ## Screenshot
 
@@ -125,7 +127,7 @@ Then open:
 http://localhost:5173/
 ```
 
-The right-side HUD includes an `演示场景` switcher for the normal round, response window, self-Hu, three-gold, Qiang Jin, rob-kong, and wall-draw demos.
+The right-side HUD includes an `演示场景` switcher for the normal round, response window, self-Hu, You Jin, three-gold, Qiang Jin, rob-kong, and wall-draw demos.
 
 To open the deterministic response-window demo:
 
@@ -143,6 +145,12 @@ To open a deterministic three-gold instant Hu demo:
 
 ```text
 http://localhost:5173/?scenario=east-three-gold
+```
+
+To open a deterministic You Jin declaration demo:
+
+```text
+http://localhost:5173/?scenario=east-you-jin
 ```
 
 To open a deterministic Qiang Jin response demo:
@@ -229,6 +237,8 @@ Completed:
 - Gold wildcard edge-wait sequence coverage
 - Three-gold instant Hu
 - Opening Qiang Jin instant win
+- You Jin declaration
+- Double You / Triple You upgrade and settlement win types
 - White dragon replacement in win checks
 - Discard response window
 - Human response popup with countdown
@@ -261,8 +271,8 @@ Completed:
 
 In progress:
 
-- You Jin / Double You / Triple You variants
 - Full Longyan scoring table and advanced settlement variants
+- Advanced Double You / Triple You restrictions on other players after a gold discard
 - Higher-quality 3D assets
 - Final deployment retrospective after GitLab Pages/GitDocs is live
 

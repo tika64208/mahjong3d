@@ -16,12 +16,12 @@ import type { GameView, PlayerView } from "../../game/presentation";
 import type { Seat } from "../../game/types";
 import { SEAT_ORDER } from "../../game/tiles";
 
-const actionLabels = ["摸牌", "出牌", "碰", "公杠", "暗杠", "补杠", "胡", "过", "下一局"];
+const actionLabels = ["摸牌", "出牌", "碰", "公杠", "暗杠", "补杠", "游金", "双游", "三游", "胡", "过", "下一局"];
 const hostedSpeedLabels = ["慢", "中", "快"] as const;
 type HostedSpeedLabel = (typeof hostedSpeedLabels)[number];
 
 function logChip(log: string): { label: string; kind: string } {
-  if (log.includes("胡") || log.includes("三金倒") || log.includes("抢金")) return { label: "胡", kind: "win" };
+  if (log.includes("胡") || log.includes("三金倒") || log.includes("抢金") || log.includes("游")) return { label: "胡", kind: "win" };
   if (log.includes("公杠") || log.includes("暗杠") || log.includes("补杠") || log.includes("抢杠")) return { label: "杠", kind: "kong" };
   if (log.includes("碰")) return { label: "碰", kind: "peng" };
   if (log.includes("打出")) return { label: "出", kind: "discard" };

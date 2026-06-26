@@ -13,9 +13,10 @@ import type {
   Seat,
   Tile,
   WinType,
+  YouJinLevel,
 } from "./types";
 import { createLongyanDeck, isFlower, nextSeat, sameTileType, SEAT_ORDER, sortTiles, tileLabel } from "./tiles";
-import { canWin, hasThreeGold } from "./win";
+import { canWin, canWinWithGoldPair, hasThreeGold } from "./win";
 
 const STARTING_SCORES: Record<Seat, number> = {
   east: 120,
@@ -258,6 +259,7 @@ function discardTile(state: GameState, seat: Seat, tileId: string): GameState {
     ...state,
     players: { ...state.players, [seat]: nextPlayer },
     lastDiscard: { tile: discarded, fromSeat: seat },
+    youJin: state.youJin?.seat === seat ? undefined : state.youJin,
   };
   const pendingResponses = collectDiscardResponses(responseState, seat, discarded);
   const next = {
@@ -321,8 +323,17 @@ export function getLegalActions(state: GameState): LegalAction[] {
   if (state.phase === "dealerDiscard" || state.phase === "discard") {
     const tileIds = [...player.hand, ...(player.drawnTile ? [player.drawnTile] : [])].filter((tile) => !isFlower(tile)).map((tile) => tile.id);
     const actions: LegalAction[] = [];
-    if (canWin(concealedTiles(player), player.melds, state.goldTile) || hasThreeGold(concealedTiles(player), state.goldTile)) {
+    if (canClaimYouJinHu(state, seat) || canWin(concealedTiles(player), player.melds, state.goldTile) || hasThreeGold(concealedTiles(player), state.goldTile)) {
       actions.push({ type: "hu", seat, label: "胡" });
+    }
+    for (const option of findYouJinOptions(state, seat)) {
+      actions.push({
+        type: "youJin",
+        seat,
+        label: youJinActionLabel(option.level),
+        tileIds: option.tiles.map((tile) => tile.id),
+        level: option.level,
+      });
     }
     for (const option of findConcealedKongOptions(player, state.goldTile)) {
       actions.push({ type: "concealedKong", seat, label: "暗杠", tileIds: option.tiles.map((tile) => tile.id) });
@@ -349,6 +360,7 @@ export function reduceGame(state: GameState, action: GameAction): GameState {
   if (action.type === "openKong") return claimOpenKong(nextStep, action.seat);
   if (action.type === "concealedKong") return claimConcealedKong(nextStep, action.seat, action.tileIds);
   if (action.type === "addedKong") return claimAddedKong(nextStep, action.seat, action.meldId, action.tileId);
+  if (action.type === "youJin") return claimYouJin(nextStep, action.seat, action.tileId, action.level);
   if (action.type === "pass") return passResponse(nextStep, action.seat);
   if (action.type === "startRound") return startNextRound(nextStep);
   return nextStep;
@@ -384,6 +396,9 @@ export function advanceSystemUntilDecision(state: GameState): GameState {
 
 export function chooseRobotAction(state: GameState, seat: Seat): GameAction | undefined {
   const legalActions = getLegalActions(state).filter((action) => "seat" in action && action.seat === seat);
+  const youJin = legalActions.find((action) => action.type === "youJin");
+  if (youJin?.type === "youJin") return { type: "youJin", seat, tileId: youJin.tileIds[0], level: youJin.level };
+
   const hu = legalActions.find((action) => action.type === "hu");
   if (hu) return { type: "hu", seat };
 
@@ -484,11 +499,13 @@ function applyScoreDeltas(state: GameState, deltas: ScoreDelta[]): GameState {
 function settleWin(state: GameState, winner: Seat, winType: WinType, discarder?: Seat): GameState {
   const dealerContinues = winner === state.dealer;
   const nextDealer = dealerContinues ? state.dealer : nextSeat(state.dealer);
-  const basePoints = winType === "qiangJin" ? 5 : winType === "selfDraw" || winType === "threeGold" ? 2 : 3;
+  const basePoints = winBasePoints(winType);
   const scoreDeltas = buildWinDeltas(winner, winType, basePoints, discarder);
   const summary =
     winType === "selfDraw"
       ? `${seatLabelForLog(winner)}自摸，${dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`}。`
+      : winType === "youJin" || winType === "doubleYou" || winType === "tripleYou"
+        ? `${seatLabelForLog(winner)}${winTypeLabel(winType)}，${dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`}。`
       : winType === "threeGold"
         ? `${seatLabelForLog(winner)}三金倒，${dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`}。`
       : winType === "qiangJin"
@@ -519,6 +536,7 @@ function settleWin(state: GameState, winner: Seat, winType: WinType, discarder?:
       currentSeat: winner,
       pendingResponses: [],
       pendingSpecialWins: [],
+      youJin: undefined,
       lastDiscard: undefined,
       pendingAddedKong: undefined,
       winner,
@@ -547,6 +565,7 @@ function settleDraw(state: GameState): GameState {
       currentSeat: state.dealer,
       pendingResponses: [],
       pendingSpecialWins: [],
+      youJin: undefined,
       lastDiscard: undefined,
       settlement,
     },
@@ -554,8 +573,39 @@ function settleDraw(state: GameState): GameState {
   );
 }
 
+function winBasePoints(winType: WinType): number {
+  if (winType === "tripleYou") return 16;
+  if (winType === "doubleYou") return 8;
+  if (winType === "qiangJin" || winType === "youJin") return 5;
+  if (winType === "selfDraw" || winType === "threeGold") return 2;
+  return 3;
+}
+
+function isYouJinWinType(winType: WinType): boolean {
+  return winType === "youJin" || winType === "doubleYou" || winType === "tripleYou";
+}
+
+function winTypeLabel(winType: WinType): string {
+  if (winType === "youJin") return "单游";
+  if (winType === "doubleYou") return "双游";
+  if (winType === "tripleYou") return "三游";
+  return "胡牌";
+}
+
+function winTypeFromYouJinLevel(level: YouJinLevel): Extract<WinType, "youJin" | "doubleYou" | "tripleYou"> {
+  if (level === 3) return "tripleYou";
+  if (level === 2) return "doubleYou";
+  return "youJin";
+}
+
+function youJinActionLabel(level: YouJinLevel): string {
+  if (level === 3) return "三游";
+  if (level === 2) return "双游";
+  return "游金";
+}
+
 function buildWinDeltas(winner: Seat, winType: WinType, basePoints: number, discarder?: Seat): ScoreDelta[] {
-  if (winType === "selfDraw" || winType === "threeGold" || winType === "qiangJin") {
+  if (winType === "selfDraw" || winType === "threeGold" || winType === "qiangJin" || isYouJinWinType(winType)) {
     return SEAT_ORDER.map((seat) => {
       if (seat === winner) return { seat, delta: basePoints * 3, reason: winReason(winType, true) };
       return { seat, delta: -basePoints, reason: winReason(winType, false) };
@@ -591,6 +641,9 @@ function buildKongDeltas(konger: Seat, dealer: Seat, kongType: "openKong" | "con
 function winReason(winType: WinType, income: boolean): string {
   if (winType === "threeGold") return income ? "三金倒收入" : "三金倒支付";
   if (winType === "qiangJin") return income ? "抢金收入" : "抢金支付";
+  if (winType === "youJin") return income ? "单游收入" : "单游支付";
+  if (winType === "doubleYou") return income ? "双游收入" : "双游支付";
+  if (winType === "tripleYou") return income ? "三游收入" : "三游支付";
   return income ? "自摸收入" : "自摸支付";
 }
 
@@ -710,6 +763,27 @@ function findAddedKongOptions(player: PlayerState, goldTile?: Tile): { meld: Mel
       const tile = concealed.find((candidate) => sameTileType(candidate, baseTile) && !(goldTile && sameTileType(candidate, goldTile)));
       return tile ? [{ meld, tile }] : [];
     });
+}
+
+function findYouJinOptions(state: GameState, seat: Seat): { level: YouJinLevel; tiles: Tile[] }[] {
+  const player = state.players[seat];
+  const activeYouJin = state.youJin?.seat === seat ? state.youJin : undefined;
+  if (!state.goldTile) return [];
+
+  if (activeYouJin) {
+    if (activeYouJin.level >= 3 || !player.drawnTile || !sameTileType(player.drawnTile, state.goldTile)) return [];
+    return [{ level: (activeYouJin.level + 1) as YouJinLevel, tiles: [player.drawnTile] }];
+  }
+
+  const concealed = concealedTiles(player);
+  if (!canWin(concealed, player.melds, state.goldTile)) return [];
+
+  const tiles = concealed.filter((tile) => canWinWithGoldPair(concealed, player.melds, state.goldTile, tile));
+  return tiles.length > 0 ? [{ level: 1, tiles }] : [];
+}
+
+function canClaimYouJinHu(state: GameState, seat: Seat): boolean {
+  return state.youJin?.seat === seat && (state.phase === "dealerDiscard" || state.phase === "discard");
 }
 
 function removeTilesFromConcealed(player: PlayerState, tileIds: string[]): [PlayerState, Tile[]] {
@@ -875,13 +949,22 @@ function claimHu(state: GameState, seat: Seat): GameState {
   const player = state.players[seat];
   const winningTile = state.phase === "discardResponse" ? (state.pendingAddedKong?.tile ?? state.lastDiscard?.tile) : undefined;
   const discarder = state.pendingAddedKong?.seat ?? (winningTile ? state.lastDiscard?.fromSeat : undefined);
+  const youJinWin = !winningTile && state.youJin?.seat === seat ? state.youJin : undefined;
   const standardWin = canWin(concealedTiles(player, winningTile), player.melds, state.goldTile);
   const threeGoldWin = !winningTile && hasThreeGold(concealedTiles(player), state.goldTile);
-  if (!standardWin && !threeGoldWin) {
+  if (!standardWin && !threeGoldWin && !youJinWin) {
     return log(state, `${seatLabelForLog(seat)}：胡牌失败，牌型不成立。`);
   }
 
-  const winType: WinType = state.pendingAddedKong ? "robKong" : winningTile ? "discard" : threeGoldWin ? "threeGold" : "selfDraw";
+  const winType: WinType = state.pendingAddedKong
+    ? "robKong"
+    : winningTile
+      ? "discard"
+      : youJinWin
+        ? winTypeFromYouJinLevel(youJinWin.level)
+        : threeGoldWin
+          ? "threeGold"
+          : "selfDraw";
   return log(settleWin(state, seat, winType, discarder), `${seatLabelForLog(seat)}：胡牌。`);
 }
 
@@ -1032,6 +1115,37 @@ function claimAddedKong(state: GameState, seat: Seat, meldId: string, tileId: st
   }
 
   return finalizeAddedKong(state, seat, meldId, tileId, "补杠");
+}
+
+function claimYouJin(state: GameState, seat: Seat, tileId: string, level: YouJinLevel): GameState {
+  if (state.phase !== "dealerDiscard" && state.phase !== "discard") {
+    return log(state, `${seatLabelForLog(seat)}：${youJinActionLabel(level)}失败，当前不能游金。`);
+  }
+
+  const option = findYouJinOptions(state, seat).find((candidate) => candidate.level === level && candidate.tiles.some((tile) => tile.id === tileId));
+  if (!option) return log(state, `${seatLabelForLog(seat)}：${youJinActionLabel(level)}失败。`);
+
+  const player = state.players[seat];
+  const [nextPlayer, removed] = removeTilesFromConcealed(player, [tileId]);
+  const declaredTile = removed[0];
+  if (!declaredTile) return log(state, `${seatLabelForLog(seat)}：${youJinActionLabel(level)}失败，未找到牌。`);
+
+  const next = updatePlayer(
+    {
+      ...state,
+      currentSeat: nextSeat(seat),
+      phase: "draw",
+      pendingResponses: [],
+      pendingSpecialWins: [],
+      pendingAddedKong: undefined,
+      lastDiscard: undefined,
+      youJin: { seat, level },
+    },
+    seat,
+    () => normalizeHand({ ...nextPlayer, discards: [...nextPlayer.discards, declaredTile] }),
+  );
+
+  return log(next, `${seatLabelForLog(seat)}：${youJinActionLabel(level)}，打出 ${tileLabel(declaredTile)}。`);
 }
 
 function finalizeAddedKong(state: GameState, seat: Seat, meldId: string, tileId: string, logAction: string): GameState {

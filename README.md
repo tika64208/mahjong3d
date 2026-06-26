@@ -103,6 +103,7 @@ The current implementation supports:
 - Basic 3D tile drop-in and position-smoothing animation when tile zones change
 - Debug reveal toggle for robot private hands and concealed Kongs
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
+- Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style table felt, wood grain, brushed gold trim, hidden tile-back maps, and focused table lighting
 
 Full Longyan scoring and some rule-preset edge cases are still in progress.
@@ -279,6 +280,12 @@ http://localhost:5173/?scenario=wall-draw
 npm run build
 ```
 
+Regenerate committed GLB demo assets after changing the scripted model source:
+
+```bash
+npm run assets:glb
+```
+
 The static build is emitted to `dist/`.
 
 To run the production build plus static deployment checks:
@@ -400,6 +407,7 @@ Completed:
 - Animated current-player table focus ring
 - Animated 3D action cue for major game actions
 - Basic 3D tile drop-in and position-smoothing animation
+- Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style texture maps for table felt, wood, brushed gold trim, and hidden tile backs
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table
 - Debug reveal toggle for robot private hands and concealed Kongs

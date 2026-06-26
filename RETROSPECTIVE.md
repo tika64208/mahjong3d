@@ -47,6 +47,7 @@ The workflow so far:
 - Local Longyan Mahjong rules have multiple public variants, so rule scope needs repeated confirmation.
 - The project can look visually advanced while still hiding rule gaps; keeping a visible `TODO.md` helped separate demo polish from rules completeness.
 - GitLab Pages deployment is blocked until a runner is available: the latest pipeline is pending/stuck because the project, group, and instance currently show zero active runners.
+- Scripted GLB generation is useful for proving the asset-loading path, but it is not a substitute for final Blender-authored production assets.
 
 ## Surprises And Discoveries
 
@@ -55,6 +56,7 @@ The workflow so far:
 - Three.js bundle size needs attention before final deployment, even for a small game.
 - A static deployment check script is cheap insurance for GitLab Pages because it catches absolute asset paths and missing README screenshots before CI.
 - UI screenshots should be regenerated after changing scenario controls; otherwise documentation can drift even when tests pass.
+- Separating GLB geometry from PBR map assignment lets the implementation improve visual fidelity without coupling the rules layer to asset details.
 
 ## Estimated AI-Generated Code
 
@@ -92,4 +94,4 @@ This excludes the pending GitLab Runner setup, Pages/GitDocs pipeline troublesho
 - Verify the GitLab Pages or GitDocs pipeline after the runner is available.
 - Replace the pending playable-link placeholder in `README.md` with the real deployed URL.
 - Complete advanced Longyan scoring, Qiang Jin edge cases, and rule-preset edge cases around passing You Jin states.
-- Replace procedural 3D assets with authored GLB/PBR assets and richer action animations if time allows.
+- Replace generated/demo GLB assets with authored Blender GLB/PBR assets and richer action animations if time allows.

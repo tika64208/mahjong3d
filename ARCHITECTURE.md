@@ -131,7 +131,7 @@ Responsibilities:
 - Animate tile mesh entry and layout changes with local position and scale smoothing.
 - Support later animation hooks for dealing, flower replacement, Peng, Kong, discard, and Hu.
 
-The current implementation uses generated tile-face textures plus static PBR-style texture maps for table felt, wood, brushed gold trim, and tile backs. The Three.js scene uses ACES tone mapping, soft shadow maps, focused table lighting, and normal / roughness maps to make the table read closer to a physical Mahjong setup. The visual backlog still tracks future GLB models, fully authored PBR assets, carved tile geometry, and higher-fidelity animation.
+The current implementation uses generated tile-face textures, GLB models for the Mahjong table and gold-accented tile-back relief geometry, and static PBR-style texture maps for table felt, wood, brushed gold trim, and hidden tile backs. The Three.js scene uses ACES tone mapping, soft shadow maps, focused table lighting, and normal / roughness maps to make the table read closer to a physical Mahjong setup. The visual backlog still tracks Blender-authored replacement models, full Mahjong tile GLBs, fully authored PBR assets, and higher-fidelity animation.
 
 ## 7. HUD Layer
 
@@ -232,6 +232,7 @@ Completed:
 - Dedicated 3D gold-reveal cue when the gold tile is flipped.
 - Persistent 3D settlement cue for Hu and wall-draw outcomes.
 - Basic 3D tile drop-in and position-smoothing animation for tile-zone changes.
+- Static GLB table model and GLB tile-back relief model loaded through `GLTFLoader`.
 - Static PBR-style texture maps for table felt, wood, brushed gold trim, and tile backs.
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table.
 - Settlement auto-reveal for robot private hands and concealed Kongs.

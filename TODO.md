@@ -13,16 +13,15 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 
 ### Visual Quality Improvements
 
-- Add real GLB models for:
-  - Mahjong table
-  - Mahjong tiles
+- Extend real GLB models for:
+  - Full Mahjong tile bodies and face/back variants
   - Dice
   - Dealer / wind marker
   - Tile wall accessories
 - Add Blender-based asset workflow.
-- Replace the current static PBR-style texture maps with authored GLB/PBR assets.
+- Replace the current generated GLB placeholders and static PBR-style texture maps with Blender-authored GLB/PBR assets.
 - Add tile face textures with higher fidelity.
-- Replace the flat tile-back texture plane with carved or embossed GLB detail.
+- Refine the new GLB tile-back relief into a carved or embossed production asset.
 - Further refine wood, gold trim, and fabric materials from authored assets.
 - Retune focused table lighting after final GLB assets are in place.
 - Continue improving shadows under tiles, walls, and meld areas.
@@ -91,6 +90,8 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The 3D scene shows a temporary responding discard tile in the discarder river slot until the response resolves.
 - The 3D scene shows a dedicated gold-reveal cue instead of the generic action cue when 翻金 happens.
 - The 3D scene shows a persistent settlement cue for Hu and wall-draw outcomes.
+- The 3D table core is now loaded from a static GLB model instead of being assembled entirely from JSX meshes.
+- Hidden tile backs now use a GLB relief model for raised gold border and ring geometry.
 - The 3D table now uses static PBR-style texture maps for felt, wood, brushed gold trim, and hidden tile backs.
 - The 3D renderer now uses ACES tone mapping, PCF soft shadows, and tuned table lights.
 - The in-HUD scenario switcher includes a deterministic Peng flow demo.

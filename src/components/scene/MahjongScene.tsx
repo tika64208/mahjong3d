@@ -4,6 +4,7 @@ import {
   ACESFilmicToneMapping,
   CanvasTexture,
   DoubleSide,
+  MeshStandardMaterial,
   PCFSoftShadowMap,
   SRGBColorSpace,
   Vector2,
@@ -11,13 +12,15 @@ import {
   type Group,
   type Mesh,
   type MeshBasicMaterial,
+  type Object3D,
 } from "three";
 import { OrbitControls as OrbitControlsImpl } from "three/examples/jsm/controls/OrbitControls.js";
 import { seatConfig, TILE_DEPTH, TILE_HEIGHT, TILE_WIDTH, type Vec3 } from "../../demoData/seatLayout";
 import type { ActionCueView, PlayerView, ResponseCueView, SettlementView, ViewTile } from "../../game/presentation";
 import type { Seat } from "../../game/types";
 import { SEAT_ORDER } from "../../game/tiles";
-import { useScenePbrAssets, type PbrMaterialMaps, type ScenePbrAssets } from "./pbrAssets";
+import { useSceneModelAssets, type SceneModelAssets } from "./modelAssets";
+import { useScenePbrAssets, type ScenePbrAssets } from "./pbrAssets";
 
 function addVec(base: Vec3, step: Vec3, index: number): Vec3 {
   return [base[0] + step[0] * index, base[1] + step[1] * index, base[2] + step[2] * index];
@@ -66,6 +69,7 @@ function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, wi
 }
 
 const ScenePbrContext = createContext<ScenePbrAssets | undefined>(undefined);
+const SceneModelContext = createContext<SceneModelAssets | undefined>(undefined);
 
 function usePbrAssets() {
   const assets = useContext(ScenePbrContext);
@@ -78,8 +82,18 @@ function ScenePbrProvider({ children }: { children: ReactNode }) {
   return <ScenePbrContext.Provider value={assets}>{children}</ScenePbrContext.Provider>;
 }
 
+function useModelAssets() {
+  const assets = useContext(SceneModelContext);
+  if (!assets) throw new Error("Scene GLB assets are not loaded.");
+  return assets;
+}
+
+function SceneModelProvider({ children }: { children: ReactNode }) {
+  const assets = useSceneModelAssets();
+  return <SceneModelContext.Provider value={assets}>{children}</SceneModelContext.Provider>;
+}
+
 const TILE_BACK_NORMAL_SCALE = new Vector2(0.16, 0.16);
-const WOOD_NORMAL_SCALE = new Vector2(0.18, 0.18);
 const TABLE_WOOD_NORMAL_SCALE = new Vector2(0.16, 0.16);
 const FELT_NORMAL_SCALE = new Vector2(0.09, 0.09);
 
@@ -214,6 +228,66 @@ function makeResponseLabelTexture(title: string, detail: string, accent = "#f6e8
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   return texture;
+}
+
+function isSceneMesh(object: Object3D): object is Mesh {
+  return (object as Mesh).isMesh;
+}
+
+function sourceMaterialName(mesh: Mesh) {
+  const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+  return `${mesh.name} ${material?.name ?? ""}`;
+}
+
+function TileBackRelief({ dimmed }: { dimmed: boolean }) {
+  const pbr = usePbrAssets();
+  const { tileBackRelief } = useModelAssets();
+  const materials = useMemo(
+    () =>
+      ({
+        base: new MeshStandardMaterial({
+          map: pbr.tileBack.map,
+          normalMap: pbr.tileBack.normalMap,
+          roughnessMap: pbr.tileBack.roughnessMap,
+          color: "#1f6654",
+          roughness: 0.72,
+          metalness: 0.02,
+          normalScale: TILE_BACK_NORMAL_SCALE,
+          transparent: dimmed,
+          opacity: dimmed ? 0.72 : 1,
+        }),
+        accent: new MeshStandardMaterial({
+          map: pbr.gold.map,
+          roughnessMap: pbr.gold.roughnessMap,
+          color: "#d6b15a",
+          roughness: 0.32,
+          metalness: 0.46,
+          transparent: dimmed,
+          opacity: dimmed ? 0.72 : 1,
+        }),
+      }),
+    [dimmed, pbr.gold.map, pbr.gold.roughnessMap, pbr.tileBack.map, pbr.tileBack.normalMap, pbr.tileBack.roughnessMap],
+  );
+  const model = useMemo(() => {
+    const clone = tileBackRelief.scene.clone(true);
+    clone.traverse((object) => {
+      if (!isSceneMesh(object)) return;
+      object.castShadow = true;
+      object.receiveShadow = true;
+      const materialKey = sourceMaterialName(object);
+      object.material = materialKey.includes("accent") || materialKey.includes("border") || materialKey.includes("ring") ? materials.accent : materials.base;
+    });
+    return clone;
+  }, [materials, tileBackRelief.scene]);
+
+  useEffect(() => {
+    return () => {
+      materials.base.dispose();
+      materials.accent.dispose();
+    };
+  }, [materials]);
+
+  return <primitive object={model} />;
 }
 
 function ActionCue({ actionCue, latestLogId }: { actionCue?: ActionCueView; latestLogId?: number }) {
@@ -516,7 +590,6 @@ const TileMesh = memo(function TileMesh({
   selected?: boolean;
   onTileClick?: (tileId: string) => void;
 }) {
-  const pbr = usePbrAssets();
   const groupRef = useRef<Group>(null);
   const cueMaterialRef = useRef<MeshBasicMaterial>(null);
   const standingYOffset = posture === "standing" ? (TILE_DEPTH - TILE_HEIGHT) / 2 : 0;
@@ -620,26 +693,22 @@ const TileMesh = memo(function TileMesh({
         <boxGeometry args={isStanding ? [TILE_WIDTH, TILE_DEPTH, TILE_HEIGHT] : [TILE_WIDTH, TILE_HEIGHT, TILE_DEPTH]} />
         <meshStandardMaterial color={baseColor} roughness={0.64} metalness={0.03} transparent opacity={dimmed ? 0.62 : 1} />
       </mesh>
-      <mesh
-        position={isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.004] : [0, TILE_HEIGHT / 2 + 0.004, 0]}
-        rotation={isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}
-      >
-        <planeGeometry args={facePlaneSize} />
-        {faceUp ? (
+      {faceUp ? (
+        <mesh
+          position={isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.004] : [0, TILE_HEIGHT / 2 + 0.004, 0]}
+          rotation={isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}
+        >
+          <planeGeometry args={facePlaneSize} />
           <meshBasicMaterial map={texture} transparent opacity={dimmed ? 0.72 : 1} />
-        ) : (
-          <meshStandardMaterial
-            map={pbr.tileBack.map}
-            normalMap={pbr.tileBack.normalMap}
-            roughnessMap={pbr.tileBack.roughnessMap}
-            roughness={0.72}
-            metalness={0.02}
-            normalScale={TILE_BACK_NORMAL_SCALE}
-            transparent
-            opacity={dimmed ? 0.72 : 1}
-          />
-        )}
-      </mesh>
+        </mesh>
+      ) : (
+        <group
+          position={isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.004] : [0, TILE_HEIGHT / 2 + 0.004, 0]}
+          rotation={isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}
+        >
+          <TileBackRelief dimmed={dimmed} />
+        </group>
+      )}
       {tile.kind === "gold" && (
         <mesh
           position={isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.008] : [0, TILE_HEIGHT / 2 + 0.008, 0]}
@@ -912,124 +981,80 @@ function WallSegment({ side, wallCount }: { side: Seat; wallCount: number }) {
   );
 }
 
-function TableRim({ wood, gold }: { wood: PbrMaterialMaps; gold: PbrMaterialMaps }) {
-  return (
-    <>
-      <mesh position={[0, 0.12, 3.77]} castShadow receiveShadow>
-        <boxGeometry args={[9.7, 0.26, 0.24]} />
-        <meshStandardMaterial
-          map={wood.map}
-          normalMap={wood.normalMap}
-          roughnessMap={wood.roughnessMap}
-          color="#704021"
-          roughness={0.46}
-          metalness={0.04}
-          normalScale={WOOD_NORMAL_SCALE}
-        />
-      </mesh>
-      <mesh position={[0, 0.12, -3.77]} castShadow receiveShadow>
-        <boxGeometry args={[9.7, 0.26, 0.24]} />
-        <meshStandardMaterial
-          map={wood.map}
-          normalMap={wood.normalMap}
-          roughnessMap={wood.roughnessMap}
-          color="#704021"
-          roughness={0.46}
-          metalness={0.04}
-          normalScale={WOOD_NORMAL_SCALE}
-        />
-      </mesh>
-      <mesh position={[4.86, 0.12, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.24, 0.26, 7.75]} />
-        <meshStandardMaterial
-          map={wood.map}
-          normalMap={wood.normalMap}
-          roughnessMap={wood.roughnessMap}
-          color="#704021"
-          roughness={0.46}
-          metalness={0.04}
-          normalScale={WOOD_NORMAL_SCALE}
-        />
-      </mesh>
-      <mesh position={[-4.86, 0.12, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.24, 0.26, 7.75]} />
-        <meshStandardMaterial
-          map={wood.map}
-          normalMap={wood.normalMap}
-          roughnessMap={wood.roughnessMap}
-          color="#704021"
-          roughness={0.46}
-          metalness={0.04}
-          normalScale={WOOD_NORMAL_SCALE}
-        />
-      </mesh>
-      <mesh position={[0, 0.28, 3.61]} castShadow>
-        <boxGeometry args={[9.35, 0.055, 0.07]} />
-        <meshStandardMaterial map={gold.map} roughnessMap={gold.roughnessMap} color="#d6a63b" roughness={0.22} metalness={0.82} />
-      </mesh>
-      <mesh position={[0, 0.28, -3.61]} castShadow>
-        <boxGeometry args={[9.35, 0.055, 0.07]} />
-        <meshStandardMaterial map={gold.map} roughnessMap={gold.roughnessMap} color="#d6a63b" roughness={0.22} metalness={0.82} />
-      </mesh>
-      <mesh position={[4.66, 0.28, 0]} castShadow>
-        <boxGeometry args={[0.07, 0.055, 7.15]} />
-        <meshStandardMaterial map={gold.map} roughnessMap={gold.roughnessMap} color="#d6a63b" roughness={0.22} metalness={0.82} />
-      </mesh>
-      <mesh position={[-4.66, 0.28, 0]} castShadow>
-        <boxGeometry args={[0.07, 0.055, 7.15]} />
-        <meshStandardMaterial map={gold.map} roughnessMap={gold.roughnessMap} color="#d6a63b" roughness={0.22} metalness={0.82} />
-      </mesh>
-      {[
-        [-4.66, 0.31, -3.61],
-        [4.66, 0.31, -3.61],
-        [-4.66, 0.31, 3.61],
-        [4.66, 0.31, 3.61],
-      ].map((position, index) => (
-        <mesh key={`corner-cap-${index}`} position={position as Vec3} castShadow>
-          <cylinderGeometry args={[0.16, 0.16, 0.06, 32]} />
-          <meshStandardMaterial map={gold.map} roughnessMap={gold.roughnessMap} color="#e6bd55" roughness={0.2} metalness={0.84} />
-        </mesh>
-      ))}
-    </>
-  );
-}
-
 function TexturedTable() {
   const pbr = usePbrAssets();
-
-  return (
-    <>
-      <mesh position={[0, -0.16, 0]} receiveShadow castShadow>
-        <boxGeometry args={[9.85, 0.26, 8.05]} />
-        <meshStandardMaterial
-          map={pbr.wood.map}
-          normalMap={pbr.wood.normalMap}
-          roughnessMap={pbr.wood.roughnessMap}
-          color="#5f351f"
-          roughness={0.48}
-          metalness={0.03}
-          normalScale={TABLE_WOOD_NORMAL_SCALE}
-        />
-      </mesh>
-      <mesh position={[0, 0.02, 0]} receiveShadow>
-        <boxGeometry args={[8.98, 0.1, 7.25]} />
-        <meshStandardMaterial
-          map={pbr.felt.map}
-          normalMap={pbr.felt.normalMap}
-          roughnessMap={pbr.felt.roughnessMap}
-          color="#1e664e"
-          roughness={0.94}
-          metalness={0.01}
-          normalScale={FELT_NORMAL_SCALE}
-        />
-      </mesh>
-      <mesh position={[0, 0.084, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[1.24, 1.31, 96]} />
-        <meshBasicMaterial color="#dfc26f" transparent opacity={0.28} />
-      </mesh>
-      <TableRim wood={pbr.wood} gold={pbr.gold} />
-    </>
+  const { table } = useModelAssets();
+  const materials = useMemo(
+    () => ({
+      wood: new MeshStandardMaterial({
+        map: pbr.wood.map,
+        normalMap: pbr.wood.normalMap,
+        roughnessMap: pbr.wood.roughnessMap,
+        color: "#5f351f",
+        roughness: 0.48,
+        metalness: 0.03,
+        normalScale: TABLE_WOOD_NORMAL_SCALE,
+      }),
+      felt: new MeshStandardMaterial({
+        map: pbr.felt.map,
+        normalMap: pbr.felt.normalMap,
+        roughnessMap: pbr.felt.roughnessMap,
+        color: "#1e664e",
+        roughness: 0.94,
+        metalness: 0.01,
+        normalScale: FELT_NORMAL_SCALE,
+      }),
+      gold: new MeshStandardMaterial({
+        map: pbr.gold.map,
+        roughnessMap: pbr.gold.roughnessMap,
+        color: "#d6a63b",
+        roughness: 0.22,
+        metalness: 0.82,
+      }),
+      centerRing: new MeshStandardMaterial({
+        map: pbr.gold.map,
+        roughnessMap: pbr.gold.roughnessMap,
+        color: "#dfc26f",
+        roughness: 0.32,
+        metalness: 0.48,
+        transparent: true,
+        opacity: 0.46,
+        depthWrite: false,
+      }),
+    }),
+    [
+      pbr.felt.map,
+      pbr.felt.normalMap,
+      pbr.felt.roughnessMap,
+      pbr.gold.map,
+      pbr.gold.roughnessMap,
+      pbr.wood.map,
+      pbr.wood.normalMap,
+      pbr.wood.roughnessMap,
+    ],
   );
+  const model = useMemo(() => {
+    const clone = table.scene.clone(true);
+    clone.traverse((object) => {
+      if (!isSceneMesh(object)) return;
+      const materialKey = sourceMaterialName(object);
+      object.castShadow = true;
+      object.receiveShadow = true;
+      if (materialKey.includes("felt")) object.material = materials.felt;
+      else if (materialKey.includes("center-ring")) object.material = materials.centerRing;
+      else if (materialKey.includes("gold")) object.material = materials.gold;
+      else object.material = materials.wood;
+    });
+    return clone;
+  }, [materials, table.scene]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((material) => material.dispose());
+    };
+  }, [materials]);
+
+  return <primitive object={model} />;
 }
 
 function PlayerAreas({
@@ -1190,33 +1215,35 @@ export function MahjongScene({
       <pointLight position={[-4.2, 1.2, -3.2]} color="#a86b2c" intensity={0.38} distance={5.5} />
       <pointLight position={[4.3, 1.1, 3.4]} color="#f0c06a" intensity={0.28} distance={5.5} />
       <ScenePbrProvider>
-        <TexturedTable />
-        <DealerToken />
-        <ActiveSeatMarker seat={activeSeat} />
-        <ActionTrailCue actionCue={actionCue} latestLogId={latestLogId} />
-        <ActionCue actionCue={actionCue} latestLogId={latestLogId} />
-        <GoldRevealCue goldTile={goldTile} latestLog={latestLog} latestLogId={latestLogId} />
-        <SettlementCue settlement={settlement} />
-        <ResponseCue responseCue={settlement ? undefined : responseCue} />
-        {SEAT_ORDER.map((seat) => (
-          <PlayerAreas
-            key={seat}
-            player={players[seat]}
-            activeSeat={activeSeat}
-            revealRobots={revealRobots}
-            playableTileIds={playableTileIds}
-            selectedTileId={selectedTileId}
-            onTileClick={onTileClick}
-          />
-        ))}
-        {SEAT_ORDER.map((seat) => (
-          <WallSegment key={`wall-${seat}`} side={seat} wallCount={wallCount} />
-        ))}
-        <mesh position={[0, -0.22, 0]} receiveShadow>
-          <planeGeometry args={[14, 12]} />
-          <shadowMaterial opacity={0.34} />
-        </mesh>
-        <CameraControls />
+        <SceneModelProvider>
+          <TexturedTable />
+          <DealerToken />
+          <ActiveSeatMarker seat={activeSeat} />
+          <ActionTrailCue actionCue={actionCue} latestLogId={latestLogId} />
+          <ActionCue actionCue={actionCue} latestLogId={latestLogId} />
+          <GoldRevealCue goldTile={goldTile} latestLog={latestLog} latestLogId={latestLogId} />
+          <SettlementCue settlement={settlement} />
+          <ResponseCue responseCue={settlement ? undefined : responseCue} />
+          {SEAT_ORDER.map((seat) => (
+            <PlayerAreas
+              key={seat}
+              player={players[seat]}
+              activeSeat={activeSeat}
+              revealRobots={revealRobots}
+              playableTileIds={playableTileIds}
+              selectedTileId={selectedTileId}
+              onTileClick={onTileClick}
+            />
+          ))}
+          {SEAT_ORDER.map((seat) => (
+            <WallSegment key={`wall-${seat}`} side={seat} wallCount={wallCount} />
+          ))}
+          <mesh position={[0, -0.22, 0]} receiveShadow>
+            <planeGeometry args={[14, 12]} />
+            <shadowMaterial opacity={0.34} />
+          </mesh>
+          <CameraControls />
+        </SceneModelProvider>
       </ScenePbrProvider>
     </Canvas>
   );

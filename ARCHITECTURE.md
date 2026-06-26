@@ -191,6 +191,7 @@ Expected deployment path:
 
 - GitLab CI installs dependencies.
 - GitLab CI runs type check and Vite build.
+- GitLab CI runs the static deployment check script to verify relative asset paths and required docs screenshots.
 - GitLab Pages or GitDocs serves the `dist/` directory.
 - `README.md` links directly to the playable page.
 - Vite splits React, React Three Fiber, Three extras, and Three core into separate production chunks so the app entry remains small for GitLab Pages.
@@ -211,6 +212,7 @@ Completed:
 - Rules engine loop for deal, flower replacement, gold reveal, draw, discard, Hu, Peng, Kong, three-gold instant Hu, rob-kong response, MVP settlement, and next round.
 - HUD support for a visible gold tile indicator and adjustable hosted robot speed.
 - HUD scenario switcher for deterministic response, self-Hu, three-gold, and rob-kong demos while preserving shareable URL parameters.
+- Static deployment check script for GitLab Pages readiness.
 
 In progress:
 

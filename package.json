@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
+    "verify:static": "node scripts/verify-static-build.mjs",
+    "deploy:check": "npm run build && npm run verify:static",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run"
   },

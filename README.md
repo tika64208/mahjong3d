@@ -137,6 +137,14 @@ npm run build
 
 The static build is emitted to `dist/`.
 
+To run the production build plus static deployment checks:
+
+```bash
+npm run deploy:check
+```
+
+This verifies that `dist/index.html` exists, all referenced local assets are present, production asset paths are relative for GitLab Pages subpaths, and README screenshots are available.
+
 ## Test
 
 ```bash
@@ -148,6 +156,8 @@ npm test
 GitLab Pages deployment is configured through `.gitlab-ci.yml`.
 
 The production build uses relative asset paths (`base: "./"` in `vite.config.ts`) so the game can run from a GitLab Pages project subpath instead of only from a domain root.
+
+CI runs `npm test` and `npm run deploy:check`. The Pages job then moves `dist/` into GitLab's `public/` artifact directory.
 
 Recommended GitLab repository path:
 
@@ -198,6 +208,7 @@ Completed:
 - Screenshot
 - Test framework setup
 - GitLab Pages CI draft
+- Static deployment check script
 
 In progress:
 

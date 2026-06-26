@@ -23,7 +23,7 @@ test:
 build:
   stage: build
   script:
-    - npm run build
+    - npm run deploy:check
   artifacts:
     paths:
       - dist/
@@ -32,7 +32,7 @@ build:
 pages:
   stage: deploy
   script:
-    - npm run build
+    - npm run deploy:check
     - rm -rf public
     - mv dist public
   artifacts:

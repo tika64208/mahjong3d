@@ -257,6 +257,10 @@ function TileSideLayers({ faceUp, isStanding, dimmed }: { faceUp: boolean; isSta
   const skin = useSceneSkin();
   const opacity = dimmed ? 0.58 : 1;
   const edgeOpacity = dimmed ? 0.42 : 0.7;
+  const layerLineOpacity = dimmed ? 0.42 : skin.id === "real-blue" ? 0.86 : 0.66;
+  const shadowLineOpacity = dimmed ? 0.18 : skin.id === "real-blue" ? 0.34 : 0.24;
+  const layerLineColor = skin.id === "real-blue" ? "#f1ead9" : skin.colors.tileFace;
+  const shadowLineColor = skin.id === "real-blue" ? "#427bb8" : skin.colors.tileEdge;
 
   const flatEdgeBands = [
     { key: "front-edge", position: [0, -TILE_HEIGHT * 0.22, TILE_DEPTH / 2 + 0.004], args: [TILE_WIDTH * 0.92, 0.026, 0.012] },
@@ -281,9 +285,30 @@ function TileSideLayers({ faceUp, isStanding, dimmed }: { faceUp: boolean; isSta
     { key: "left-back-band", position: [-TILE_WIDTH / 2 - 0.006, 0, TILE_HEIGHT / 2 + 0.005], args: [0.018, TILE_DEPTH * 0.9, 0.032] },
     { key: "right-back-band", position: [TILE_WIDTH / 2 + 0.006, 0, TILE_HEIGHT / 2 + 0.005], args: [0.018, TILE_DEPTH * 0.9, 0.032] },
   ] as const;
+  const flatLayerLines = [
+    { key: "front-ivory-layer", position: [0, TILE_HEIGHT * 0.085, TILE_DEPTH / 2 + 0.018], args: [TILE_WIDTH * 0.88, 0.008, 0.008], color: layerLineColor, opacity: layerLineOpacity },
+    { key: "back-ivory-layer", position: [0, TILE_HEIGHT * 0.085, -TILE_DEPTH / 2 - 0.018], args: [TILE_WIDTH * 0.88, 0.008, 0.008], color: layerLineColor, opacity: layerLineOpacity },
+    { key: "left-ivory-layer", position: [-TILE_WIDTH / 2 - 0.018, TILE_HEIGHT * 0.085, 0], args: [0.008, 0.008, TILE_DEPTH * 0.88], color: layerLineColor, opacity: layerLineOpacity },
+    { key: "right-ivory-layer", position: [TILE_WIDTH / 2 + 0.018, TILE_HEIGHT * 0.085, 0], args: [0.008, 0.008, TILE_DEPTH * 0.88], color: layerLineColor, opacity: layerLineOpacity },
+    { key: "front-back-shadow", position: [0, TILE_HEIGHT * 0.39, TILE_DEPTH / 2 + 0.02], args: [TILE_WIDTH * 0.84, 0.005, 0.005], color: shadowLineColor, opacity: shadowLineOpacity },
+    { key: "back-back-shadow", position: [0, TILE_HEIGHT * 0.39, -TILE_DEPTH / 2 - 0.02], args: [TILE_WIDTH * 0.84, 0.005, 0.005], color: shadowLineColor, opacity: shadowLineOpacity },
+    { key: "left-back-shadow", position: [-TILE_WIDTH / 2 - 0.02, TILE_HEIGHT * 0.39, 0], args: [0.005, 0.005, TILE_DEPTH * 0.84], color: shadowLineColor, opacity: shadowLineOpacity },
+    { key: "right-back-shadow", position: [TILE_WIDTH / 2 + 0.02, TILE_HEIGHT * 0.39, 0], args: [0.005, 0.005, TILE_DEPTH * 0.84], color: shadowLineColor, opacity: shadowLineOpacity },
+  ] as const;
+  const standingLayerLines = [
+    { key: "top-ivory-layer", position: [0, TILE_DEPTH / 2 + 0.018, TILE_HEIGHT / 2 - 0.018], args: [TILE_WIDTH * 0.88, 0.008, 0.008], color: layerLineColor, opacity: layerLineOpacity },
+    { key: "bottom-ivory-layer", position: [0, -TILE_DEPTH / 2 - 0.018, TILE_HEIGHT / 2 - 0.018], args: [TILE_WIDTH * 0.88, 0.008, 0.008], color: layerLineColor, opacity: layerLineOpacity },
+    { key: "left-ivory-layer", position: [-TILE_WIDTH / 2 - 0.018, 0, TILE_HEIGHT / 2 - 0.018], args: [0.008, TILE_DEPTH * 0.88, 0.008], color: layerLineColor, opacity: layerLineOpacity },
+    { key: "right-ivory-layer", position: [TILE_WIDTH / 2 + 0.018, 0, TILE_HEIGHT / 2 - 0.018], args: [0.008, TILE_DEPTH * 0.88, 0.008], color: layerLineColor, opacity: layerLineOpacity },
+    { key: "top-back-shadow", position: [0, TILE_DEPTH / 2 + 0.02, TILE_HEIGHT / 2 + 0.026], args: [TILE_WIDTH * 0.84, 0.005, 0.005], color: shadowLineColor, opacity: shadowLineOpacity },
+    { key: "bottom-back-shadow", position: [0, -TILE_DEPTH / 2 - 0.02, TILE_HEIGHT / 2 + 0.026], args: [TILE_WIDTH * 0.84, 0.005, 0.005], color: shadowLineColor, opacity: shadowLineOpacity },
+    { key: "left-back-shadow", position: [-TILE_WIDTH / 2 - 0.02, 0, TILE_HEIGHT / 2 + 0.026], args: [0.005, TILE_DEPTH * 0.84, 0.005], color: shadowLineColor, opacity: shadowLineOpacity },
+    { key: "right-back-shadow", position: [TILE_WIDTH / 2 + 0.02, 0, TILE_HEIGHT / 2 + 0.026], args: [0.005, TILE_DEPTH * 0.84, 0.005], color: shadowLineColor, opacity: shadowLineOpacity },
+  ] as const;
 
   const edgeBands = isStanding ? standingEdgeBands : flatEdgeBands;
   const backBands = isStanding ? standingBackBands : flatBackBands;
+  const layerLines = isStanding ? standingLayerLines : flatLayerLines;
 
   return (
     <>
@@ -298,6 +323,13 @@ function TileSideLayers({ faceUp, isStanding, dimmed }: { faceUp: boolean; isSta
           <mesh key={band.key} position={band.position as Vec3} castShadow receiveShadow>
             <boxGeometry args={band.args as [number, number, number]} />
             <meshStandardMaterial color={skin.colors.tileBack} roughness={0.5} metalness={0.025} transparent opacity={opacity} />
+          </mesh>
+        ))}
+      {!faceUp &&
+        layerLines.map((line) => (
+          <mesh key={line.key} position={line.position as Vec3} castShadow receiveShadow>
+            <boxGeometry args={line.args as [number, number, number]} />
+            <meshStandardMaterial color={line.color} roughness={0.56} metalness={0.015} transparent opacity={line.opacity} />
           </mesh>
         ))}
     </>

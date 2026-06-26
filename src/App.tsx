@@ -10,7 +10,7 @@ import {
   stepHosted,
 } from "./game/engine";
 import { toGameView } from "./game/presentation";
-import { createEastResponseDemoGame } from "./game/scenarios";
+import { createEastResponseDemoGame, createEastSelfHuDemoGame } from "./game/scenarios";
 import type { GameAction, GameState, LegalAction, Seat } from "./game/types";
 import { SEAT_ORDER, seatLabel, tileLabel } from "./game/tiles";
 
@@ -24,8 +24,12 @@ const initialHosted: Record<Seat, boolean> = {
 };
 
 function createInitialDemoGame() {
-  if (new URLSearchParams(window.location.search).get("scenario") === "east-response") {
+  const scenario = new URLSearchParams(window.location.search).get("scenario");
+  if (scenario === "east-response") {
     return createEastResponseDemoGame();
+  }
+  if (scenario === "east-self-hu") {
+    return createEastSelfHuDemoGame();
   }
   return advanceSystemUntilDecision(createGame(initialHosted));
 }
@@ -47,6 +51,7 @@ function isResponseAction(action: LegalAction): action is Extract<LegalAction, {
 }
 
 function toGameAction(state: GameState, action: LegalAction): GameAction | undefined {
+  if (action.type === "startRound") return { type: "startRound" };
   if (action.type === "draw") return { type: "draw", seat: action.seat };
   if (action.type === "replaceFlower") return { type: "replaceFlower", seat: action.seat };
   if (action.type === "revealGold") return { type: "revealGold" };

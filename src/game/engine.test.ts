@@ -171,6 +171,23 @@ describe("rules engine state machine", () => {
     expect(afterHu.phase).toBe("roundEnded");
     expect(afterHu.winner).toBe("south");
     expect(afterHu.winType).toBe("discard");
+    expect(afterHu.settlement).toMatchObject({
+      type: "win",
+      winner: "south",
+      winType: "discard",
+      discarder: "east",
+      nextDealer: "south",
+      dealerContinues: false,
+    });
+    expect(afterHu.players.east.score).toBe(117);
+    expect(afterHu.players.south.score).toBe(99);
+
+    const nextRound = reduceGame(afterHu, { type: "startRound" });
+    expect(nextRound.round).toBe(2);
+    expect(nextRound.dealer).toBe("south");
+    expect(nextRound.currentSeat).toBe("south");
+    expect(nextRound.players.east.score).toBe(117);
+    expect(nextRound.players.south.score).toBe(99);
   });
 
   it("passes a response and commits the discard to the river", () => {
@@ -199,6 +216,37 @@ describe("rules engine state machine", () => {
     expect(afterHu.phase).toBe("roundEnded");
     expect(afterHu.winner).toBe("east");
     expect(afterHu.winType).toBe("selfDraw");
+    expect(afterHu.settlement).toMatchObject({
+      type: "win",
+      winner: "east",
+      winType: "selfDraw",
+      nextDealer: "east",
+      dealerContinues: true,
+    });
+    expect(afterHu.players.east.score).toBe(126);
+    expect(afterHu.players.south.score).toBe(94);
+    expect(afterHu.players.west.score).toBe(102);
+    expect(afterHu.players.north.score).toBe(86);
+  });
+
+  it("settles wall draw as dealer continuation with no score delta", () => {
+    const state = {
+      ...advanceSystemUntilDecision(createGame(hosted, 20260715)),
+      phase: "draw" as const,
+      currentSeat: "south" as const,
+      wall: [],
+    };
+
+    const afterDraw = reduceGame(state, { type: "draw", seat: "south" });
+
+    expect(afterDraw.phase).toBe("roundEnded");
+    expect(afterDraw.settlement).toMatchObject({
+      type: "draw",
+      nextDealer: "east",
+      dealerContinues: true,
+    });
+    expect(afterDraw.players.east.score).toBe(120);
+    expect(afterDraw.players.south.score).toBe(96);
   });
 });
 

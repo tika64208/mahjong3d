@@ -68,8 +68,8 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 ## Rules Still Needed
 
 - Rob Kong response.
-- Complete Longyan scoring.
-- Dealer continuation and round settlement.
+- Complete Longyan scoring table.
+- Advanced settlement variants beyond the MVP win/draw flow.
 - Qiang Jin.
 - You Jin / Double You / Triple You.
 - Better robot discard and response strategy.

@@ -1,4 +1,17 @@
-import type { GameAction, GameLogEntry, GameState, LegalAction, Meld, PendingResponse, PlayerState, ResponseActionType, Seat, Tile } from "./types";
+import type {
+  GameAction,
+  GameLogEntry,
+  GameState,
+  LegalAction,
+  Meld,
+  PendingResponse,
+  PlayerState,
+  ResponseActionType,
+  RoundSettlement,
+  ScoreDelta,
+  Seat,
+  Tile,
+} from "./types";
 import { createLongyanDeck, isFlower, nextSeat, sameTileType, SEAT_ORDER, sortTiles, tileLabel } from "./tiles";
 import { canWin } from "./win";
 
@@ -14,6 +27,13 @@ const PLAYER_NAMES: Record<Seat, string> = {
   south: "机器人 A",
   west: "机器人 B",
   north: "机器人 C",
+};
+
+type NewRoundOptions = {
+  dealer?: Seat;
+  round?: number;
+  scores?: Record<Seat, number>;
+  seed?: number;
 };
 
 function seededRandom(seed: number) {
@@ -35,20 +55,20 @@ function shuffle<T>(items: T[], seed: number): T[] {
   return result;
 }
 
-function createPlayers(hosted: Record<Seat, boolean>): Record<Seat, PlayerState> {
+function createPlayers(hosted: Record<Seat, boolean>, scores: Record<Seat, number> = STARTING_SCORES): Record<Seat, PlayerState> {
   return {
-    east: createPlayer("east", hosted.east),
-    south: createPlayer("south", hosted.south),
-    west: createPlayer("west", hosted.west),
-    north: createPlayer("north", hosted.north),
+    east: createPlayer("east", hosted.east, scores.east),
+    south: createPlayer("south", hosted.south, scores.south),
+    west: createPlayer("west", hosted.west, scores.west),
+    north: createPlayer("north", hosted.north, scores.north),
   };
 }
 
-function createPlayer(seat: Seat, hosted: boolean): PlayerState {
+function createPlayer(seat: Seat, hosted: boolean, score: number): PlayerState {
   return {
     seat,
     name: PLAYER_NAMES[seat],
-    score: STARTING_SCORES[seat],
+    score,
     hosted,
     hand: [],
     flowers: [],
@@ -97,20 +117,20 @@ function nextSeatWithFlower(state: GameState): Seat | undefined {
   return SEAT_ORDER.find((seat) => seatHasFlower(state.players[seat]));
 }
 
-function createInitialState(hosted: Record<Seat, boolean>, seed = 20260715): GameState {
-  return createInitialStateFromWall(hosted, shuffle(createLongyanDeck(), seed));
+function createInitialState(hosted: Record<Seat, boolean>, options: NewRoundOptions = {}): GameState {
+  return createInitialStateFromWall(hosted, shuffle(createLongyanDeck(), options.seed ?? 20260715), options);
 }
 
-function createInitialStateFromWall(hosted: Record<Seat, boolean>, wall: Tile[]): GameState {
+function createInitialStateFromWall(hosted: Record<Seat, boolean>, wall: Tile[], options: NewRoundOptions = {}): GameState {
   return {
-    round: 1,
-    dealer: "east",
-    currentSeat: "east",
+    round: options.round ?? 1,
+    dealer: options.dealer ?? "east",
+    currentSeat: options.dealer ?? "east",
     phase: "setup",
     wall,
     reservedTiles: [],
     pendingResponses: [],
-    players: createPlayers(hosted),
+    players: createPlayers(hosted, options.scores),
     logs: [],
     step: 0,
   };
@@ -203,7 +223,7 @@ function drawTileForSeat(state: GameState, seat: Seat): GameState {
   const [drawnState, tile] = drawFromWall(state);
   let next = drawnState;
   if (!tile) {
-    return log({ ...next, phase: "roundEnded" }, "系统：牌墙为空，本局流局。");
+    return settleDraw(next);
   }
 
   next = updatePlayer(next, seat, (player) => ({ ...player, drawnTile: tile }));
@@ -252,11 +272,11 @@ function seatLabelForLog(seat: Seat): string {
 }
 
 export function createGame(hosted: Record<Seat, boolean>, seed?: number): GameState {
-  return dealTiles(createInitialState(hosted, seed));
+  return dealTiles(createInitialState(hosted, { seed }));
 }
 
-export function createGameFromWall(hosted: Record<Seat, boolean>, wall: Tile[]): GameState {
-  return dealTiles(createInitialStateFromWall(hosted, wall));
+export function createGameFromWall(hosted: Record<Seat, boolean>, wall: Tile[], options?: NewRoundOptions): GameState {
+  return dealTiles(createInitialStateFromWall(hosted, wall, options));
 }
 
 export function setHosted(state: GameState, seat: Seat, hosted: boolean): GameState {
@@ -266,6 +286,8 @@ export function setHosted(state: GameState, seat: Seat, hosted: boolean): GameSt
 export function getLegalActions(state: GameState): LegalAction[] {
   const seat = state.currentSeat;
   const player = state.players[seat];
+
+  if (state.phase === "roundEnded") return [{ type: "startRound", label: "下一局" }];
 
   if (state.phase === "openingFlowerReplacement" || state.phase === "flowerReplacement") {
     if (seatHasFlower(player)) return [{ type: "replaceFlower", seat, label: "补花" }];
@@ -314,7 +336,7 @@ export function reduceGame(state: GameState, action: GameAction): GameState {
   if (action.type === "concealedKong") return claimConcealedKong(nextStep, action.seat, action.tileIds);
   if (action.type === "addedKong") return claimAddedKong(nextStep, action.seat, action.meldId, action.tileId);
   if (action.type === "pass") return passResponse(nextStep, action.seat);
-  if (action.type === "startRound") return createGame(hostedMapFromState(state), state.step + 20260715);
+  if (action.type === "startRound") return startNextRound(nextStep);
   return nextStep;
 }
 
@@ -396,6 +418,112 @@ export function hostedMapFromState(state: GameState): Record<Seat, boolean> {
     west: state.players.west.hosted,
     north: state.players.north.hosted,
   };
+}
+
+function scoreMapFromState(state: GameState): Record<Seat, number> {
+  return {
+    east: state.players.east.score,
+    south: state.players.south.score,
+    west: state.players.west.score,
+    north: state.players.north.score,
+  };
+}
+
+function startNextRound(state: GameState): GameState {
+  const nextDealer = state.settlement?.nextDealer ?? state.dealer;
+  const next = dealTiles(
+    createInitialState(hostedMapFromState(state), {
+      dealer: nextDealer,
+      round: state.round + 1,
+      scores: scoreMapFromState(state),
+      seed: state.step + 20260715,
+    }),
+  );
+  return log(next, `系统：第 ${next.round} 局开始，${seatLabelForLog(nextDealer)}坐庄。`);
+}
+
+function applyScoreDeltas(state: GameState, deltas: ScoreDelta[]): GameState {
+  return deltas.reduce(
+    (next, delta) => updatePlayer(next, delta.seat, (player) => ({ ...player, score: player.score + delta.delta })),
+    state,
+  );
+}
+
+function settleWin(state: GameState, winner: Seat, winType: "selfDraw" | "discard", discarder?: Seat): GameState {
+  const dealerContinues = winner === state.dealer;
+  const nextDealer = dealerContinues ? state.dealer : nextSeat(state.dealer);
+  const basePoints = winType === "selfDraw" ? 2 : 3;
+  const scoreDeltas = buildWinDeltas(winner, winType, basePoints, discarder);
+  const summary =
+    winType === "selfDraw"
+      ? `${seatLabelForLog(winner)}自摸，${dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`}。`
+      : `${seatLabelForLog(winner)}胡 ${discarder ? seatLabelForLog(discarder) : ""} 点炮，${
+          dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`
+        }。`;
+  const settlement: RoundSettlement = {
+    type: "win",
+    winner,
+    winType,
+    discarder,
+    basePoints,
+    scoreDeltas,
+    nextDealer,
+    dealerContinues,
+    summary,
+  };
+
+  return log(
+    {
+      ...applyScoreDeltas(state, scoreDeltas),
+      phase: "roundEnded",
+      currentSeat: winner,
+      pendingResponses: [],
+      lastDiscard: undefined,
+      winner,
+      winType,
+      settlement,
+    },
+    `系统：${summary}`,
+  );
+}
+
+function settleDraw(state: GameState): GameState {
+  const scoreDeltas = SEAT_ORDER.map((seat) => ({ seat, delta: 0, reason: "流局" }));
+  const settlement: RoundSettlement = {
+    type: "draw",
+    basePoints: 0,
+    scoreDeltas,
+    nextDealer: state.dealer,
+    dealerContinues: true,
+    summary: "牌墙为空，本局流局，庄家连庄。",
+  };
+
+  return log(
+    {
+      ...state,
+      phase: "roundEnded",
+      currentSeat: state.dealer,
+      pendingResponses: [],
+      lastDiscard: undefined,
+      settlement,
+    },
+    `系统：${settlement.summary}`,
+  );
+}
+
+function buildWinDeltas(winner: Seat, winType: "selfDraw" | "discard", basePoints: number, discarder?: Seat): ScoreDelta[] {
+  if (winType === "selfDraw") {
+    return SEAT_ORDER.map((seat) => {
+      if (seat === winner) return { seat, delta: basePoints * 3, reason: "自摸收入" };
+      return { seat, delta: -basePoints, reason: "自摸支付" };
+    });
+  }
+
+  return SEAT_ORDER.map((seat) => {
+    if (seat === winner) return { seat, delta: basePoints, reason: "点炮胡收入" };
+    if (seat === discarder) return { seat, delta: -basePoints, reason: "点炮支付" };
+    return { seat, delta: 0, reason: "未结算" };
+  });
 }
 
 function chooseDiscardTileId(player: PlayerState, goldTile?: Tile): string | undefined {
@@ -530,22 +658,13 @@ function passResponse(state: GameState, seat: Seat): GameState {
 function claimHu(state: GameState, seat: Seat): GameState {
   const player = state.players[seat];
   const winningTile = state.phase === "discardResponse" ? state.lastDiscard?.tile : undefined;
+  const discarder = winningTile ? state.lastDiscard?.fromSeat : undefined;
   if (!canWin(concealedTiles(player, winningTile), player.melds, state.goldTile)) {
     return log(state, `${seatLabelForLog(seat)}：胡牌失败，牌型不成立。`);
   }
 
-  return log(
-    {
-      ...state,
-      phase: "roundEnded",
-      currentSeat: seat,
-      pendingResponses: [],
-      lastDiscard: undefined,
-      winner: seat,
-      winType: winningTile ? "discard" : "selfDraw",
-    },
-    `${seatLabelForLog(seat)}：胡牌。`,
-  );
+  const winType = winningTile ? "discard" : "selfDraw";
+  return log(settleWin(state, seat, winType, discarder), `${seatLabelForLog(seat)}：胡牌。`);
 }
 
 function claimPeng(state: GameState, seat: Seat): GameState {

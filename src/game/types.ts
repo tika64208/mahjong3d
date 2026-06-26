@@ -77,6 +77,24 @@ export type GameLogEntry = {
   text: string;
 };
 
+export type ScoreDelta = {
+  seat: Seat;
+  delta: number;
+  reason: string;
+};
+
+export type RoundSettlement = {
+  type: "win" | "draw";
+  winner?: Seat;
+  winType?: "selfDraw" | "discard";
+  discarder?: Seat;
+  basePoints: number;
+  scoreDeltas: ScoreDelta[];
+  nextDealer: Seat;
+  dealerContinues: boolean;
+  summary: string;
+};
+
 export type GameState = {
   round: number;
   dealer: Seat;
@@ -93,12 +111,14 @@ export type GameState = {
   goldTile?: Tile;
   winner?: Seat;
   winType?: "selfDraw" | "discard";
+  settlement?: RoundSettlement;
   players: Record<Seat, PlayerState>;
   logs: GameLogEntry[];
   step: number;
 };
 
 export type LegalAction =
+  | { type: "startRound"; label: string }
   | { type: "draw"; seat: Seat; label: string }
   | { type: "discard"; seat: Seat; label: string; tileIds: string[] }
   | { type: "hu"; seat: Seat; label: string }

@@ -47,6 +47,7 @@ The current implementation supports:
 - Human response popup with countdown auto-pass
 - Click-selectable 3D hand tiles for human discard
 - Deterministic response demo scenario
+- MVP score settlement, dealer continuation, dealer rotation, and next-round flow
 - Full robot hosting
 - Pause, resume, and single-step controls
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
@@ -91,6 +92,12 @@ To open the deterministic response-window demo:
 http://localhost:5173/?scenario=east-response
 ```
 
+To open a deterministic self-Hu settlement demo:
+
+```text
+http://localhost:5173/?scenario=east-self-hu
+```
+
 ## Build
 
 ```bash
@@ -132,6 +139,7 @@ Completed:
 - State-driven UI
 - Full-hosting step flow
 - Deterministic response demo scenario
+- MVP score settlement and next-round flow
 - README
 - Screenshot
 - Test framework setup
@@ -141,7 +149,7 @@ In progress:
 
 - Advanced Longyan Mahjong action response rules
 - Rob-kong response after added Kong
-- Scoring and round settlement
+- Full Longyan scoring table and advanced settlement variants
 - Higher-quality 3D assets
 - Final retrospective
 

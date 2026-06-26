@@ -25,6 +25,7 @@ export type PlayerView = {
 };
 
 export type GameView = {
+  round: number;
   activeSeat: Seat;
   dealer: Seat;
   phaseLabel: string;
@@ -32,11 +33,26 @@ export type GameView = {
   wallCount: number;
   players: Record<Seat, PlayerView>;
   logs: string[];
+  settlement?: SettlementView;
+};
+
+export type SettlementView = {
+  summary: string;
+  nextDealerLabel: string;
+  dealerContinues: boolean;
+  rows: {
+    seat: Seat;
+    seatLabel: string;
+    delta: number;
+    reason: string;
+    score: number;
+  }[];
 };
 
 export function toGameView(state: GameState): GameView {
   const players = Object.fromEntries(SEAT_ORDER.map((seat) => [seat, toPlayerView(state.players[seat], state)])) as Record<Seat, PlayerView>;
   return {
+    round: state.round,
     activeSeat: state.currentSeat,
     dealer: state.dealer,
     phaseLabel: phaseLabel(state.phase, state.currentSeat),
@@ -44,6 +60,23 @@ export function toGameView(state: GameState): GameView {
     wallCount: state.wall.length,
     players,
     logs: state.logs.map((entry) => entry.text),
+    settlement: toSettlementView(state),
+  };
+}
+
+function toSettlementView(state: GameState): SettlementView | undefined {
+  if (!state.settlement) return undefined;
+  return {
+    summary: state.settlement.summary,
+    nextDealerLabel: seatLabel(state.settlement.nextDealer),
+    dealerContinues: state.settlement.dealerContinues,
+    rows: state.settlement.scoreDeltas.map((delta) => ({
+      seat: delta.seat,
+      seatLabel: seatLabel(delta.seat),
+      delta: delta.delta,
+      reason: delta.reason,
+      score: state.players[delta.seat].score,
+    })),
   };
 }
 

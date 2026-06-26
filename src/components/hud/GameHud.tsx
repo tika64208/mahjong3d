@@ -15,7 +15,7 @@ import type { GameView, PlayerView } from "../../game/presentation";
 import type { Seat } from "../../game/types";
 import { SEAT_ORDER } from "../../game/tiles";
 
-const actionLabels = ["摸牌", "出牌", "碰", "公杠", "暗杠", "补杠", "胡", "过"];
+const actionLabels = ["摸牌", "出牌", "碰", "公杠", "暗杠", "补杠", "胡", "过", "下一局"];
 
 function SeatCard({
   player,
@@ -60,6 +60,8 @@ function ActionButton({
   const icon =
     label === "胡" ? (
       <Sparkles size={17} />
+    ) : label === "下一局" ? (
+      <RotateCcw size={17} />
     ) : label.includes("杠") ? (
       <ShieldCheck size={17} />
     ) : label === "碰" ? (
@@ -112,6 +114,7 @@ export function GameHud({
           <h1>龙岩麻将 3D</h1>
         </div>
         <div className="status-cluster">
+          <span>第 {view.round} 局</span>
           <span>金牌：{view.goldLabel}</span>
           <span>牌墙：{view.wallCount} 张</span>
           <span>{view.phaseLabel}</span>
@@ -180,6 +183,27 @@ export function GameHud({
             ))}
           </div>
         </div>
+
+        {view.settlement && (
+          <div className="panel-section settlement-section">
+            <div className="section-title">本局结算</div>
+            <div className="settlement-card">
+              <strong>{view.settlement.summary}</strong>
+              <span>{view.settlement.dealerContinues ? "庄家连庄" : `下局${view.settlement.nextDealerLabel}坐庄`}</span>
+              <div className="settlement-rows">
+                {view.settlement.rows.map((row) => (
+                  <div className="settlement-row" key={row.seat}>
+                    <span>{row.seatLabel}</span>
+                    <span className={row.delta > 0 ? "positive" : row.delta < 0 ? "negative" : ""}>
+                      {row.delta > 0 ? `+${row.delta}` : row.delta}
+                    </span>
+                    <span>{row.score} 分</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="panel-section log-section">
           <div className="section-title">日志</div>

@@ -446,6 +446,63 @@ h1 {
   color: #ffe49a;
 }
 
+.settlement-section {
+  flex: 0 0 auto;
+}
+
+.settlement-card {
+  display: grid;
+  gap: 8px;
+  border: 1px solid rgba(232, 198, 106, 0.26);
+  border-radius: 8px;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.settlement-card strong {
+  color: var(--ivory);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.settlement-card > span {
+  color: #f5ce70;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.settlement-rows {
+  display: grid;
+  gap: 5px;
+}
+
+.settlement-row {
+  display: grid;
+  grid-template-columns: 42px 44px 1fr;
+  align-items: center;
+  gap: 6px;
+  color: #f8efda;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.settlement-row span:nth-child(2) {
+  text-align: right;
+}
+
+.settlement-row span:nth-child(3) {
+  color: var(--muted);
+  text-align: right;
+}
+
+.settlement-row .positive {
+  color: #8ee1a8;
+}
+
+.settlement-row .negative {
+  color: #ff9688;
+}
+
 .log-section {
   display: flex;
   min-height: 0;

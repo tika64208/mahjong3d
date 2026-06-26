@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getLegalActions } from "./engine";
-import { createEastResponseDemoGame } from "./scenarios";
+import { createEastResponseDemoGame, createEastSelfHuDemoGame } from "./scenarios";
 
 describe("deterministic demo scenarios", () => {
   it("creates an East response window with legal Peng and open Kong choices", () => {
@@ -11,5 +11,14 @@ describe("deterministic demo scenarios", () => {
     expect(state.currentSeat).toBe("east");
     expect(state.lastDiscard?.fromSeat).toBe("south");
     expect(labels).toEqual(["公杠", "碰", "过"]);
+  });
+
+  it("creates an East self-Hu scenario with a legal Hu choice", () => {
+    const state = createEastSelfHuDemoGame();
+    const labels = getLegalActions(state).map((action) => action.label);
+
+    expect(state.phase).toBe("dealerDiscard");
+    expect(state.currentSeat).toBe("east");
+    expect(labels).toContain("胡");
   });
 });

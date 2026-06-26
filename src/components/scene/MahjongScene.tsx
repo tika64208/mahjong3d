@@ -661,6 +661,35 @@ function TileFaceInsetRim({ dimmed }: { dimmed: boolean }) {
   );
 }
 
+function TileFaceGlazeOverlay({ dimmed }: { dimmed: boolean }) {
+  const skin = useSceneSkin();
+  const shineOpacity = dimmed ? 0.08 : skin.id === "real-blue" ? 0.18 : 0.14;
+  const scratchOpacity = dimmed ? 0.06 : skin.id === "real-blue" ? 0.14 : 0.1;
+  const shadowOpacity = dimmed ? 0.04 : 0.08;
+  const scratchColor = skin.id === "real-blue" ? "#cfc8b6" : "#d0bfa3";
+
+  return (
+    <group>
+      <mesh position={[-TILE_WIDTH * 0.16, TILE_DEPTH * 0.3, 0.002]} rotation={[0, 0, -0.18]}>
+        <planeGeometry args={[TILE_WIDTH * 0.52, 0.014]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={shineOpacity} depthWrite={false} side={DoubleSide} />
+      </mesh>
+      <mesh position={[TILE_WIDTH * 0.04, TILE_DEPTH * 0.22, 0.002]} rotation={[0, 0, -0.12]}>
+        <planeGeometry args={[TILE_WIDTH * 0.34, 0.007]} />
+        <meshBasicMaterial color="#fff9e8" transparent opacity={shineOpacity * 0.58} depthWrite={false} side={DoubleSide} />
+      </mesh>
+      <mesh position={[TILE_WIDTH * 0.1, -TILE_DEPTH * 0.12, 0.002]} rotation={[0, 0, 0.08]}>
+        <planeGeometry args={[TILE_WIDTH * 0.44, 0.005]} />
+        <meshBasicMaterial color={scratchColor} transparent opacity={scratchOpacity} depthWrite={false} side={DoubleSide} />
+      </mesh>
+      <mesh position={[-TILE_WIDTH * 0.08, -TILE_DEPTH * 0.27, 0.002]} rotation={[0, 0, -0.05]}>
+        <planeGeometry args={[TILE_WIDTH * 0.28, 0.004]} />
+        <meshBasicMaterial color="#7c715f" transparent opacity={shadowOpacity} depthWrite={false} side={DoubleSide} />
+      </mesh>
+    </group>
+  );
+}
+
 const TileMesh = memo(function TileMesh({
   tile,
   faceUp,
@@ -791,6 +820,7 @@ const TileMesh = memo(function TileMesh({
           </mesh>
           <group position={isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.01] : [0, TILE_HEIGHT / 2 + 0.01, 0]} rotation={faceRotation}>
             <TileFaceInsetRim dimmed={dimmed} />
+            <TileFaceGlazeOverlay dimmed={dimmed} />
           </group>
         </>
       ) : (

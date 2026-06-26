@@ -691,8 +691,8 @@ The MVP is acceptable when:
 
 These details need confirmation before final implementation:
 
-- Whether the MVP should support discard win immediately or focus on self-draw first.
-- Exact treatment when the gold indicator is a flower.
 - Final confirmation of the complete Longyan scoring table beyond the MVP win/draw/Kong model.
-- Whether hidden robot hands should be revealable in a demo/debug mode.
+- Exact final scoring treatment for White dragon replacement edge cases.
+- Exact Qiang Jin and You Jin edge-case handling for local rule variants.
 - Whether advanced Longyan variants should be selectable as rule presets.
+- Whether the challenge group will provide an active GitLab Runner or GitDocs path for the optional one-click playable deployment.

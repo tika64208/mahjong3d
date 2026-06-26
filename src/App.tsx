@@ -303,6 +303,13 @@ export default function App() {
     const legalAction = findActionByLabel(legalActions, label);
     if (!legalAction) return;
 
+    if (legalAction.type === "discard" && legalAction.seat === "east") {
+      if (!selectedTileId || !legalAction.tileIds.includes(selectedTileId)) return;
+      setSelectedTileId(undefined);
+      setGameState((state) => advanceSystemUntilDecision(reduceGame(state, { type: "discard", seat: "east", tileId: selectedTileId })));
+      return;
+    }
+
     applyLegalAction(legalAction);
   }
 

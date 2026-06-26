@@ -261,6 +261,9 @@ function TileSideLayers({ faceUp, isStanding, dimmed }: { faceUp: boolean; isSta
   const shadowLineOpacity = dimmed ? 0.18 : skin.id === "real-blue" ? 0.34 : 0.24;
   const layerLineColor = skin.id === "real-blue" ? "#f1ead9" : skin.colors.tileFace;
   const shadowLineColor = skin.id === "real-blue" ? "#427bb8" : skin.colors.tileEdge;
+  const showBackSideLayers = !faceUp || skin.id === "real-blue";
+  const backSideOpacity = faceUp ? opacity * 0.42 : opacity;
+  const backLineOpacityFactor = faceUp ? 0.5 : 1;
 
   const flatEdgeBands = [
     { key: "front-edge", position: [0, -TILE_HEIGHT * 0.22, TILE_DEPTH / 2 + 0.004], args: [TILE_WIDTH * 0.92, 0.026, 0.012] },
@@ -318,18 +321,18 @@ function TileSideLayers({ faceUp, isStanding, dimmed }: { faceUp: boolean; isSta
           <meshStandardMaterial color={skin.colors.tileEdge} roughness={0.62} metalness={0.02} transparent opacity={edgeOpacity} />
         </mesh>
       ))}
-      {!faceUp &&
+      {showBackSideLayers &&
         backBands.map((band) => (
           <mesh key={band.key} position={band.position as Vec3} castShadow receiveShadow>
             <boxGeometry args={band.args as [number, number, number]} />
-            <meshStandardMaterial color={skin.colors.tileBack} roughness={0.5} metalness={0.025} transparent opacity={opacity} />
+            <meshStandardMaterial color={skin.colors.tileBack} roughness={0.5} metalness={0.025} transparent opacity={backSideOpacity} />
           </mesh>
         ))}
-      {!faceUp &&
+      {showBackSideLayers &&
         layerLines.map((line) => (
           <mesh key={line.key} position={line.position as Vec3} castShadow receiveShadow>
             <boxGeometry args={line.args as [number, number, number]} />
-            <meshStandardMaterial color={line.color} roughness={0.56} metalness={0.015} transparent opacity={line.opacity} />
+            <meshStandardMaterial color={line.color} roughness={0.56} metalness={0.015} transparent opacity={line.opacity * backLineOpacityFactor} />
           </mesh>
         ))}
     </>

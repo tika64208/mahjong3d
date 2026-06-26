@@ -96,11 +96,11 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The tile-face atlas now includes porcelain-gradient faces, photo-reference red/green/black dot palettes, segmented bamboo bars, and brush-style Wan engraving paths.
 - The tile-face atlas now weakens label-like inner borders, enlarges carved ring / bamboo / Wan graphics, and better matches real Mahjong tile face references.
 - The tile-face atlas now adds pressed-ink grain and more photo-like bullseye dots, bamboo segments, and Wan path scale based on real tile references.
-- The tile-face atlas now applies the latest physical-tile reference pass: thicker multi-ring dots, straighter segmented bamboo bars, and heavier Wan / numeral brush engraving paths.
+- The tile-face atlas now applies the latest physical-tile reference pass: larger target-style bullseye dots, stacked bamboo capsule bars, and heavier Wan / numeral brush engraving paths.
 - 3D Mahjong tiles now use rounded bodies, ivory side material, separate face panels, and subtle inset face-rim highlights so face-up tiles read closer to physical tiles.
 - Face-up 3D Mahjong tiles now include subtle glaze highlights and fine scratch overlays so the face reads more like worn porcelain than a flat printed label.
 - The main-player hand now stands upright on a physical rack, and all private-hand rows sit on table-matched hand rails with per-tile slot grooves.
-- Hidden tiles and wall stacks now include colored tile-back side bands and thin ivory/blue side layer seams, making blue-backed skins read closer to real layered Mahjong tiles.
+- Hidden tiles, wall stacks, and real-blue face-up tile sides now include colored tile-back side bands and thin ivory/blue side layer seams, making blue-backed skins read closer to real layered Mahjong tiles.
 - Hands, discards, melds, and wall tiles now render posture-aware soft contact shadows so tiles feel seated on the table.
 - Discarded tiles now use deterministic micro-offsets and tiny yaw variation so public rivers look hand-placed while staying compact.
 - The visual wall now renders as compact double-layer two-tile stacks, matching the common real-table wall structure.

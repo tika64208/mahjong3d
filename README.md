@@ -331,8 +331,7 @@ https://rc-ai-learning.pages.git.ringcentral.com/jed-wu-longyanmahjong3d/
 
 Current GitLab deployment status:
 
-- Latest checked pipeline: `#9819103` for commit `ebdca16`.
-- Pipeline status: pending / stuck.
+- GitLab pipelines for this project are pending / stuck until a runner is available.
 - GitLab job message: `This job is stuck because you don't have any active runners that can run this job.`
 - CI/CD settings show `Project runners 0`, `Group runners 0`, and `Instance runners 0`.
 - The RingCentral GitLab Pages host redirects unauthenticated requests through GitLab OAuth, so the final playable link should be verified from a logged-in RingCentral GitLab session after a runner is available.

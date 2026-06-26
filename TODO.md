@@ -69,7 +69,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Git repository is initialized locally.
 - GitLab remote `git@git.ringcentral.com:rc-ai-learning/jed-wu-longyanmahjong3d.git` is configured.
 - Local `main` is pushed to and tracks `origin/main`.
-- GitLab pipeline `#9819103` for commit `ebdca16` is pending/stuck because the project has no active runner.
+- GitLab pipelines for this project are pending/stuck because the project has no active runner.
 - GitLab CI/CD settings show `Project runners 0`, `Group runners 0`, and `Instance runners 0`.
 - `README.md`, `SPEC.md`, `ARCHITECTURE.md`, and `RETROSPECTIVE.md` exist.
 - `.gitlab-ci.yml` contains test, build, and Pages jobs.

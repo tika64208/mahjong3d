@@ -592,6 +592,7 @@ function WallSegment({ side, wallCount }: { side: Seat; wallCount: number }) {
   const tiles = Array.from({ length: Math.min(36, perSide) }, (_, index) => ({ id: `${side}-wall-${index}`, label: "背", kind: "normal" as const }));
   const isHorizontal = side === "east" || side === "west";
   const length = 18;
+  const spacing = 0.35;
   const rotationY = isHorizontal ? 0 : Math.PI / 2;
   const start: Vec3 =
     side === "east"
@@ -603,12 +604,12 @@ function WallSegment({ side, wallCount }: { side: Seat; wallCount: number }) {
           : [-2.55, 0.14, 2.46];
   const step: Vec3 =
     side === "east"
-      ? [0.46, 0, 0]
+      ? [spacing, 0, 0]
       : side === "west"
-        ? [-0.46, 0, 0]
+        ? [-spacing, 0, 0]
         : side === "south"
-          ? [0, 0, 0.46]
-          : [0, 0, -0.46];
+          ? [0, 0, spacing]
+          : [0, 0, -spacing];
 
   return (
     <>

@@ -39,6 +39,12 @@ type OpponentSeat = Exclude<Seat, "east">;
 const OPPONENT_HAND_SCALE = 0.72;
 const OPPONENT_HAND_STEP = 0.28;
 const OPPONENT_DRAWN_SLOT_GAP = 0.34;
+const HAND_RACK_OUTWARD: Record<Seat, Vec3> = {
+  east: [0, 0, 1],
+  south: [1, 0, 0],
+  west: [0, 0, -1],
+  north: [-1, 0, 0],
+};
 const OPPONENT_HAND_LAYOUT: Record<OpponentSeat, { center: Vec3; step: Vec3; rotationY: number }> = {
   south: {
     center: [3.52, 0.17, 0],
@@ -818,25 +824,38 @@ function PendingDiscardTile({ tile, position, rotationY }: { tile: ViewTile; pos
   );
 }
 
-function HandRack({ start, step, tileCount, scale = 1 }: { start: Vec3; step: Vec3; tileCount: number; scale?: number }) {
+function HandRack({ seat, start, step, tileCount, scale = 1 }: { seat: Seat; start: Vec3; step: Vec3; tileCount: number; scale?: number }) {
+  const skin = useSceneSkin();
   const lastIndex = Math.max(0, tileCount - 1);
   const end = addVec(start, step, lastIndex);
   const center: Vec3 = [(start[0] + end[0]) / 2, 0.105, (start[2] + end[2]) / 2];
   const isHorizontal = Math.abs(step[0]) >= Math.abs(step[2]);
   const stepLength = Math.hypot(step[0], step[2]);
   const length = Math.max(0.85, stepLength * lastIndex + TILE_WIDTH * scale + 0.24);
-  const baseArgs: [number, number, number] = isHorizontal ? [length, 0.075, 0.24] : [0.24, 0.075, length];
-  const lipArgs: [number, number, number] = isHorizontal ? [length + 0.08, 0.045, 0.045] : [0.045, 0.045, length + 0.08];
+  const outward = HAND_RACK_OUTWARD[seat];
+  const isRealTableSkin = skin.id === "real-blue";
+  const baseArgs: [number, number, number] = isHorizontal ? [length, 0.07, 0.31] : [0.31, 0.07, length];
+  const rearLipArgs: [number, number, number] = isHorizontal ? [length + 0.1, 0.1, 0.045] : [0.045, 0.1, length + 0.1];
+  const frontLipArgs: [number, number, number] = isHorizontal ? [length + 0.02, 0.035, 0.032] : [0.032, 0.035, length + 0.02];
+  const rearLipPosition: Vec3 = [center[0] + outward[0] * 0.145, center[1] + 0.078, center[2] + outward[2] * 0.145];
+  const frontLipPosition: Vec3 = [center[0] - outward[0] * 0.128, center[1] + 0.044, center[2] - outward[2] * 0.128];
+  const baseColor = isRealTableSkin ? "#d9dbcf" : "#06251d";
+  const rearLipColor = isRealTableSkin ? "#83b8e8" : "#b98a31";
+  const frontLipColor = isRealTableSkin ? "#a8a79b" : "#6d4a18";
 
   return (
     <group>
       <mesh position={center} castShadow receiveShadow>
         <boxGeometry args={baseArgs} />
-        <meshStandardMaterial color="#06251d" roughness={0.68} metalness={0.02} />
+        <meshStandardMaterial color={baseColor} roughness={0.62} metalness={isRealTableSkin ? 0.04 : 0.02} />
       </mesh>
-      <mesh position={[center[0], center[1] + 0.065, center[2]]} castShadow>
-        <boxGeometry args={lipArgs} />
-        <meshStandardMaterial color="#b98a31" roughness={0.32} metalness={0.42} />
+      <mesh position={rearLipPosition} castShadow receiveShadow>
+        <boxGeometry args={rearLipArgs} />
+        <meshStandardMaterial color={rearLipColor} roughness={isRealTableSkin ? 0.42 : 0.32} metalness={isRealTableSkin ? 0.1 : 0.42} />
+      </mesh>
+      <mesh position={frontLipPosition} castShadow receiveShadow>
+        <boxGeometry args={frontLipArgs} />
+        <meshStandardMaterial color={frontLipColor} roughness={0.58} metalness={isRealTableSkin ? 0.08 : 0.16} />
       </mesh>
     </group>
   );
@@ -1474,9 +1493,9 @@ function PlayerAreas({
   const interactiveTileIds = isHumanSeat ? playableTileIds : [];
   const drawnTileInteractive = Boolean(player.drawnTile && interactiveTileIds.includes(player.drawnTile.id));
   const opponentLayout = getOpponentHandLayout(player.seat);
-  const handPosture = opponentLayout ? "standing" : "flat";
+  const handPosture = opponentLayout || isHumanSeat ? "standing" : "flat";
   const handRotation = opponentLayout ? opponentLayout.rotationY : config.handRotation;
-  const handScale = opponentLayout ? OPPONENT_HAND_SCALE : 1;
+  const handScale = opponentLayout ? OPPONENT_HAND_SCALE : 0.98;
   const handStep = opponentLayout ? opponentLayout.step : config.handStep;
   const privateSlotCount = player.hand.length + (player.drawnTile ? 1 + OPPONENT_DRAWN_SLOT_GAP : 0);
   const handStart = opponentLayout ? lineStartFromCenter(opponentLayout.center, handStep, privateSlotCount) : config.handStart;
@@ -1485,7 +1504,7 @@ function PlayerAreas({
   return (
     <>
       <TableLabel text={`${player.seatLabel} ${player.role}`} position={config.labelPosition} rotationY={config.labelRotation} />
-      {!isHumanSeat && <HandRack start={handStart} step={handStep} tileCount={privateSlotCount} scale={handScale} />}
+      <HandRack seat={player.seat} start={handStart} step={handStep} tileCount={isHumanSeat ? player.hand.length : privateSlotCount} scale={handScale} />
       <TileLine
         tiles={player.hand}
         start={handStart}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { advanceSystemUntilDecision, getLegalActions, reduceGame } from "./engine";
 import {
+  createEastAddedKongDemoGame,
   createEastConcealedKongDemoGame,
   createEastFlowerKongDemoGame,
   createEastQiangJinDemoGame,
@@ -71,6 +72,34 @@ describe("deterministic demo scenarios", () => {
     expect(afterKong.players.west.score).toBe(100);
     expect(afterKong.players.north.score).toBe(84);
     expect(afterKong.logs[0].text).toContain("暗杠 五万");
+  });
+
+  it("creates an East added-Kong scoring scenario with replacement draw", () => {
+    const state = createEastAddedKongDemoGame();
+    const legalKong = getLegalActions(state).find((action) => action.type === "addedKong");
+
+    expect(state.phase).toBe("dealerDiscard");
+    expect(state.currentSeat).toBe("east");
+    expect(state.players.east.melds[0]).toMatchObject({ type: "peng", fromSeat: "south" });
+    expect(legalKong).toMatchObject({ label: "补杠", seat: "east" });
+    if (legalKong?.type !== "addedKong") throw new Error("Missing added Kong action");
+
+    const afterKong = reduceGame(state, {
+      type: "addedKong",
+      seat: "east",
+      tileId: legalKong.tileId,
+      meldId: legalKong.meldId,
+    });
+
+    expect(afterKong.phase).toBe("draw");
+    expect(afterKong.pendingDraw).toEqual({ seat: "east", source: "kongReplacement", kongType: "addedKong" });
+    expect(afterKong.players.east.melds[0]).toMatchObject({ type: "openKong", fromSeat: "south" });
+    expect(afterKong.players.east.melds[0].tiles).toHaveLength(4);
+    expect(afterKong.players.east.score).toBe(126);
+    expect(afterKong.players.south.score).toBe(94);
+    expect(afterKong.players.west.score).toBe(102);
+    expect(afterKong.players.north.score).toBe(86);
+    expect(afterKong.logs[0].text).toContain("补杠 五万");
   });
 
   it("creates an East three-gold scenario with a legal Hu choice", () => {

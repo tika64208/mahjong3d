@@ -11,6 +11,7 @@ import {
 } from "./game/engine";
 import { toGameView } from "./game/presentation";
 import {
+  createEastAddedKongDemoGame,
   createEastQiangJinDemoGame,
   createEastConcealedKongDemoGame,
   createEastFlowerKongDemoGame,
@@ -41,6 +42,7 @@ const demoScenarios = [
   { id: "east-self-hu", label: "自摸" },
   { id: "east-seven-pairs", label: "七对" },
   { id: "east-concealed-kong", label: "暗杠" },
+  { id: "east-added-kong", label: "补杠" },
   { id: "east-you-jin", label: "游金" },
   { id: "east-flower-kong", label: "花杠" },
   { id: "east-three-gold", label: "三金" },
@@ -75,6 +77,9 @@ function createDemoGame(scenario: DemoScenarioId) {
   }
   if (scenario === "east-concealed-kong") {
     return createEastConcealedKongDemoGame();
+  }
+  if (scenario === "east-added-kong") {
+    return createEastAddedKongDemoGame();
   }
   if (scenario === "east-three-gold") {
     return createEastThreeGoldDemoGame();

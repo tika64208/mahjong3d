@@ -141,6 +141,61 @@ export function createEastConcealedKongDemoGame(): GameState {
   };
 }
 
+export function createEastAddedKongDemoGame(): GameState {
+  const deck = createLongyanDeck();
+  const replacement = takeTileByCode(deck, "9m");
+  const pengTiles = ["5m", "5m", "5m"].map((code) => takeTileByCode(deck, code));
+  const eastTiles = ["5m", "1m", "2m", "3m", "1p", "2p", "3p", "1s", "2s", "3s", "east"].map((code) => takeTileByCode(deck, code));
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+  return {
+    ...state,
+    goldTile: undefined,
+    goldIndicator: undefined,
+    phase: "dealerDiscard",
+    currentSeat: "east",
+    pendingResponses: [],
+    pendingSpecialWins: [],
+    pendingAddedKong: undefined,
+    lastDiscard: undefined,
+    wall: [replacement, ...deck],
+    logs: [{ id: state.step + 1, text: "系统：补杠计分演示，东家已碰五万，可用第四张五万补杠。" }],
+    players: {
+      ...state.players,
+      east: {
+        ...state.players.east,
+        hand: sortTiles(eastTiles),
+        drawnTile: undefined,
+        melds: [
+          {
+            id: "scenario-east-peng-5m",
+            type: "peng",
+            tiles: pengTiles,
+            fromSeat: "south",
+          },
+        ],
+        discards: [],
+        hosted: false,
+      },
+      south: {
+        ...state.players.south,
+        hand: [],
+        drawnTile: undefined,
+      },
+      west: {
+        ...state.players.west,
+        hand: [],
+        drawnTile: undefined,
+      },
+      north: {
+        ...state.players.north,
+        hand: [],
+        drawnTile: undefined,
+      },
+    },
+  };
+}
+
 export function createEastThreeGoldDemoGame(): GameState {
   const deck = createLongyanDeck();
   const goldTile = takeTileByCode(deck, "red");

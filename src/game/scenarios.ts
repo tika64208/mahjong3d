@@ -78,6 +78,36 @@ export function createEastSelfHuDemoGame(): GameState {
   };
 }
 
+export function createEastSevenPairsDemoGame(): GameState {
+  const deck = createLongyanDeck();
+  const eastTiles = ["1m", "1m", "2m", "2m", "3p", "3p", "4p", "4p", "5s", "5s", "east", "east", "white", "white"].map((code) =>
+    takeTileByCode(deck, code),
+  );
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+  return {
+    ...state,
+    goldTile: undefined,
+    goldIndicator: undefined,
+    phase: "dealerDiscard",
+    currentSeat: "east",
+    pendingResponses: [],
+    lastDiscard: undefined,
+    logs: [{ id: state.step + 1, text: "系统：七对自摸演示，东家可直接胡牌。" }],
+    players: {
+      ...state.players,
+      east: {
+        ...state.players.east,
+        hand: sortTiles(eastTiles),
+        drawnTile: undefined,
+        melds: [],
+        discards: [],
+        hosted: false,
+      },
+    },
+  };
+}
+
 export function createEastThreeGoldDemoGame(): GameState {
   const deck = createLongyanDeck();
   const goldTile = takeTileByCode(deck, "red");

@@ -5,6 +5,7 @@ import {
   createEastQiangJinDemoGame,
   createEastResponseDemoGame,
   createEastRobKongDemoGame,
+  createEastSevenPairsDemoGame,
   createEastSelfHuDemoGame,
   createEastThreeGoldDemoGame,
   createEastYouJinDemoGame,
@@ -29,6 +30,25 @@ describe("deterministic demo scenarios", () => {
     expect(state.phase).toBe("dealerDiscard");
     expect(state.currentSeat).toBe("east");
     expect(labels).toContain("胡");
+  });
+
+  it("creates an East seven-pairs scenario with a pattern-tagged Hu settlement", () => {
+    const state = createEastSevenPairsDemoGame();
+    const labels = getLegalActions(state).map((action) => action.label);
+
+    expect(state.phase).toBe("dealerDiscard");
+    expect(state.currentSeat).toBe("east");
+    expect(labels).toContain("胡");
+
+    const afterHu = reduceGame(state, { type: "hu", seat: "east" });
+
+    expect(afterHu.settlement).toMatchObject({
+      type: "win",
+      winner: "east",
+      winType: "selfDraw",
+      winPattern: "sevenPairs",
+    });
+    expect(afterHu.settlement?.summary).toContain("七对自摸");
   });
 
   it("creates an East three-gold scenario with a legal Hu choice", () => {

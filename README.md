@@ -61,6 +61,7 @@ The current implementation supports:
 - Click-selectable 3D hand tiles for human discard
 - Deterministic response demo scenario
 - In-HUD deterministic scenario switcher
+- Deterministic seven-pairs Hu settlement demo scenario
 - Replay import/export helpers for deterministic action traces
 - MVP win/draw/Kong score settlement, dealer continuation, dealer rotation, and next-round flow
 - Full robot hosting
@@ -131,7 +132,7 @@ Then open:
 http://localhost:5173/
 ```
 
-The right-side HUD includes an `演示场景` switcher for the normal round, response window, self-Hu, You Jin, flower Kong, three-gold, Qiang Jin, rob-kong, and wall-draw demos.
+The right-side HUD includes an `演示场景` switcher for the normal round, response window, self-Hu, seven-pairs Hu, You Jin, flower Kong, three-gold, Qiang Jin, rob-kong, and wall-draw demos.
 
 To open the deterministic response-window demo:
 
@@ -143,6 +144,12 @@ To open a deterministic self-Hu settlement demo:
 
 ```text
 http://localhost:5173/?scenario=east-self-hu
+```
+
+To open a deterministic seven-pairs Hu settlement demo:
+
+```text
+http://localhost:5173/?scenario=east-seven-pairs
 ```
 
 To open a deterministic three-gold instant Hu demo:
@@ -265,6 +272,7 @@ Completed:
 - Per-seat hosting status badges and toggles
 - Deterministic response demo scenario
 - In-HUD deterministic scenario switcher
+- Deterministic seven-pairs Hu settlement demo scenario
 - Deterministic flower Kong scoring demo scenario
 - Deterministic wall-draw settlement scenario
 - Replay import/export helpers for deterministic action traces

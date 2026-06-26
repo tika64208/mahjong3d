@@ -114,7 +114,24 @@ npm test
 
 ## Deployment
 
-GitLab Pages deployment is planned through `.gitlab-ci.yml`.
+GitLab Pages deployment is configured through `.gitlab-ci.yml`.
+
+The production build uses relative asset paths (`base: "./"` in `vite.config.ts`) so the game can run from a GitLab Pages project subpath instead of only from a domain root.
+
+Recommended GitLab repository path:
+
+```text
+https://git.ringcentral.com/rc-ai-learning/jed-wu-longyanmahjong3d
+```
+
+After creating that repository in the `rc-ai-learning` group, push with:
+
+```bash
+git remote add origin https://git.ringcentral.com/rc-ai-learning/jed-wu-longyanmahjong3d.git
+git push -u origin main
+```
+
+If GitLab creates a different project slug, replace the remote URL with the actual repository clone URL.
 
 Playable link:
 
@@ -122,7 +139,7 @@ Playable link:
 Pending GitLab Pages/GitDocs deployment.
 ```
 
-After the repository is pushed under `https://git.ringcentral.com/rc-ai-learning`, this README should be updated with the actual playable URL.
+After the first successful Pages or GitDocs pipeline, update this README with the actual playable URL.
 
 ## Current Status
 

@@ -230,10 +230,10 @@ Completed:
 
 In progress:
 
-- Advanced Longyan Mahjong action response rules
+- Advanced Longyan Mahjong gold and scoring variants
 - Full Longyan scoring table and advanced settlement variants
 - Higher-quality 3D assets
-- Final retrospective
+- Final deployment retrospective after GitLab Pages/GitDocs is live
 
 ## Documentation
 

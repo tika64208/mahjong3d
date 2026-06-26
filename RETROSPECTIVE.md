@@ -1,12 +1,13 @@
 # Retrospective
 
-This document will be updated throughout development. The current version captures the project workflow so far.
+This document will be finalized after GitLab Pages or GitDocs deployment. The current version captures the end-to-end local development workflow and the remaining release gap.
 
 ## AI Tools Used
 
 - Codex for planning, documentation, code generation, refactoring, and verification.
 - Web search for public Longyan Mahjong rule references.
 - In-app browser verification for checking the local 3D UI.
+- Local shell commands for tests, production builds, static deployment checks, and Git history.
 
 ## Development Workflow
 
@@ -21,7 +22,11 @@ The workflow so far:
 7. Split the app into rules, presentation, HUD, and 3D scene layers.
 8. Added a rules engine skeleton for deal, flower replacement, gold reveal, draw, and discard.
 9. Connected robot hosting and single-step controls to real game state.
-10. Added README, screenshot, tests, and CI planning.
+10. Added Hu detection, discard responses, Peng, open Kong, concealed Kong, added Kong, rob-kong, three-gold, MVP settlement, and next-round flow.
+11. Added deterministic scenarios for response windows, self-Hu, three-gold, rob-kong, and wall-draw settlement.
+12. Added clickable 3D hand tiles, hover/selected affordances, response popup countdown, hosting controls, compact logs, and per-seat status badges.
+13. Added README, screenshots, Vitest coverage, Vite build optimization, and GitLab Pages CI configuration.
+14. Verified the local release path with `npm test`, `npm run build`, `npm run verify:static`, and browser screenshots.
 
 ## What Worked Well
 
@@ -29,18 +34,24 @@ The workflow so far:
 - Writing `SPEC.md` before deeper implementation reduced ambiguity around tile visibility and core rules.
 - Keeping the rules engine separate from Three.js made it easier to add tests.
 - Browser verification exposed whether the UI was truly state-driven rather than just hardcoded.
+- Deterministic scenario URLs were one of the strongest AI-native patterns: they gave the agent and reviewer repeatable ways to inspect rare states such as rob-kong and wall-draw settlement.
+- Robot-hosted play made the game useful before the human interaction model was complete, and later became a regression tool for the turn loop.
 
 ## What Did Not Work Well
 
 - The first 3D dependency choice included an unnecessary helper package with a heavy dependency tree.
 - The first UI demo placed too much code in `App.tsx`, which made the next iteration harder until it was split.
 - Local Longyan Mahjong rules have multiple public variants, so rule scope needs repeated confirmation.
+- The project can look visually advanced while still hiding rule gaps; keeping a visible `TODO.md` helped separate demo polish from rules completeness.
+- GitLab repository creation and Pages deployment cannot be fully verified from the local workspace without the actual remote project and pipeline result.
 
 ## Surprises And Discoveries
 
 - Longyan Mahjong's gold tile, flower replacement, and special wins make even a small MVP more stateful than a simple card game.
 - Full robot hosting is valuable not only for demo mode, but also for testing and state-machine debugging.
 - Three.js bundle size needs attention before final deployment, even for a small game.
+- A static deployment check script is cheap insurance for GitLab Pages because it catches absolute asset paths and missing README screenshots before CI.
+- UI screenshots should be regenerated after changing scenario controls; otherwise documentation can drift even when tests pass.
 
 ## Estimated AI-Generated Code
 
@@ -50,7 +61,9 @@ Human input has primarily guided requirements, scope, rule choices, and iteratio
 
 ## Time Spent
 
-Current rough estimate: 2-3 hours of active AI-assisted development and review.
+Current rough estimate: 4-5 hours of active AI-assisted development, review, browser verification, and documentation.
+
+This excludes the pending GitLab project creation, remote push, Pages/GitDocs pipeline troubleshooting, and optional demo video.
 
 ## What I Would Do Differently Next Time
 
@@ -58,6 +71,8 @@ Current rough estimate: 2-3 hours of active AI-assisted development and review.
 - Add tests earlier, especially around tile dealing and flower replacement.
 - Keep visual demo components split from the beginning.
 - Decide rule variants explicitly before implementing special actions.
+- Treat deployment as a first-class requirement earlier by creating the remote repository and Pages pipeline before the feature set grows.
+- Create a small scenario manifest format instead of hand-written scenario factory functions once there are more than a few scripted states.
 
 ## Key Lessons Learned
 
@@ -65,3 +80,13 @@ Current rough estimate: 2-3 hours of active AI-assisted development and review.
 - A playable demo should become state-driven as soon as possible; otherwise it becomes a polished mockup that is hard to extend.
 - Local game rules need source tracking and explicit scope boundaries.
 - Robot-hosted play is a strong pattern for testing turn-based games.
+- For AI-native game development, deterministic URLs plus browser screenshots are more useful than screenshots alone because they let the next iteration reproduce the state.
+- Keep the public README honest: separate "locally verified" from "deployed and one-click playable" until the GitLab Pages link exists.
+
+## Current Remaining Gaps
+
+- Create or connect the GitLab repository under `https://git.ringcentral.com/rc-ai-learning`.
+- Push the local repository and verify the GitLab Pages or GitDocs pipeline.
+- Replace the pending playable-link placeholder in `README.md` with the real deployed URL.
+- Complete advanced Longyan scoring, Qiang Jin, and You Jin variants.
+- Replace procedural 3D assets with authored GLB/PBR assets and richer action animations if time allows.

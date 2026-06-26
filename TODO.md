@@ -46,17 +46,17 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 
 - Split 3D scene components into smaller files.
 - Add typed domain models for tile zones and visibility.
-- Continue expanding the real rules engine independent from rendering.
 - Add replay/export support for deterministic scenario debugging.
 - Revisit deeper scene-level lazy loading if real GLB assets make the deployed bundle much larger.
 
 ## Repository And Submission Still Needed
 
+- Add the actual GitLab remote after the repository is created.
 - Create the GitLab repository under `https://git.ringcentral.com/rc-ai-learning`.
 - Push source, docs, tests, and supporting assets.
 - Confirm GitLab Pages or GitDocs deployment runs successfully.
 - Update `README.md` with the final one-click playable link.
-- Finalize `RETROSPECTIVE.md` with actual time spent and lessons learned.
+- Finalize `RETROSPECTIVE.md` after deployment with the final playable link, pipeline outcome, and total time spent.
 
 ## Rules Still Needed
 
@@ -64,4 +64,13 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Advanced settlement variants beyond the MVP win/draw flow.
 - Qiang Jin.
 - You Jin / Double You / Triple You.
-- Further robot strategy: stronger defensive discard, visible meld awareness, and optional passing on low-value Kong.
+- Further robot strategy: stronger defensive discard, deeper visible meld awareness, and optional passing on low-value Kong.
+
+## Current Local Release Evidence
+
+- Git repository is initialized locally.
+- `README.md`, `SPEC.md`, `ARCHITECTURE.md`, and `RETROSPECTIVE.md` exist.
+- `.gitlab-ci.yml` contains test, build, and Pages jobs.
+- `npm test`, `npm run build`, and `npm run verify:static` pass locally.
+- README screenshots exist for the main table, rob-kong response, three-gold settlement, and wall-draw settlement.
+- No GitLab remote is configured yet, so the one-click playable link is still pending external repository creation and Pages/GitDocs deployment.

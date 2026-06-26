@@ -69,7 +69,7 @@ Initial state machine scope:
 - `discard`
 - `drawn`
 
-Later iterations will add complete Hu, Peng, Kong, discard response windows, scoring, and advanced Longyan gold rules.
+Later iterations will expand the MVP settlement model into the complete Longyan scoring table and add advanced Longyan gold variants such as Qiang Jin and You Jin.
 
 ## 4. Robot Strategy
 

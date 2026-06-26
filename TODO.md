@@ -35,7 +35,6 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Animate gold tile reveal.
 - Animate Peng, Kong, discard, and Hu actions.
 - Add richer playable tile affordances for invalid actions.
-- Add clear current-player focus ring on the table.
 
 ### UI/HUD Improvements
 

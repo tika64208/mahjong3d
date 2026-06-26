@@ -213,6 +213,7 @@ Completed:
 - HUD support for a visible gold tile indicator and adjustable hosted robot speed.
 - HUD scenario switcher for deterministic response, self-Hu, three-gold, and rob-kong demos while preserving shareable URL parameters.
 - Static deployment check script for GitLab Pages readiness.
+- Animated current-player focus ring rendered on the 3D table.
 
 In progress:
 

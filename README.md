@@ -56,6 +56,7 @@ The current implementation supports:
 - Hosted robot speed controls
 - Pause, resume, and single-step controls
 - Visible gold tile indicator
+- Animated current-player table focus ring
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
 - Procedural table felt, wood grain, brushed gold trim, and focused table lighting
 
@@ -204,6 +205,7 @@ Completed:
 - MVP score settlement and next-round flow
 - Visible gold tile indicator
 - Hosted robot speed controls
+- Animated current-player table focus ring
 - README
 - Screenshot
 - Test framework setup

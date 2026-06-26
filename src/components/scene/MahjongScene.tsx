@@ -1,6 +1,6 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { CanvasTexture, RepeatWrapping, SRGBColorSpace, type Group, type Mesh } from "three";
+import { CanvasTexture, DoubleSide, RepeatWrapping, SRGBColorSpace, type Group, type Mesh, type MeshBasicMaterial } from "three";
 import { OrbitControls as OrbitControlsImpl } from "three/examples/jsm/controls/OrbitControls.js";
 import { seatConfig, TILE_DEPTH, TILE_HEIGHT, TILE_WIDTH, type Vec3 } from "../../demoData/seatLayout";
 import type { PlayerView, ViewTile } from "../../game/presentation";
@@ -430,16 +430,40 @@ function TableLabel({ text, position, rotationY }: { text: string; position: Vec
 }
 
 function ActiveSeatMarker({ seat }: { seat: Seat }) {
-  const ref = useRef<Mesh>(null);
-  useFrame((_, delta) => {
-    if (ref.current) ref.current.rotation.z += delta * 0.55;
-  });
+  const ringRef = useRef<Mesh>(null);
+  const pulseRef = useRef<MeshBasicMaterial>(null);
   const position = seatConfig[seat].markerPosition;
+  const rotationZ = seatConfig[seat].labelRotation;
+
+  useFrame(({ clock }, delta) => {
+    if (ringRef.current) ringRef.current.rotation.z += delta * 0.55;
+    if (pulseRef.current) {
+      const wave = (Math.sin(clock.elapsedTime * 2.7) + 1) / 2;
+      pulseRef.current.opacity = 0.14 + wave * 0.18;
+    }
+  });
+
   return (
-    <mesh ref={ref} position={position} rotation={[-Math.PI / 2, 0, 0]}>
-      <ringGeometry args={[0.58, 0.64, 72]} />
-      <meshBasicMaterial color="#f4c441" transparent opacity={0.82} />
-    </mesh>
+    <group position={position} rotation={[-Math.PI / 2, 0, rotationZ]}>
+      <mesh position={[0, 0, -0.002]}>
+        <circleGeometry args={[0.92, 96]} />
+        <meshBasicMaterial ref={pulseRef} color="#f4c441" transparent opacity={0.18} depthWrite={false} side={DoubleSide} />
+      </mesh>
+      <mesh ref={ringRef}>
+        <ringGeometry args={[0.58, 0.66, 96]} />
+        <meshBasicMaterial color="#f4c441" transparent opacity={0.9} side={DoubleSide} />
+      </mesh>
+      <mesh>
+        <ringGeometry args={[0.9, 0.94, 96]} />
+        <meshBasicMaterial color="#fff0a6" transparent opacity={0.42} side={DoubleSide} />
+      </mesh>
+      {[-0.72, 0.72].map((x) => (
+        <mesh key={x} position={[x, 0, 0.001]}>
+          <boxGeometry args={[0.32, 0.035, 0.001]} />
+          <meshBasicMaterial color="#fff0a6" transparent opacity={0.72} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 

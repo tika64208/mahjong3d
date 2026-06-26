@@ -235,6 +235,57 @@ function TileBackRelief({ dimmed }: { dimmed: boolean }) {
   return <primitive object={model} />;
 }
 
+function TileSideLayers({ faceUp, isStanding, dimmed }: { faceUp: boolean; isStanding: boolean; dimmed: boolean }) {
+  const skin = useSceneSkin();
+  const opacity = dimmed ? 0.58 : 1;
+  const edgeOpacity = dimmed ? 0.42 : 0.7;
+
+  const flatEdgeBands = [
+    { key: "front-edge", position: [0, -TILE_HEIGHT * 0.22, TILE_DEPTH / 2 + 0.004], args: [TILE_WIDTH * 0.92, 0.026, 0.012] },
+    { key: "back-edge", position: [0, -TILE_HEIGHT * 0.22, -TILE_DEPTH / 2 - 0.004], args: [TILE_WIDTH * 0.92, 0.026, 0.012] },
+    { key: "left-edge", position: [-TILE_WIDTH / 2 - 0.004, -TILE_HEIGHT * 0.22, 0], args: [0.012, 0.026, TILE_DEPTH * 0.92] },
+    { key: "right-edge", position: [TILE_WIDTH / 2 + 0.004, -TILE_HEIGHT * 0.22, 0], args: [0.012, 0.026, TILE_DEPTH * 0.92] },
+  ] as const;
+  const standingEdgeBands = [
+    { key: "bottom-edge", position: [0, -TILE_DEPTH / 2 - 0.004, 0], args: [TILE_WIDTH * 0.92, 0.012, TILE_HEIGHT * 0.76] },
+    { key: "left-edge", position: [-TILE_WIDTH / 2 - 0.004, 0, 0], args: [0.012, TILE_DEPTH * 0.92, TILE_HEIGHT * 0.68] },
+    { key: "right-edge", position: [TILE_WIDTH / 2 + 0.004, 0, 0], args: [0.012, TILE_DEPTH * 0.92, TILE_HEIGHT * 0.68] },
+  ] as const;
+  const flatBackBands = [
+    { key: "front-back-band", position: [0, TILE_HEIGHT * 0.27, TILE_DEPTH / 2 + 0.006], args: [TILE_WIDTH * 0.94, 0.042, 0.018] },
+    { key: "back-back-band", position: [0, TILE_HEIGHT * 0.27, -TILE_DEPTH / 2 - 0.006], args: [TILE_WIDTH * 0.94, 0.042, 0.018] },
+    { key: "left-back-band", position: [-TILE_WIDTH / 2 - 0.006, TILE_HEIGHT * 0.27, 0], args: [0.018, 0.042, TILE_DEPTH * 0.94] },
+    { key: "right-back-band", position: [TILE_WIDTH / 2 + 0.006, TILE_HEIGHT * 0.27, 0], args: [0.018, 0.042, TILE_DEPTH * 0.94] },
+  ] as const;
+  const standingBackBands = [
+    { key: "top-back-band", position: [0, TILE_DEPTH / 2 + 0.006, TILE_HEIGHT / 2 + 0.005], args: [TILE_WIDTH * 0.92, 0.018, 0.032] },
+    { key: "bottom-back-band", position: [0, -TILE_DEPTH / 2 - 0.006, TILE_HEIGHT / 2 + 0.005], args: [TILE_WIDTH * 0.92, 0.018, 0.032] },
+    { key: "left-back-band", position: [-TILE_WIDTH / 2 - 0.006, 0, TILE_HEIGHT / 2 + 0.005], args: [0.018, TILE_DEPTH * 0.9, 0.032] },
+    { key: "right-back-band", position: [TILE_WIDTH / 2 + 0.006, 0, TILE_HEIGHT / 2 + 0.005], args: [0.018, TILE_DEPTH * 0.9, 0.032] },
+  ] as const;
+
+  const edgeBands = isStanding ? standingEdgeBands : flatEdgeBands;
+  const backBands = isStanding ? standingBackBands : flatBackBands;
+
+  return (
+    <>
+      {edgeBands.map((band) => (
+        <mesh key={band.key} position={band.position as Vec3} castShadow receiveShadow>
+          <boxGeometry args={band.args as [number, number, number]} />
+          <meshStandardMaterial color={skin.colors.tileEdge} roughness={0.62} metalness={0.02} transparent opacity={edgeOpacity} />
+        </mesh>
+      ))}
+      {!faceUp &&
+        backBands.map((band) => (
+          <mesh key={band.key} position={band.position as Vec3} castShadow receiveShadow>
+            <boxGeometry args={band.args as [number, number, number]} />
+            <meshStandardMaterial color={skin.colors.tileBack} roughness={0.5} metalness={0.025} transparent opacity={opacity} />
+          </mesh>
+        ))}
+    </>
+  );
+}
+
 function ActionCue({ actionCue, latestLogId }: { actionCue?: ActionCueView; latestLogId?: number }) {
   const groupRef = useRef<Group>(null);
   const materialRef = useRef<MeshBasicMaterial>(null);
@@ -626,6 +677,7 @@ const TileMesh = memo(function TileMesh({
         <primitive object={bodyGeometry} attach="geometry" />
         <meshStandardMaterial color={skin.colors.tileSide} roughness={0.58} metalness={0.025} transparent opacity={dimmed ? 0.62 : 1} />
       </mesh>
+      <TileSideLayers faceUp={faceUp} isStanding={isStanding} dimmed={dimmed} />
       {faceUp ? (
         <>
           <mesh position={facePanelPosition} rotation={faceRotation}>

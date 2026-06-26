@@ -24,6 +24,16 @@ const hostedSpeedOptions = [
 
 type HostedSpeedLabel = (typeof hostedSpeedOptions)[number]["label"];
 
+const demoScenarios = [
+  { id: "default", label: "普通" },
+  { id: "east-response", label: "响应" },
+  { id: "east-self-hu", label: "自摸" },
+  { id: "east-three-gold", label: "三金" },
+  { id: "east-rob-kong", label: "抢杠" },
+] as const;
+
+type DemoScenarioId = (typeof demoScenarios)[number]["id"];
+
 const initialHosted: Record<Seat, boolean> = {
   east: false,
   south: true,
@@ -31,8 +41,12 @@ const initialHosted: Record<Seat, boolean> = {
   north: true,
 };
 
-function createInitialDemoGame() {
+function scenarioFromUrl(): DemoScenarioId {
   const scenario = new URLSearchParams(window.location.search).get("scenario");
+  return demoScenarios.some((option) => option.id === scenario) ? (scenario as DemoScenarioId) : "default";
+}
+
+function createDemoGame(scenario: DemoScenarioId) {
   if (scenario === "east-response") {
     return createEastResponseDemoGame();
   }
@@ -46,6 +60,13 @@ function createInitialDemoGame() {
     return createEastRobKongDemoGame();
   }
   return advanceSystemUntilDecision(createGame(initialHosted));
+}
+
+function updateScenarioUrl(scenario: DemoScenarioId) {
+  const url = new URL(window.location.href);
+  if (scenario === "default") url.searchParams.delete("scenario");
+  else url.searchParams.set("scenario", scenario);
+  window.history.replaceState(null, "", url);
 }
 
 function legalActionLabels(actions: LegalAction[]) {
@@ -85,7 +106,8 @@ function toGameAction(state: GameState, action: LegalAction): GameAction | undef
 }
 
 export default function App() {
-  const [gameState, setGameState] = useState(createInitialDemoGame);
+  const [demoScenario, setDemoScenario] = useState<DemoScenarioId>(() => scenarioFromUrl());
+  const [gameState, setGameState] = useState<GameState>(() => createDemoGame(scenarioFromUrl()));
   const [running, setRunning] = useState(false);
   const [revealRobots, setRevealRobots] = useState(false);
   const [selectedAction, setSelectedAction] = useState("出牌");
@@ -163,7 +185,18 @@ export default function App() {
   }
 
   function resetDemo() {
-    setGameState(createInitialDemoGame());
+    setGameState(createDemoGame(demoScenario));
+    setRunning(false);
+    setRevealRobots(false);
+    setSelectedAction("出牌");
+    setSelectedTileId(undefined);
+  }
+
+  function chooseDemoScenario(scenario: string) {
+    const nextScenario = demoScenarios.some((option) => option.id === scenario) ? (scenario as DemoScenarioId) : "default";
+    updateScenarioUrl(nextScenario);
+    setDemoScenario(nextScenario);
+    setGameState(createDemoGame(nextScenario));
     setRunning(false);
     setRevealRobots(false);
     setSelectedAction("出牌");
@@ -243,12 +276,15 @@ export default function App() {
         running={running}
         revealRobots={revealRobots}
         hostedSpeed={hostedSpeed}
+        demoScenarios={demoScenarios}
+        selectedDemoScenario={demoScenario}
         selectedAction={selectedAction}
         legalActionLabels={legalLabels}
         onToggleSeat={toggleSeat}
         onToggleAllHosted={toggleAllHosted}
         onToggleRunning={() => setRunning((value) => !value)}
         onHostedSpeed={setHostedSpeed}
+        onDemoScenario={chooseDemoScenario}
         onStep={runStep}
         onToggleRevealRobots={() => setRevealRobots((value) => !value)}
         onReset={resetDemo}

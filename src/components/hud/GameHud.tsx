@@ -85,12 +85,15 @@ export function GameHud({
   running,
   revealRobots,
   hostedSpeed,
+  demoScenarios,
+  selectedDemoScenario,
   selectedAction,
   legalActionLabels,
   onToggleSeat,
   onToggleAllHosted,
   onToggleRunning,
   onHostedSpeed,
+  onDemoScenario,
   onStep,
   onToggleRevealRobots,
   onReset,
@@ -100,12 +103,15 @@ export function GameHud({
   running: boolean;
   revealRobots: boolean;
   hostedSpeed: HostedSpeedLabel;
+  demoScenarios: readonly { id: string; label: string }[];
+  selectedDemoScenario: string;
   selectedAction: string;
   legalActionLabels: string[];
   onToggleSeat: (seat: Seat) => void;
   onToggleAllHosted: () => void;
   onToggleRunning: () => void;
   onHostedSpeed: (speed: HostedSpeedLabel) => void;
+  onDemoScenario: (scenario: string) => void;
   onStep: () => void;
   onToggleRevealRobots: () => void;
   onReset: () => void;
@@ -195,6 +201,17 @@ export function GameHud({
             {hostedSpeedLabels.map((speed) => (
               <button key={speed} className={hostedSpeed === speed ? "selected" : ""} onClick={() => onHostedSpeed(speed)}>
                 {speed}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="panel-section compact-section">
+          <div className="section-title">演示场景</div>
+          <div className="scenario-grid" role="group" aria-label="演示场景">
+            {demoScenarios.map((scenario) => (
+              <button key={scenario.id} className={selectedDemoScenario === scenario.id ? "selected" : ""} onClick={() => onDemoScenario(scenario.id)}>
+                {scenario.label}
               </button>
             ))}
           </div>

@@ -49,6 +49,7 @@ The current implementation supports:
 - Human response popup with countdown auto-pass
 - Click-selectable 3D hand tiles for human discard
 - Deterministic response demo scenario
+- In-HUD deterministic scenario switcher
 - MVP score settlement, dealer continuation, dealer rotation, and next-round flow
 - Full robot hosting
 - Robot discard heuristic that preserves sequences, pairs, triplets, and gold
@@ -101,6 +102,8 @@ Then open:
 ```text
 http://localhost:5173/
 ```
+
+The right-side HUD includes an `演示场景` switcher for the normal round, response window, self-Hu, three-gold, and rob-kong demos.
 
 To open the deterministic response-window demo:
 
@@ -187,6 +190,7 @@ Completed:
 - State-driven UI
 - Full-hosting step flow
 - Deterministic response demo scenario
+- In-HUD deterministic scenario switcher
 - MVP score settlement and next-round flow
 - Visible gold tile indicator
 - Hosted robot speed controls

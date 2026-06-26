@@ -63,6 +63,7 @@ The workflow so far:
 - Real photo references are most useful when translated into concrete scene constraints: "blue tile backs" became a skin, "four double-layer walls" became two-tile wall stacks, and "traditional tile faces" became vector atlas requirements.
 - For Mahjong tile faces, deterministic SVG path generation was more controllable than a one-off AI image: the result can match reference patterns, regenerate cleanly, and stay readable on small 3D tiles.
 - Small physical cues matter: wrapping tile-back color onto side bands improved the wall and hidden hands more than another broad color pass would have.
+- Table guide lines were another high-leverage realism cue because they give wall stacks and discard grids a physical reference on the felt.
 - Expanding the skin model beyond tile colors was necessary: a realistic Mahjong reference needs table-frame material, trim material, center-console geometry, and lighting to change together.
 
 ## Estimated AI-Generated Code

@@ -95,6 +95,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - 3D Mahjong tiles now use rounded bodies, ivory side material, and separate face panels so face-up tiles read closer to physical tiles.
 - Hidden tiles and wall stacks now include colored tile-back side bands, making blue-backed skins read closer to real layered Mahjong tiles.
 - The visual wall now renders as compact double-layer two-tile stacks, matching the common real-table wall structure.
+- The 3D table now includes felt guide lines for wall lanes, center discard boundaries, and corner alignment ticks.
 - The 3D table core is now loaded from a static GLB model instead of being assembled entirely from JSX meshes.
 - Hidden tile backs now use a GLB relief model for raised gold border and ring geometry.
 - The 3D table now uses static PBR-style texture maps for felt, wood, brushed gold trim, and hidden tile backs.

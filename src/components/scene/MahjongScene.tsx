@@ -935,6 +935,96 @@ function DealerToken() {
   );
 }
 
+function FeltGuideLine({
+  position,
+  size,
+  opacity,
+  accent = false,
+}: {
+  position: Vec3;
+  size: [number, number];
+  opacity: number;
+  accent?: boolean;
+}) {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  const color = accent ? (isRealTableSkin ? "#f3eee0" : "#f2cf69") : isRealTableSkin ? "#d7d8c5" : skin.colors.tableTrim;
+
+  return (
+    <mesh position={position} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={size} />
+      <meshBasicMaterial
+        color={color}
+        transparent
+        opacity={opacity}
+        depthWrite={false}
+        side={DoubleSide}
+        polygonOffset
+        polygonOffsetFactor={-2}
+        polygonOffsetUnits={-2}
+      />
+    </mesh>
+  );
+}
+
+function FeltGuideArc({ rotationZ = 0 }: { rotationZ?: number }) {
+  const skin = useSceneSkin();
+  const color = skin.id === "real-blue" ? "#edf0dc" : skin.colors.tableTrim;
+  return (
+    <mesh position={[0, 0.052, 0]} rotation={[-Math.PI / 2, 0, rotationZ]}>
+      <ringGeometry args={[1.52, 1.535, 96, 1, 0.15, 1.0]} />
+      <meshBasicMaterial color={color} transparent opacity={skin.id === "real-blue" ? 0.22 : 0.2} depthWrite={false} side={DoubleSide} />
+    </mesh>
+  );
+}
+
+function TableGuideLines() {
+  const guideY = 0.052;
+  const wallLines: Array<{ position: Vec3; size: [number, number]; opacity: number; accent?: boolean }> = [
+    { position: [0, guideY, 2.56], size: [6.18, 0.024], opacity: 0.34, accent: true },
+    { position: [0, guideY, 1.64], size: [5.72, 0.016], opacity: 0.2 },
+    { position: [0, guideY, -2.56], size: [6.18, 0.024], opacity: 0.34, accent: true },
+    { position: [0, guideY, -1.64], size: [5.72, 0.016], opacity: 0.2 },
+    { position: [3.22, guideY, 0], size: [0.024, 5.36], opacity: 0.34, accent: true },
+    { position: [2.38, guideY, 0], size: [0.016, 4.82], opacity: 0.2 },
+    { position: [-3.22, guideY, 0], size: [0.024, 5.36], opacity: 0.34, accent: true },
+    { position: [-2.38, guideY, 0], size: [0.016, 4.82], opacity: 0.2 },
+  ];
+  const discardLines: Array<{ position: Vec3; size: [number, number]; opacity: number }> = [
+    { position: [0, guideY + 0.002, 1.34], size: [3.32, 0.014], opacity: 0.2 },
+    { position: [0, guideY + 0.002, -1.34], size: [3.32, 0.014], opacity: 0.2 },
+    { position: [1.72, guideY + 0.002, 0], size: [0.014, 2.62], opacity: 0.2 },
+    { position: [-1.72, guideY + 0.002, 0], size: [0.014, 2.62], opacity: 0.2 },
+  ];
+  const cornerTicks: Array<{ position: Vec3; size: [number, number]; opacity: number }> = [
+    { position: [-3.02, guideY + 0.003, 2.56], size: [0.44, 0.026], opacity: 0.42 },
+    { position: [3.02, guideY + 0.003, 2.56], size: [0.44, 0.026], opacity: 0.42 },
+    { position: [-3.02, guideY + 0.003, -2.56], size: [0.44, 0.026], opacity: 0.42 },
+    { position: [3.02, guideY + 0.003, -2.56], size: [0.44, 0.026], opacity: 0.42 },
+    { position: [3.22, guideY + 0.003, 2.28], size: [0.026, 0.44], opacity: 0.42 },
+    { position: [3.22, guideY + 0.003, -2.28], size: [0.026, 0.44], opacity: 0.42 },
+    { position: [-3.22, guideY + 0.003, 2.28], size: [0.026, 0.44], opacity: 0.42 },
+    { position: [-3.22, guideY + 0.003, -2.28], size: [0.026, 0.44], opacity: 0.42 },
+  ];
+
+  return (
+    <group>
+      {wallLines.map((line) => (
+        <FeltGuideLine key={`wall-${line.position.join("-")}`} {...line} />
+      ))}
+      {discardLines.map((line) => (
+        <FeltGuideLine key={`discard-${line.position.join("-")}`} {...line} />
+      ))}
+      {cornerTicks.map((line) => (
+        <FeltGuideLine key={`corner-${line.position.join("-")}`} {...line} accent />
+      ))}
+      {[0, Math.PI / 2, Math.PI, -Math.PI / 2].map((rotation) => (
+        <FeltGuideArc key={rotation} rotationZ={rotation} />
+      ))}
+    </group>
+  );
+}
+
 function CameraControls() {
   const { camera, gl } = useThree();
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -1266,6 +1356,7 @@ export function MahjongScene({
         <ScenePbrProvider skinId={skinId}>
           <SceneModelProvider>
             <TexturedTable />
+            <TableGuideLines />
             <DealerToken />
             <ActiveSeatMarker seat={activeSeat} />
             <ActionTrailCue actionCue={actionCue} latestLogId={latestLogId} />

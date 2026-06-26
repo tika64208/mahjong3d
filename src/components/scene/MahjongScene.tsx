@@ -1306,6 +1306,7 @@ function WallTray({ start, step, stackCount, isHorizontal }: { start: Vec3; step
   const skin = useSceneSkin();
   if (stackCount <= 0) return null;
 
+  const isRealTableSkin = skin.id === "real-blue";
   const last = addVec(start, step, stackCount - 1);
   const center: Vec3 = [(start[0] + last[0]) / 2, 0.066, (start[2] + last[2]) / 2];
   const span = WALL_STACK_STEP * Math.max(0, stackCount - 1) + TILE_WIDTH * WALL_TILE_SCALE;
@@ -1324,16 +1325,28 @@ function WallTray({ start, step, stackCount, isHorizontal }: { start: Vec3; step
         [center[0] - railOffset, center[1] + 0.02, center[2]],
         [center[0] + railOffset, center[1] + 0.02, center[2]],
       ];
+  const endOffset = trayLength / 2 - 0.04;
+  const stopArgs: [number, number, number] = isHorizontal ? [0.072, 0.07, trayWidth + 0.08] : [trayWidth + 0.08, 0.07, 0.072];
+  const stopHighlightArgs: [number, number, number] = isHorizontal ? [0.052, 0.01, trayWidth * 0.72] : [trayWidth * 0.72, 0.01, 0.052];
+  const stopPositions: Vec3[] = isHorizontal
+    ? [
+        [center[0] - endOffset, center[1] + 0.032, center[2]],
+        [center[0] + endOffset, center[1] + 0.032, center[2]],
+      ]
+    : [
+        [center[0], center[1] + 0.032, center[2] - endOffset],
+        [center[0], center[1] + 0.032, center[2] + endOffset],
+      ];
 
   return (
     <group>
       <mesh position={[center[0], 0.054, center[2]]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={shadowArgs} />
-        <meshBasicMaterial color="#03120d" transparent opacity={skin.id === "real-blue" ? 0.22 : 0.26} depthWrite={false} side={DoubleSide} />
+        <meshBasicMaterial color="#03120d" transparent opacity={isRealTableSkin ? 0.22 : 0.26} depthWrite={false} side={DoubleSide} />
       </mesh>
       <mesh position={center} castShadow receiveShadow>
         <boxGeometry args={trayArgs} />
-        <meshStandardMaterial color={skin.id === "real-blue" ? "#0f5635" : "#092a21"} roughness={0.9} metalness={0.01} />
+        <meshStandardMaterial color={isRealTableSkin ? "#0f5635" : "#092a21"} roughness={0.9} metalness={0.01} />
       </mesh>
       {railPositions.map((position, index) => (
         <mesh key={index} position={position} castShadow receiveShadow>
@@ -1343,9 +1356,25 @@ function WallTray({ start, step, stackCount, isHorizontal }: { start: Vec3; step
             roughness={skin.colors.tableTrimRoughness}
             metalness={skin.colors.tableTrimMetalness}
             transparent
-            opacity={skin.id === "real-blue" ? 0.55 : 0.62}
+            opacity={isRealTableSkin ? 0.55 : 0.62}
           />
         </mesh>
+      ))}
+      {stopPositions.map((position, index) => (
+        <group key={`wall-tray-stop-${index}`} position={position}>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={stopArgs} />
+            <meshStandardMaterial
+              color={isRealTableSkin ? "#b9b4a7" : "#7b5120"}
+              roughness={isRealTableSkin ? 0.54 : 0.38}
+              metalness={isRealTableSkin ? 0.1 : 0.34}
+            />
+          </mesh>
+          <mesh position={[0, 0.041, 0]} castShadow receiveShadow>
+            <boxGeometry args={stopHighlightArgs} />
+            <meshStandardMaterial color={isRealTableSkin ? "#f0eddf" : "#d8a942"} roughness={0.42} metalness={isRealTableSkin ? 0.08 : 0.42} transparent opacity={0.5} />
+          </mesh>
+        </group>
       ))}
     </group>
   );

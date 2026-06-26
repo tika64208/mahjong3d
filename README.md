@@ -58,6 +58,7 @@ The current implementation supports:
 - Basic Peng, open Kong, concealed Kong, and added Kong claims
 - Added-Kong lockout after passing an available open Kong by choosing Peng
 - Rob-kong Hu response after added Kong
+- Longyan base win scoring table for discard Hu, self-draw, rob-kong Hu, Qiang Jin, You Jin, Double You, three-gold, and Triple You
 - MVP Kong scoring for open Kong, concealed Kong, and added Kong
 - Human response popup with countdown auto-pass
 - 3D tabletop response cue for discard, rob-kong, and opening special-win response windows
@@ -357,6 +358,7 @@ Completed:
 - Subtle 3D playable-tile cues with hover and selected states
 - Added-Kong lockout after passing an available open Kong by choosing Peng
 - Rob-kong Hu response after added Kong
+- Longyan base win scoring table with dealer doubling, discard extra payment, and rob-kong full payment by the robbed player
 - MVP Kong scoring for open Kong, concealed Kong, and added Kong
 - State-driven UI
 - Full-hosting step flow
@@ -377,7 +379,7 @@ Completed:
 - Deterministic gold-flower reroll demo scenario
 - Deterministic wall-draw settlement scenario
 - Replay import/export helpers for deterministic action traces
-- MVP win/draw/Kong/flower-Kong score settlement and next-round flow
+- Win/draw/Kong/flower-Kong score settlement and next-round flow
 - Settlement panel with per-seat score deltas and scoring reasons
 - Immediate score-delta log entries for Kong and flower-Kong scoring
 - Visible gold tile indicator
@@ -399,7 +401,7 @@ Completed:
 
 In progress:
 
-- Full Longyan scoring table and advanced settlement variants
+- Advanced Longyan scoring variants beyond the implemented base table
 - Rule-preset edge cases for passing You Jin and re-entering gold states
 - Higher-quality 3D assets
 - Final deployment retrospective after GitLab Pages/GitDocs is live

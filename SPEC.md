@@ -404,7 +404,6 @@ Current MVP behavior:
 
 Deferred advanced behavior:
 
-- Complete Longyan scoring table integration.
 - Rule-preset differences for passing You Jin and later re-entering the same state.
 
 Current player responsibilities:
@@ -517,6 +516,19 @@ System responsibilities:
 - Update totals.
 - Show settlement.
 - Provide next round control.
+
+Implemented base scoring table:
+
+| Win type | Base points | Payment model |
+| --- | ---: | --- |
+| 点炮胡 / `discard` | 1 | All non-winners pay; the discarder pays one extra point. |
+| 自摸 / `selfDraw` | 2 | All non-winners pay. Dealer win or dealer payment doubles the payment. |
+| 抢杠胡 / `robKong` | 2 | The robbed Kong player pays the full self-draw equivalent. |
+| 抢金 / `qiangJin` | 4 | All non-winners pay. Dealer win or dealer payment doubles the payment. |
+| 游金 / `youJin` | 4 | All non-winners pay. Dealer win or dealer payment doubles the payment. |
+| 三金倒 / `threeGold` | 4 | All non-winners pay. Dealer win or dealer payment doubles the payment. |
+| 双游 / `doubleYou` | 8 | All non-winners pay. Dealer win or dealer payment doubles the payment. |
+| 三游 / `tripleYou` | 16 | All non-winners pay. Dealer win or dealer payment doubles the payment. |
 
 Winning player responsibilities:
 

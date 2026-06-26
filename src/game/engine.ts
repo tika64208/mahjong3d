@@ -19,6 +19,7 @@ import type {
   YouJinLevel,
 } from "./types";
 import { createLongyanDeck, isFlower, nextSeat, sameTileType, SEAT_ORDER, sortTiles, tileLabel } from "./tiles";
+import { buildWinDeltas, getLongyanWinBasePoints } from "./scoring";
 import { analyzeWin, canWin, canWinWithGoldPair, hasThreeGold } from "./win";
 
 const STARTING_SCORES: Record<Seat, number> = {
@@ -544,8 +545,8 @@ function logScoreDeltas(state: GameState, deltas: ScoreDelta[]): GameState {
 function settleWin(state: GameState, winner: Seat, winType: WinType, discarder?: Seat, winPattern?: WinPattern): GameState {
   const dealerContinues = winner === state.dealer;
   const nextDealer = dealerContinues ? state.dealer : nextSeat(state.dealer);
-  const basePoints = winBasePoints(winType);
-  const scoreDeltas = buildWinDeltas(winner, winType, basePoints, discarder);
+  const basePoints = getLongyanWinBasePoints(winType);
+  const scoreDeltas = buildWinDeltas({ winner, dealer: state.dealer, winType, discarder });
   const patternPrefix = winPatternLabel(winPattern);
   const summary =
     winType === "selfDraw"
@@ -620,14 +621,6 @@ function settleDraw(state: GameState): GameState {
   );
 }
 
-function winBasePoints(winType: WinType): number {
-  if (winType === "tripleYou") return 16;
-  if (winType === "doubleYou") return 8;
-  if (winType === "qiangJin" || winType === "youJin") return 5;
-  if (winType === "selfDraw" || winType === "threeGold") return 2;
-  return 3;
-}
-
 function isYouJinWinType(winType: WinType): boolean {
   return winType === "youJin" || winType === "doubleYou" || winType === "tripleYou";
 }
@@ -654,21 +647,6 @@ function youJinActionLabel(level: YouJinLevel): string {
   if (level === 3) return "三游";
   if (level === 2) return "双游";
   return "游金";
-}
-
-function buildWinDeltas(winner: Seat, winType: WinType, basePoints: number, discarder?: Seat): ScoreDelta[] {
-  if (winType === "selfDraw" || winType === "threeGold" || winType === "qiangJin" || isYouJinWinType(winType)) {
-    return SEAT_ORDER.map((seat) => {
-      if (seat === winner) return { seat, delta: basePoints * 3, reason: winReason(winType, true) };
-      return { seat, delta: -basePoints, reason: winReason(winType, false) };
-    });
-  }
-
-  return SEAT_ORDER.map((seat) => {
-    if (seat === winner) return { seat, delta: basePoints, reason: "点炮胡收入" };
-    if (seat === discarder) return { seat, delta: -basePoints, reason: "点炮支付" };
-    return { seat, delta: 0, reason: "未结算" };
-  });
 }
 
 function applyKongScore(state: GameState, konger: Seat, kongType: "openKong" | "concealedKong"): GameState {
@@ -720,15 +698,6 @@ function buildFlowerKongDeltas(konger: Seat, dealer: Seat, set: FlowerKongSet): 
   });
 
   return deltas.map((delta) => (delta.seat === konger ? { ...delta, delta: income } : delta));
-}
-
-function winReason(winType: WinType, income: boolean): string {
-  if (winType === "threeGold") return income ? "三金倒收入" : "三金倒支付";
-  if (winType === "qiangJin") return income ? "抢金收入" : "抢金支付";
-  if (winType === "youJin") return income ? "单游收入" : "单游支付";
-  if (winType === "doubleYou") return income ? "双游收入" : "双游支付";
-  if (winType === "tripleYou") return income ? "三游收入" : "三游支付";
-  return income ? "自摸收入" : "自摸支付";
 }
 
 function chooseDiscardTileId(state: GameState, seat: Seat): string | undefined {

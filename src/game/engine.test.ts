@@ -582,8 +582,8 @@ describe("rules engine state machine", () => {
     expect(afterHu.winner).toBe("west");
     expect(afterHu.winType).toBe("robKong");
     expect(afterHu.settlement).toMatchObject({ type: "win", winner: "west", winType: "robKong", discarder: "south" });
-    expect(afterHu.players.west.score).toBe(107);
-    expect(afterHu.players.south.score).toBe(93);
+    expect(afterHu.players.west.score).toBe(112);
+    expect(afterHu.players.south.score).toBe(88);
   });
 
   it("finalizes added Kong after rob-kong responders pass", () => {
@@ -644,14 +644,16 @@ describe("rules engine state machine", () => {
       dealerContinues: false,
     });
     expect(afterHu.players.east.score).toBe(117);
-    expect(afterHu.players.south.score).toBe(99);
+    expect(afterHu.players.south.score).toBe(101);
+    expect(afterHu.players.west.score).toBe(103);
+    expect(afterHu.players.north.score).toBe(87);
 
     const nextRound = reduceGame(afterHu, { type: "startRound" });
     expect(nextRound.round).toBe(2);
     expect(nextRound.dealer).toBe("south");
     expect(nextRound.currentSeat).toBe("south");
     expect(nextRound.players.east.score).toBe(117);
-    expect(nextRound.players.south.score).toBe(99);
+    expect(nextRound.players.south.score).toBe(101);
   });
 
   it("passes a response and commits the discard to the river", () => {
@@ -687,10 +689,10 @@ describe("rules engine state machine", () => {
       nextDealer: "east",
       dealerContinues: true,
     });
-    expect(afterHu.players.east.score).toBe(126);
-    expect(afterHu.players.south.score).toBe(94);
-    expect(afterHu.players.west.score).toBe(102);
-    expect(afterHu.players.north.score).toBe(86);
+    expect(afterHu.players.east.score).toBe(132);
+    expect(afterHu.players.south.score).toBe(92);
+    expect(afterHu.players.west.score).toBe(100);
+    expect(afterHu.players.north.score).toBe(84);
   });
 
   it("records seven-pairs as the winning pattern in settlement", () => {
@@ -731,10 +733,10 @@ describe("rules engine state machine", () => {
       dealerContinues: true,
     });
     expect(afterHu.settlement?.summary).toContain("三金倒");
-    expect(afterHu.players.east.score).toBe(126);
-    expect(afterHu.players.south.score).toBe(94);
-    expect(afterHu.players.west.score).toBe(102);
-    expect(afterHu.players.north.score).toBe(86);
+    expect(afterHu.players.east.score).toBe(144);
+    expect(afterHu.players.south.score).toBe(88);
+    expect(afterHu.players.west.score).toBe(96);
+    expect(afterHu.players.north.score).toBe(80);
   });
 
   it("declares You Jin by discarding the non-gold half of a gold pair", () => {
@@ -774,12 +776,12 @@ describe("rules engine state machine", () => {
 
     expect(afterHu.phase).toBe("roundEnded");
     expect(afterHu.winType).toBe("youJin");
-    expect(afterHu.settlement).toMatchObject({ type: "win", winner: "east", winType: "youJin", basePoints: 5 });
+    expect(afterHu.settlement).toMatchObject({ type: "win", winner: "east", winType: "youJin", basePoints: 4 });
     expect(afterHu.settlement?.summary).toContain("单游");
-    expect(afterHu.players.east.score).toBe(135);
-    expect(afterHu.players.south.score).toBe(91);
-    expect(afterHu.players.west.score).toBe(99);
-    expect(afterHu.players.north.score).toBe(83);
+    expect(afterHu.players.east.score).toBe(144);
+    expect(afterHu.players.south.score).toBe(88);
+    expect(afterHu.players.west.score).toBe(96);
+    expect(afterHu.players.north.score).toBe(80);
   });
 
   it("upgrades You Jin to Double You after drawing and discarding another gold", () => {
@@ -807,8 +809,8 @@ describe("rules engine state machine", () => {
     expect(afterHu.winType).toBe("doubleYou");
     expect(afterHu.settlement).toMatchObject({ type: "win", winner: "east", winType: "doubleYou", basePoints: 8 });
     expect(afterHu.settlement?.summary).toContain("双游");
-    expect(afterHu.players.east.score).toBe(144);
-    expect(afterHu.players.south.score).toBe(88);
+    expect(afterHu.players.east.score).toBe(168);
+    expect(afterHu.players.south.score).toBe(80);
   });
 
   it("blocks other players from Peng while Double You is active but still allows open Kong", () => {
@@ -1008,15 +1010,15 @@ describe("rules engine state machine", () => {
       type: "win",
       winner: "south",
       winType: "qiangJin",
-      basePoints: 5,
+      basePoints: 4,
       nextDealer: "south",
       dealerContinues: false,
     });
     expect(afterHu.settlement?.summary).toContain("抢金");
-    expect(afterHu.players.east.score).toBe(115);
-    expect(afterHu.players.south.score).toBe(111);
-    expect(afterHu.players.west.score).toBe(99);
-    expect(afterHu.players.north.score).toBe(83);
+    expect(afterHu.players.east.score).toBe(112);
+    expect(afterHu.players.south.score).toBe(112);
+    expect(afterHu.players.west.score).toBe(100);
+    expect(afterHu.players.north.score).toBe(84);
   });
 
   it("continues to dealer discard when an opening Qiang Jin opportunity is passed", () => {

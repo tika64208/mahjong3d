@@ -69,7 +69,7 @@ Initial state machine scope:
 - `discard`
 - `drawn`
 
-Later iterations will expand the MVP win/draw/Kong/You Jin settlement model into the complete Longyan scoring table and refine rule-preset edge cases around passing You Jin states.
+The current settlement model uses an explicit Longyan base scoring table for implemented win types, plus immediate Kong and flower-Kong scoring. Later iterations will refine advanced local settlement variants and rule-preset edge cases around passing You Jin states.
 
 ## 4. Robot Strategy
 
@@ -217,7 +217,7 @@ Completed:
 - Real state-driven table instead of hardcoded mock state.
 - Per-seat hosting badges and toggles in the HUD seat cards.
 - Compact action history chips in the HUD log.
-- Rules engine loop for deal, flower replacement, flower Kong scoring, gold reveal with flower-indicator reroll, White dragon replacement in win checks, gold wildcard edge waits and gold-completed seven pairs, draw, discard, Hu / open-Kong / Peng response priority arbitration, engine-level response action ownership checks, pattern-tagged Hu, Peng, Kong, added-Kong lockout after passed open Kong, MVP Kong scoring, three-gold instant Hu, opening Qiang Jin, You Jin / Double You / Triple You MVP state and table restrictions, Kong-replacement draw-source tracking, rob-kong response, MVP settlement, and next round.
+- Rules engine loop for deal, flower replacement, flower Kong scoring, gold reveal with flower-indicator reroll, White dragon replacement in win checks, gold wildcard edge waits and gold-completed seven pairs, draw, discard, Hu / open-Kong / Peng response priority arbitration, engine-level response action ownership checks, pattern-tagged Hu, Peng, Kong, added-Kong lockout after passed open Kong, MVP Kong scoring, Longyan base win scoring, three-gold instant Hu, opening Qiang Jin, You Jin / Double You / Triple You MVP state and table restrictions, Kong-replacement draw-source tracking, rob-kong response, settlement, and next round.
 - HUD support for a visible gold tile indicator and adjustable hosted robot speed.
 - Human discard flow uses 3D hand-tile selection as the source of truth, with the HUD discard action acting as confirmation instead of choosing a default tile.
 - HUD scenario switcher for deterministic response, Peng, Kong, self-Hu, seven-pairs, gold-completed seven-pairs, You Jin, Double You, Triple You, Double You Hu, Triple You Hu, flower Kong, gold-flower reroll, three-gold, Qiang Jin, rob-kong, and wall-draw demos while preserving shareable URL parameters.
@@ -239,7 +239,7 @@ Completed:
 
 In progress:
 
-- Full Longyan scoring table beyond the MVP win/draw/Kong settlement model.
+- Advanced Longyan scoring variants beyond the implemented base win/draw/Kong settlement model.
 - Rule-preset edge cases for passing You Jin and re-entering gold states.
 - Better robot defensive discard and deeper Kong expected-value rules.
 - Higher-fidelity 3D assets and animations.

@@ -1,4 +1,4 @@
-import { advanceSystemUntilDecision, createGame } from "./engine";
+import { advanceSystemUntilDecision, createGame, reduceGame } from "./engine";
 import { createLongyanDeck, sortTiles } from "./tiles";
 import type { GameState, Seat, Tile } from "./types";
 
@@ -157,6 +157,22 @@ export function createEastRobKongDemoGame(): GameState {
       },
     },
   };
+}
+
+export function createWallDrawDemoGame(): GameState {
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+  return reduceGame(
+    {
+      ...state,
+      phase: "draw",
+      currentSeat: "south",
+      pendingResponses: [],
+      pendingAddedKong: undefined,
+      lastDiscard: undefined,
+      wall: [],
+    },
+    { type: "draw", seat: "south" },
+  );
 }
 
 function takeTileByCode(deck: Tile[], code: string): Tile {

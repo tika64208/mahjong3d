@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { getLegalActions } from "./engine";
-import { createEastResponseDemoGame, createEastRobKongDemoGame, createEastSelfHuDemoGame, createEastThreeGoldDemoGame } from "./scenarios";
+import {
+  createEastResponseDemoGame,
+  createEastRobKongDemoGame,
+  createEastSelfHuDemoGame,
+  createEastThreeGoldDemoGame,
+  createWallDrawDemoGame,
+} from "./scenarios";
 
 describe("deterministic demo scenarios", () => {
   it("creates an East response window with legal Peng and open Kong choices", () => {
@@ -40,5 +46,15 @@ describe("deterministic demo scenarios", () => {
     expect(state.currentSeat).toBe("east");
     expect(state.pendingAddedKong?.seat).toBe("south");
     expect(labels).toEqual(["胡", "过"]);
+  });
+
+  it("creates a wall-draw settlement scenario with a next-round choice", () => {
+    const state = createWallDrawDemoGame();
+    const labels = getLegalActions(state).map((action) => action.label);
+
+    expect(state.phase).toBe("roundEnded");
+    expect(state.settlement).toMatchObject({ type: "draw", dealerContinues: true, nextDealer: "east" });
+    expect(state.settlement?.summary).toContain("流局");
+    expect(labels).toEqual(["下一局"]);
   });
 });

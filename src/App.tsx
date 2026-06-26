@@ -10,7 +10,13 @@ import {
   stepHosted,
 } from "./game/engine";
 import { toGameView } from "./game/presentation";
-import { createEastResponseDemoGame, createEastRobKongDemoGame, createEastSelfHuDemoGame, createEastThreeGoldDemoGame } from "./game/scenarios";
+import {
+  createEastResponseDemoGame,
+  createEastRobKongDemoGame,
+  createEastSelfHuDemoGame,
+  createEastThreeGoldDemoGame,
+  createWallDrawDemoGame,
+} from "./game/scenarios";
 import type { GameAction, GameState, LegalAction, Seat } from "./game/types";
 import { SEAT_ORDER, seatLabel, tileLabel } from "./game/tiles";
 
@@ -30,6 +36,7 @@ const demoScenarios = [
   { id: "east-self-hu", label: "自摸" },
   { id: "east-three-gold", label: "三金" },
   { id: "east-rob-kong", label: "抢杠" },
+  { id: "wall-draw", label: "流局" },
 ] as const;
 
 type DemoScenarioId = (typeof demoScenarios)[number]["id"];
@@ -58,6 +65,9 @@ function createDemoGame(scenario: DemoScenarioId) {
   }
   if (scenario === "east-rob-kong") {
     return createEastRobKongDemoGame();
+  }
+  if (scenario === "wall-draw") {
+    return createWallDrawDemoGame();
   }
   return advanceSystemUntilDecision(createGame(initialHosted));
 }

@@ -79,6 +79,10 @@ Three-gold settlement:
 
 ![Three-gold settlement demo](docs/screenshots/three-gold-settlement.png)
 
+Wall-draw settlement:
+
+![Wall-draw settlement demo](docs/screenshots/wall-draw-settlement.png)
+
 ## Tech Stack
 
 - Vite
@@ -107,7 +111,7 @@ Then open:
 http://localhost:5173/
 ```
 
-The right-side HUD includes an `演示场景` switcher for the normal round, response window, self-Hu, three-gold, and rob-kong demos.
+The right-side HUD includes an `演示场景` switcher for the normal round, response window, self-Hu, three-gold, rob-kong, and wall-draw demos.
 
 To open the deterministic response-window demo:
 
@@ -131,6 +135,12 @@ To open a deterministic rob-kong response demo:
 
 ```text
 http://localhost:5173/?scenario=east-rob-kong
+```
+
+To open a deterministic wall-draw settlement demo:
+
+```text
+http://localhost:5173/?scenario=wall-draw
 ```
 
 ## Build
@@ -206,6 +216,7 @@ Completed:
 - Per-seat hosting status badges and toggles
 - Deterministic response demo scenario
 - In-HUD deterministic scenario switcher
+- Deterministic wall-draw settlement scenario
 - MVP score settlement and next-round flow
 - Visible gold tile indicator
 - Hosted robot speed controls

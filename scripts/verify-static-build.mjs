@@ -9,6 +9,7 @@ const requiredScreenshotPaths = [
   "docs/screenshots/ui-demo.png",
   "docs/screenshots/rob-kong-response.png",
   "docs/screenshots/three-gold-settlement.png",
+  "docs/screenshots/wall-draw-settlement.png",
 ];
 
 async function exists(filePath) {

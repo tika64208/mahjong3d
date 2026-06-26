@@ -72,5 +72,6 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - `README.md`, `SPEC.md`, `ARCHITECTURE.md`, and `RETROSPECTIVE.md` exist.
 - `.gitlab-ci.yml` contains test, build, and Pages jobs.
 - `npm test`, `npm run build`, and `npm run verify:static` pass locally.
+- `npm run verify:static` checks relative asset paths, required screenshots, and JavaScript bundle budgets.
 - README screenshots exist for the main table, rob-kong response, three-gold settlement, Qiang Jin response, and wall-draw settlement.
 - No GitLab remote is configured yet, so the one-click playable link is still pending external repository creation and Pages/GitDocs deployment.

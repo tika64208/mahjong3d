@@ -13,6 +13,12 @@ const requiredScreenshotPaths = [
   "docs/screenshots/wall-draw-settlement.png",
 ];
 
+const bundleBudgets = {
+  mainEntryJsBytes: 90 * 1024,
+  singleJsChunkBytes: 750 * 1024,
+  totalJsBytes: 1150 * 1024,
+};
+
 async function exists(filePath) {
   try {
     await access(filePath);
@@ -37,6 +43,10 @@ function collectAssetRefs(indexHtml) {
 function fail(message) {
   console.error(`Static build check failed: ${message}`);
   process.exit(1);
+}
+
+function formatKiB(bytes) {
+  return `${(bytes / 1024).toFixed(1)} KiB`;
 }
 
 if (!(await exists(indexPath))) {
@@ -71,6 +81,32 @@ if (!assetFiles.some((file) => file.endsWith(".css"))) {
   fail("dist/assets does not contain CSS output.");
 }
 
+const jsAssetFiles = assetFiles.filter((file) => file.endsWith(".js"));
+const jsStats = await Promise.all(
+  jsAssetFiles.map(async (file) => ({
+    file,
+    size: (await stat(path.join(assetsDir, file))).size,
+  })),
+);
+const totalJsBytes = jsStats.reduce((sum, entry) => sum + entry.size, 0);
+const oversizedChunk = jsStats.find((entry) => entry.size > bundleBudgets.singleJsChunkBytes);
+if (oversizedChunk) {
+  fail(
+    `${oversizedChunk.file} is ${formatKiB(oversizedChunk.size)}, above the ${formatKiB(bundleBudgets.singleJsChunkBytes)} single JS chunk budget.`,
+  );
+}
+
+const mainEntry = jsStats.find((entry) => /^index-.+\.js$/.test(entry.file));
+if (!mainEntry) {
+  fail("main app entry chunk index-*.js is missing.");
+}
+if (mainEntry.size > bundleBudgets.mainEntryJsBytes) {
+  fail(`${mainEntry.file} is ${formatKiB(mainEntry.size)}, above the ${formatKiB(bundleBudgets.mainEntryJsBytes)} main entry budget.`);
+}
+if (totalJsBytes > bundleBudgets.totalJsBytes) {
+  fail(`total JavaScript is ${formatKiB(totalJsBytes)}, above the ${formatKiB(bundleBudgets.totalJsBytes)} total JS budget.`);
+}
+
 for (const screenshotPath of requiredScreenshotPaths) {
   const absolutePath = path.join(root, screenshotPath);
   if (!(await exists(absolutePath))) {
@@ -82,4 +118,8 @@ for (const screenshotPath of requiredScreenshotPaths) {
   }
 }
 
-console.log(`Static build check passed: ${assetRefs.length} asset references verified.`);
+console.log(
+  `Static build check passed: ${assetRefs.length} asset references verified; JS ${formatKiB(totalJsBytes)} total, ${formatKiB(
+    mainEntry.size,
+  )} main entry.`,
+);

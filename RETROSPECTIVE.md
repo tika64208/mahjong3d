@@ -64,6 +64,7 @@ The workflow so far:
 - For Mahjong tile faces, deterministic SVG path generation was more controllable than a one-off AI image: the result can match reference patterns, regenerate cleanly, and stay readable on small 3D tiles.
 - Small physical cues matter: wrapping tile-back color onto side bands improved the wall and hidden hands more than another broad color pass would have.
 - Table guide lines were another high-leverage realism cue because they give wall stacks and discard grids a physical reference on the felt.
+- Wall trays made the table feel more like an automatic Mahjong machine because the wall now has a physical channel, not just guide marks.
 - Expanding the skin model beyond tile colors was necessary: a realistic Mahjong reference needs table-frame material, trim material, center-console geometry, and lighting to change together.
 
 ## Estimated AI-Generated Code

@@ -1057,6 +1057,55 @@ const WALL_TILE_SCALE = 0.78;
 const WALL_STACK_STEP = TILE_WIDTH * WALL_TILE_SCALE + 0.012;
 const WALL_LAYER_Y = TILE_HEIGHT * WALL_TILE_SCALE + 0.006;
 
+function WallTray({ start, step, stackCount, isHorizontal }: { start: Vec3; step: Vec3; stackCount: number; isHorizontal: boolean }) {
+  const skin = useSceneSkin();
+  if (stackCount <= 0) return null;
+
+  const last = addVec(start, step, stackCount - 1);
+  const center: Vec3 = [(start[0] + last[0]) / 2, 0.066, (start[2] + last[2]) / 2];
+  const span = WALL_STACK_STEP * Math.max(0, stackCount - 1) + TILE_WIDTH * WALL_TILE_SCALE;
+  const trayLength = span + 0.34;
+  const trayWidth = TILE_DEPTH * WALL_TILE_SCALE + 0.25;
+  const trayArgs: [number, number, number] = isHorizontal ? [trayLength, 0.026, trayWidth] : [trayWidth, 0.026, trayLength];
+  const shadowArgs: [number, number] = isHorizontal ? [trayLength + 0.2, trayWidth + 0.16] : [trayWidth + 0.16, trayLength + 0.2];
+  const railOffset = trayWidth / 2 - 0.028;
+  const railArgs: [number, number, number] = isHorizontal ? [trayLength, 0.028, 0.026] : [0.026, 0.028, trayLength];
+  const railPositions: Vec3[] = isHorizontal
+    ? [
+        [center[0], center[1] + 0.02, center[2] - railOffset],
+        [center[0], center[1] + 0.02, center[2] + railOffset],
+      ]
+    : [
+        [center[0] - railOffset, center[1] + 0.02, center[2]],
+        [center[0] + railOffset, center[1] + 0.02, center[2]],
+      ];
+
+  return (
+    <group>
+      <mesh position={[center[0], 0.054, center[2]]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={shadowArgs} />
+        <meshBasicMaterial color="#03120d" transparent opacity={skin.id === "real-blue" ? 0.22 : 0.26} depthWrite={false} side={DoubleSide} />
+      </mesh>
+      <mesh position={center} castShadow receiveShadow>
+        <boxGeometry args={trayArgs} />
+        <meshStandardMaterial color={skin.id === "real-blue" ? "#0f5635" : "#092a21"} roughness={0.9} metalness={0.01} />
+      </mesh>
+      {railPositions.map((position, index) => (
+        <mesh key={index} position={position} castShadow receiveShadow>
+          <boxGeometry args={railArgs} />
+          <meshStandardMaterial
+            color={skin.colors.tableTrim}
+            roughness={skin.colors.tableTrimRoughness}
+            metalness={skin.colors.tableTrimMetalness}
+            transparent
+            opacity={skin.id === "real-blue" ? 0.55 : 0.62}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function WallSegment({ side, wallCount }: { side: Seat; wallCount: number }) {
   const perSide = Math.max(0, Math.ceil(wallCount / 4));
   const stackCount = Math.min(WALL_STACKS_PER_SIDE, Math.ceil(perSide / 2));
@@ -1081,6 +1130,7 @@ function WallSegment({ side, wallCount }: { side: Seat; wallCount: number }) {
 
   return (
     <>
+      <WallTray start={start} step={step} stackCount={stackCount} isHorizontal={isHorizontal} />
       {Array.from({ length: stackCount }, (_, stackIndex) => {
         const base = addVec(start, step, stackIndex);
         const bottomTile = { id: `${side}-wall-${stackIndex}-bottom`, label: "背", kind: "normal" as const };

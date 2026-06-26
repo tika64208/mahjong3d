@@ -107,6 +107,7 @@ The current implementation supports:
 - Rounded 3D Mahjong tile bodies with ivory side faces and separate face panels
 - Hidden tiles and walls include colored back-wrap side bands, so blue-backed sets read as layered physical Mahjong tiles
 - Real-table-style double-layer Mahjong wall layout using compact two-tile stacks
+- Wall trays with dark recessed bases, trim rails, and soft shadows under each remaining wall segment
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style table felt, wood grain, brushed gold trim, hidden tile-back maps, and focused table lighting
 - Felt guide-line overlay for wall lanes, center discard boundaries, and corner alignment ticks
@@ -425,6 +426,7 @@ Completed:
 - Rounded 3D Mahjong tile bodies with ivory side faces and separate face panels
 - Hidden tiles and walls include colored back-wrap side bands, so blue-backed sets read as layered physical Mahjong tiles
 - Real-table-style double-layer Mahjong wall layout using compact two-tile stacks
+- Wall trays with dark recessed bases, trim rails, and soft shadows under each remaining wall segment
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style texture maps for table felt, wood, brushed gold trim, and hidden tile backs
 - Felt guide-line overlay for wall lanes, center discard boundaries, and corner alignment ticks

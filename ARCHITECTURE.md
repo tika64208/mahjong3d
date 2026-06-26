@@ -75,12 +75,21 @@ Later iterations will add complete Hu, Peng, Kong, discard response windows, sco
 
 The robot strategy is a separate module that reads the legal actions exposed by the rules engine and chooses one action.
 
-Initial robot priorities:
+Current robot priorities:
 
-1. Complete mandatory system actions.
-2. Discard when required.
+1. Win if legal.
+2. Claim Kong or Peng when exposed as a legal action.
 3. Draw when required.
-4. Prefer non-gold, non-pair, isolated tiles as discard candidates.
+4. Discard the lowest-value tile according to a hand-shape heuristic.
+
+Discard scoring preserves:
+
+- Gold.
+- Pairs, triplets, and Kongs.
+- Completed sequence members.
+- Adjacent and gap waits.
+
+It prefers discarding isolated honors or isolated terminals before breaking useful numbered-tile structure.
 
 The robot must only use:
 

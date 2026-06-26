@@ -50,6 +50,7 @@ The current implementation supports:
 - Deterministic response demo scenario
 - MVP score settlement, dealer continuation, dealer rotation, and next-round flow
 - Full robot hosting
+- Robot discard heuristic that preserves sequences, pairs, triplets, and gold
 - Pause, resume, and single-step controls
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
 - Procedural table felt, wood grain, brushed gold trim, and focused table lighting

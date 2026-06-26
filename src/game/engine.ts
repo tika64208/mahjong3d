@@ -543,12 +543,7 @@ function chooseDiscardTileId(player: PlayerState, goldTile?: Tile): string | und
   }
 
   const scored = candidates.map((tile) => {
-    let score = 0;
-    if (goldTile && sameTileType(tile, goldTile)) score += 100;
-    if (tile.suit === "wind" || tile.suit === "dragon") score += 8;
-    if (tile.rank === 1 || tile.rank === 9) score += 5;
-    if ((counts.get(tileTypeKey(tile)) ?? 0) > 1) score += 25;
-    return { tile, score };
+    return { tile, score: scoreTileKeepValue(tile, candidates, counts, goldTile) };
   });
 
   scored.sort((a, b) => a.score - b.score || a.tile.id.localeCompare(b.tile.id));
@@ -557,6 +552,44 @@ function chooseDiscardTileId(player: PlayerState, goldTile?: Tile): string | und
 
 function tileTypeKey(tile: Tile): string {
   return `${tile.suit}-${tile.rank ?? ""}-${tile.honor ?? ""}-${tile.flower ?? ""}`;
+}
+
+function scoreTileKeepValue(tile: Tile, candidates: Tile[], counts: Map<string, number>, goldTile?: Tile): number {
+  let score = 0;
+  const sameCount = counts.get(tileTypeKey(tile)) ?? 1;
+
+  if (goldTile && sameTileType(tile, goldTile)) score += 1000;
+  if (sameCount >= 4) score += 132;
+  else if (sameCount === 3) score += 96;
+  else if (sameCount === 2) score += 54;
+
+  if (isNumberedTile(tile)) {
+    const rank = tile.rank ?? 0;
+    const hasLeft = hasNumberedTile(candidates, tile.suit, rank - 1);
+    const hasRight = hasNumberedTile(candidates, tile.suit, rank + 1);
+    const hasGapLeft = hasNumberedTile(candidates, tile.suit, rank - 2);
+    const hasGapRight = hasNumberedTile(candidates, tile.suit, rank + 2);
+
+    if (hasLeft && hasRight) score += 74;
+    if (hasLeft) score += 30;
+    if (hasRight) score += 30;
+    if (hasGapLeft) score += 14;
+    if (hasGapRight) score += 14;
+    if ((rank === 1 && hasRight) || (rank === 9 && hasLeft)) score += 8;
+    if (!hasLeft && !hasRight && !hasGapLeft && !hasGapRight && (rank === 1 || rank === 9)) score -= 4;
+  } else if (tile.suit === "wind" || tile.suit === "dragon") {
+    score += sameCount > 1 ? 12 : 1;
+  }
+
+  return score;
+}
+
+function isNumberedTile(tile: Tile): boolean {
+  return tile.suit === "wan" || tile.suit === "tong" || tile.suit === "tiao";
+}
+
+function hasNumberedTile(tiles: Tile[], suit: Tile["suit"], rank: number): boolean {
+  return rank >= 1 && rank <= 9 && tiles.some((tile) => tile.suit === suit && tile.rank === rank);
 }
 
 function concealedTiles(player: PlayerState, extraTile?: Tile): Tile[] {

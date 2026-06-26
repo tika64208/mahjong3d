@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceSystemUntilDecision, createGame, createGameFromWall, getLegalActions, reduceGame, stepHosted } from "./engine";
+import { advanceSystemUntilDecision, chooseRobotAction, createGame, createGameFromWall, getLegalActions, reduceGame, stepHosted } from "./engine";
 import { createLongyanDeck, isFlower, SEAT_ORDER, tileLabel } from "./tiles";
 import type { Seat, Tile } from "./types";
 
@@ -51,6 +51,31 @@ describe("rules engine state machine", () => {
     expect(afterStep.currentSeat).toBe("south");
     expect(afterStep.phase).toBe("draw");
     expect(afterStep.logs[0].text).toContain("东家：打出");
+  });
+
+  it("robot discard strategy preserves sequences and pairs before isolated honors", () => {
+    const state = robotDiscardScenario({
+      eastHand: ["1m", "2m", "3m", "4p", "5p", "6p", "7s", "8s", "9s", "east", "east", "2s", "3s", "red"],
+    });
+
+    const action = chooseRobotAction(state, "east");
+
+    expect(action).toMatchObject({ type: "discard", seat: "east" });
+    if (action?.type !== "discard") throw new Error("Expected discard action");
+    expect(tileLabel(state.players.east.hand.find((tile) => tile.id === action.tileId)!)).toBe("红中");
+  });
+
+  it("robot discard strategy protects gold even when it is otherwise isolated", () => {
+    const state = robotDiscardScenario({
+      eastHand: ["1m", "2m", "4m", "4p", "5p", "6p", "7s", "8s", "9s", "east", "east", "east", "red", "green"],
+      goldCode: "red",
+    });
+
+    const action = chooseRobotAction(state, "east");
+
+    expect(action).toMatchObject({ type: "discard", seat: "east" });
+    if (action?.type !== "discard") throw new Error("Expected discard action");
+    expect(tileLabel(state.players.east.hand.find((tile) => tile.id === action.tileId)!)).toBe("发财");
   });
 
   it("uses scripted walls for deterministic flower replacement scenarios", () => {
@@ -371,6 +396,30 @@ function responseScenario({
         west: { ...state.players.west, hand: westTiles, drawnTile: undefined, melds: [], discards: [] },
         north: { ...state.players.north, hand: northTiles, drawnTile: undefined, melds: [], discards: [] },
       },
+    },
+  };
+}
+
+function robotDiscardScenario({ eastHand, goldCode }: { eastHand: string[]; goldCode?: string }) {
+  const deck = createLongyanDeck();
+  const eastTiles = eastHand.map((code) => takeTileByCode(deck, code));
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+  const goldTile = goldCode ? takeTileByCode(deck, goldCode) : undefined;
+
+  return {
+    ...state,
+    goldTile,
+    goldIndicator: goldTile,
+    phase: "dealerDiscard" as const,
+    currentSeat: "east" as const,
+    pendingResponses: [],
+    lastDiscard: undefined,
+    players: {
+      ...state.players,
+      east: { ...state.players.east, hand: eastTiles, drawnTile: undefined, melds: [], discards: [], hosted: true },
+      south: { ...state.players.south, hand: [], drawnTile: undefined, melds: [], discards: [], hosted: true },
+      west: { ...state.players.west, hand: [], drawnTile: undefined, melds: [], discards: [], hosted: true },
+      north: { ...state.players.north, hand: [], drawnTile: undefined, melds: [], discards: [], hosted: true },
     },
   };
 }

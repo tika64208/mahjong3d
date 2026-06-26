@@ -78,6 +78,57 @@ export function createEastSelfHuDemoGame(): GameState {
   };
 }
 
+export function createEastRobKongDemoGame(): GameState {
+  const deck = createLongyanDeck();
+  const pendingTile = takeTileByCode(deck, "5m");
+  const southMeldTiles = ["5m", "5m", "5m"].map((code) => takeTileByCode(deck, code));
+  const eastTiles = ["3m", "4m", "1p", "2p", "3p", "5s", "6s", "7s", "east", "east", "east", "red", "red"].map((code) =>
+    takeTileByCode(deck, code),
+  );
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+  return {
+    ...state,
+    goldTile: undefined,
+    goldIndicator: undefined,
+    phase: "discardResponse",
+    currentSeat: "east",
+    pendingResponses: [{ seat: "east", actions: ["hu"] }],
+    pendingAddedKong: {
+      seat: "south",
+      tile: pendingTile,
+      meldId: "scenario-peng-5m",
+    },
+    lastDiscard: undefined,
+    players: {
+      ...state.players,
+      east: {
+        ...state.players.east,
+        hand: sortTiles(eastTiles),
+        drawnTile: undefined,
+        melds: [],
+        discards: [],
+        hosted: false,
+      },
+      south: {
+        ...state.players.south,
+        hand: [pendingTile],
+        drawnTile: undefined,
+        melds: [
+          {
+            id: "scenario-peng-5m",
+            type: "peng",
+            tiles: southMeldTiles,
+            fromSeat: "east",
+          },
+        ],
+        discards: [],
+        hosted: true,
+      },
+    },
+  };
+}
+
 function takeTileByCode(deck: Tile[], code: string): Tile {
   const index = deck.findIndex((tile) => matchesCode(tile, code));
   if (index < 0) throw new Error(`Missing scripted tile: ${code}`);

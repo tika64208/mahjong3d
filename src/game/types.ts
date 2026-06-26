@@ -2,6 +2,8 @@ export type Seat = "east" | "south" | "west" | "north";
 
 export type TileSuit = "wan" | "tong" | "tiao" | "wind" | "dragon" | "flower";
 
+export type WinType = "selfDraw" | "discard" | "robKong";
+
 export type TileZone =
   | "wall"
   | "hand"
@@ -59,6 +61,12 @@ export type PendingResponse = {
   actions: ResponseActionType[];
 };
 
+export type PendingAddedKong = {
+  seat: Seat;
+  tile: Tile;
+  meldId: string;
+};
+
 export type GameAction =
   | { type: "startRound" }
   | { type: "replaceFlower"; seat: Seat }
@@ -86,7 +94,7 @@ export type ScoreDelta = {
 export type RoundSettlement = {
   type: "win" | "draw";
   winner?: Seat;
-  winType?: "selfDraw" | "discard";
+  winType?: WinType;
   discarder?: Seat;
   basePoints: number;
   scoreDeltas: ScoreDelta[];
@@ -106,11 +114,12 @@ export type GameState = {
     tile: Tile;
     fromSeat: Seat;
   };
+  pendingAddedKong?: PendingAddedKong;
   pendingResponses: PendingResponse[];
   goldIndicator?: Tile;
   goldTile?: Tile;
   winner?: Seat;
-  winType?: "selfDraw" | "discard";
+  winType?: WinType;
   settlement?: RoundSettlement;
   players: Record<Seat, PlayerState>;
   logs: GameLogEntry[];

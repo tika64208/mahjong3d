@@ -199,11 +199,10 @@ Completed:
 - Visual representation of private, public, and semi-public tile zones.
 - Code split into scene, HUD, data, and domain modules.
 - Real state-driven table instead of hardcoded mock state.
-- Rules engine loop for deal, flower replacement, gold reveal, draw, discard, Hu, Peng, Kong, MVP settlement, and next round.
+- Rules engine loop for deal, flower replacement, gold reveal, draw, discard, Hu, Peng, Kong, rob-kong response, MVP settlement, and next round.
 
 In progress:
 
-- Rob-kong response after added Kong.
 - Full Longyan scoring table beyond the MVP settlement model.
 - Better robot discard and response strategy.
 - Higher-fidelity 3D assets and animations.

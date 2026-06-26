@@ -10,7 +10,7 @@ import {
   stepHosted,
 } from "./game/engine";
 import { toGameView } from "./game/presentation";
-import { createEastResponseDemoGame, createEastSelfHuDemoGame } from "./game/scenarios";
+import { createEastResponseDemoGame, createEastRobKongDemoGame, createEastSelfHuDemoGame } from "./game/scenarios";
 import type { GameAction, GameState, LegalAction, Seat } from "./game/types";
 import { SEAT_ORDER, seatLabel, tileLabel } from "./game/tiles";
 
@@ -30,6 +30,9 @@ function createInitialDemoGame() {
   }
   if (scenario === "east-self-hu") {
     return createEastSelfHuDemoGame();
+  }
+  if (scenario === "east-rob-kong") {
+    return createEastRobKongDemoGame();
   }
   return advanceSystemUntilDecision(createGame(initialHosted));
 }
@@ -89,11 +92,15 @@ export default function App() {
   }, [gameState.currentSeat, gameState.phase, gameState.players.east.hosted, legalActions]);
   const responseWindowKey =
     humanResponseActions.length > 0
-      ? `${gameState.currentSeat}-${gameState.lastDiscard?.tile.id ?? "unknown"}-${gameState.pendingResponses.map((response) => response.seat).join("-")}`
+      ? `${gameState.currentSeat}-${gameState.pendingAddedKong?.tile.id ?? gameState.lastDiscard?.tile.id ?? "unknown"}-${gameState.pendingResponses
+          .map((response) => response.seat)
+          .join("-")}`
       : "";
-  const responsePrompt = gameState.lastDiscard
-    ? `${seatLabel(gameState.lastDiscard.fromSeat)}打出 ${tileLabel(gameState.lastDiscard.tile)}`
-    : "等待响应";
+  const responsePrompt = gameState.pendingAddedKong
+    ? `${seatLabel(gameState.pendingAddedKong.seat)}补杠 ${tileLabel(gameState.pendingAddedKong.tile)}`
+    : gameState.lastDiscard
+      ? `${seatLabel(gameState.lastDiscard.fromSeat)}打出 ${tileLabel(gameState.lastDiscard.tile)}`
+      : "等待响应";
 
   useEffect(() => {
     if (!running) return;

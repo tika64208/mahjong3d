@@ -44,6 +44,7 @@ The current implementation supports:
 - Self Hu and discard Hu state transitions
 - Discard response window for Hu / Peng / open Kong / Pass
 - Basic Peng, open Kong, concealed Kong, and added Kong claims
+- Rob-kong Hu response after added Kong
 - Human response popup with countdown auto-pass
 - Click-selectable 3D hand tiles for human discard
 - Deterministic response demo scenario
@@ -53,7 +54,7 @@ The current implementation supports:
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
 - Procedural table felt, wood grain, brushed gold trim, and focused table lighting
 
-Advanced Hu variants, rob-kong, scoring, and settlement are still in progress.
+Advanced Hu variants, full Longyan scoring, and advanced settlement variants are still in progress.
 
 ## Screenshot
 
@@ -97,6 +98,12 @@ To open a deterministic self-Hu settlement demo:
 
 ```text
 http://localhost:5173/?scenario=east-self-hu
+```
+
+To open a deterministic rob-kong response demo:
+
+```text
+http://localhost:5173/?scenario=east-rob-kong
 ```
 
 ## Build
@@ -155,6 +162,7 @@ Completed:
 - Discard response window
 - Human response popup with countdown
 - Basic Peng, open Kong, concealed Kong, and added Kong actions
+- Rob-kong Hu response after added Kong
 - State-driven UI
 - Full-hosting step flow
 - Deterministic response demo scenario
@@ -167,7 +175,6 @@ Completed:
 In progress:
 
 - Advanced Longyan Mahjong action response rules
-- Rob-kong response after added Kong
 - Full Longyan scoring table and advanced settlement variants
 - Higher-quality 3D assets
 - Final retrospective

@@ -158,6 +158,67 @@ describe("rules engine state machine", () => {
     expect(afterKong.players.south.hand.filter((tile) => tile.rank === 5 && tile.suit === "wan")).toHaveLength(0);
   });
 
+  it("opens a rob-kong Hu response before completing an added Kong", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["5m", "5m", "5m"],
+      westHand: ["3m", "4m", "1p", "2p", "3p", "5s", "6s", "7s", "east", "east", "east", "red", "red"],
+    });
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+    const afterPeng = reduceGame(response, { type: "peng", seat: "south" });
+    const legalKong = getLegalActions(afterPeng).find((action) => action.type === "addedKong");
+    if (legalKong?.type !== "addedKong") throw new Error("Missing added Kong action");
+
+    const robWindow = reduceGame(afterPeng, {
+      type: "addedKong",
+      seat: "south",
+      tileId: legalKong.tileId,
+      meldId: legalKong.meldId,
+    });
+
+    expect(robWindow.phase).toBe("discardResponse");
+    expect(robWindow.currentSeat).toBe("west");
+    expect(robWindow.pendingAddedKong).toMatchObject({ seat: "south", meldId: legalKong.meldId });
+    expect(robWindow.players.south.melds[0]).toMatchObject({ type: "peng" });
+    expect(getLegalActions(robWindow).map((action) => action.label)).toEqual(["胡", "过"]);
+
+    const afterHu = reduceGame(robWindow, { type: "hu", seat: "west" });
+    expect(afterHu.phase).toBe("roundEnded");
+    expect(afterHu.winner).toBe("west");
+    expect(afterHu.winType).toBe("robKong");
+    expect(afterHu.settlement).toMatchObject({ type: "win", winner: "west", winType: "robKong", discarder: "south" });
+    expect(afterHu.players.west.score).toBe(107);
+    expect(afterHu.players.south.score).toBe(93);
+  });
+
+  it("finalizes added Kong after rob-kong responders pass", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["5m", "5m", "5m"],
+      westHand: ["3m", "4m", "1p", "2p", "3p", "5s", "6s", "7s", "east", "east", "east", "red", "red"],
+    });
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+    const afterPeng = reduceGame(response, { type: "peng", seat: "south" });
+    const legalKong = getLegalActions(afterPeng).find((action) => action.type === "addedKong");
+    if (legalKong?.type !== "addedKong") throw new Error("Missing added Kong action");
+    const robWindow = reduceGame(afterPeng, {
+      type: "addedKong",
+      seat: "south",
+      tileId: legalKong.tileId,
+      meldId: legalKong.meldId,
+    });
+
+    const afterPass = reduceGame(robWindow, { type: "pass", seat: "west" });
+
+    expect(afterPass.phase).toBe("draw");
+    expect(afterPass.currentSeat).toBe("south");
+    expect(afterPass.pendingAddedKong).toBeUndefined();
+    expect(afterPass.pendingResponses).toHaveLength(0);
+    expect(afterPass.players.south.melds[0]).toMatchObject({ type: "openKong", fromSeat: "east" });
+    expect(afterPass.players.south.melds[0].tiles).toHaveLength(4);
+    expect(afterPass.players.south.hand.filter((tile) => tile.rank === 5 && tile.suit === "wan")).toHaveLength(0);
+  });
+
   it("claims Hu from a discard and ends the round", () => {
     const { state, discard } = responseScenario({
       eastHand: ["red"],
@@ -274,10 +335,22 @@ function takeTile(deck: Tile[], predicate: (tile: Tile) => boolean): Tile {
   return tile;
 }
 
-function responseScenario({ eastHand, southHand }: { eastHand: string[]; southHand: string[] }) {
+function responseScenario({
+  eastHand,
+  southHand,
+  westHand = [],
+  northHand = [],
+}: {
+  eastHand: string[];
+  southHand: string[];
+  westHand?: string[];
+  northHand?: string[];
+}) {
   const deck = createLongyanDeck();
   const eastTiles = eastHand.map((code) => takeTileByCode(deck, code));
   const southTiles = southHand.map((code) => takeTileByCode(deck, code));
+  const westTiles = westHand.map((code) => takeTileByCode(deck, code));
+  const northTiles = northHand.map((code) => takeTileByCode(deck, code));
   const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
   const discard = eastTiles[0];
 
@@ -295,8 +368,8 @@ function responseScenario({ eastHand, southHand }: { eastHand: string[]; southHa
         ...state.players,
         east: { ...state.players.east, hand: eastTiles, drawnTile: undefined, discards: [] },
         south: { ...state.players.south, hand: southTiles, drawnTile: undefined, melds: [], discards: [] },
-        west: { ...state.players.west, hand: [], drawnTile: undefined, melds: [], discards: [] },
-        north: { ...state.players.north, hand: [], drawnTile: undefined, melds: [], discards: [] },
+        west: { ...state.players.west, hand: westTiles, drawnTile: undefined, melds: [], discards: [] },
+        north: { ...state.players.north, hand: northTiles, drawnTile: undefined, melds: [], discards: [] },
       },
     },
   };

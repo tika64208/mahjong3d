@@ -11,6 +11,7 @@ import type {
   ScoreDelta,
   Seat,
   Tile,
+  WinType,
 } from "./types";
 import { createLongyanDeck, isFlower, nextSeat, sameTileType, SEAT_ORDER, sortTiles, tileLabel } from "./tiles";
 import { canWin } from "./win";
@@ -449,7 +450,7 @@ function applyScoreDeltas(state: GameState, deltas: ScoreDelta[]): GameState {
   );
 }
 
-function settleWin(state: GameState, winner: Seat, winType: "selfDraw" | "discard", discarder?: Seat): GameState {
+function settleWin(state: GameState, winner: Seat, winType: WinType, discarder?: Seat): GameState {
   const dealerContinues = winner === state.dealer;
   const nextDealer = dealerContinues ? state.dealer : nextSeat(state.dealer);
   const basePoints = winType === "selfDraw" ? 2 : 3;
@@ -457,6 +458,10 @@ function settleWin(state: GameState, winner: Seat, winType: "selfDraw" | "discar
   const summary =
     winType === "selfDraw"
       ? `${seatLabelForLog(winner)}自摸，${dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`}。`
+      : winType === "robKong"
+        ? `${seatLabelForLog(winner)}抢杠胡 ${discarder ? seatLabelForLog(discarder) : ""} 补杠，${
+            dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`
+          }。`
       : `${seatLabelForLog(winner)}胡 ${discarder ? seatLabelForLog(discarder) : ""} 点炮，${
           dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`
         }。`;
@@ -479,6 +484,7 @@ function settleWin(state: GameState, winner: Seat, winType: "selfDraw" | "discar
       currentSeat: winner,
       pendingResponses: [],
       lastDiscard: undefined,
+      pendingAddedKong: undefined,
       winner,
       winType,
       settlement,
@@ -511,7 +517,7 @@ function settleDraw(state: GameState): GameState {
   );
 }
 
-function buildWinDeltas(winner: Seat, winType: "selfDraw" | "discard", basePoints: number, discarder?: Seat): ScoreDelta[] {
+function buildWinDeltas(winner: Seat, winType: WinType, basePoints: number, discarder?: Seat): ScoreDelta[] {
   if (winType === "selfDraw") {
     return SEAT_ORDER.map((seat) => {
       if (seat === winner) return { seat, delta: basePoints * 3, reason: "自摸收入" };
@@ -630,6 +636,19 @@ function collectDiscardResponses(state: GameState, fromSeat: Seat, discarded: Ti
   return responses;
 }
 
+function collectRobKongResponses(state: GameState, fromSeat: Seat, addedTile: Tile): PendingResponse[] {
+  const responses: PendingResponse[] = [];
+  let seat = nextSeat(fromSeat);
+  for (let offset = 0; offset < 3; offset += 1) {
+    const player = state.players[seat];
+    if (canWin(concealedTiles(player, addedTile), player.melds, state.goldTile)) {
+      responses.push({ seat, actions: ["hu"] });
+    }
+    seat = nextSeat(seat);
+  }
+  return responses;
+}
+
 function commitLastDiscard(state: GameState): GameState {
   if (!state.lastDiscard) return state;
   const { tile, fromSeat } = state.lastDiscard;
@@ -652,18 +671,21 @@ function passResponse(state: GameState, seat: Seat): GameState {
   if (remainingResponses.length > 0) {
     return { ...passed, currentSeat: remainingResponses[0].seat };
   }
+  if (passed.pendingAddedKong) {
+    return finalizeAddedKong(passed, passed.pendingAddedKong.seat, passed.pendingAddedKong.meldId, passed.pendingAddedKong.tile.id, "补杠成功");
+  }
   return commitLastDiscard(passed);
 }
 
 function claimHu(state: GameState, seat: Seat): GameState {
   const player = state.players[seat];
-  const winningTile = state.phase === "discardResponse" ? state.lastDiscard?.tile : undefined;
-  const discarder = winningTile ? state.lastDiscard?.fromSeat : undefined;
+  const winningTile = state.phase === "discardResponse" ? (state.pendingAddedKong?.tile ?? state.lastDiscard?.tile) : undefined;
+  const discarder = state.pendingAddedKong?.seat ?? (winningTile ? state.lastDiscard?.fromSeat : undefined);
   if (!canWin(concealedTiles(player, winningTile), player.melds, state.goldTile)) {
     return log(state, `${seatLabelForLog(seat)}：胡牌失败，牌型不成立。`);
   }
 
-  const winType = winningTile ? "discard" : "selfDraw";
+  const winType: WinType = state.pendingAddedKong ? "robKong" : winningTile ? "discard" : "selfDraw";
   return log(settleWin(state, seat, winType, discarder), `${seatLabelForLog(seat)}：胡牌。`);
 }
 
@@ -787,6 +809,33 @@ function claimAddedKong(state: GameState, seat: Seat, meldId: string, tileId: st
 
   if (!isValid || !meld || !addedTile) return log(state, `${seatLabelForLog(seat)}：补杠失败。`);
 
+  const pendingResponses = collectRobKongResponses(state, seat, addedTile);
+  if (pendingResponses.length > 0) {
+    return log(
+      {
+        ...state,
+        currentSeat: pendingResponses[0].seat,
+        phase: "discardResponse",
+        pendingResponses,
+        pendingAddedKong: { seat, tile: addedTile, meldId },
+        lastDiscard: undefined,
+      },
+      `${seatLabelForLog(seat)}：补杠 ${tileLabel(addedTile)}，等待抢杠。`,
+    );
+  }
+
+  return finalizeAddedKong(state, seat, meldId, tileId, "补杠");
+}
+
+function finalizeAddedKong(state: GameState, seat: Seat, meldId: string, tileId: string, logAction: string): GameState {
+  const player = state.players[seat];
+  const meld = player.melds.find((candidate) => candidate.id === meldId && candidate.type === "peng");
+  const addedTile = concealedTiles(player).find((tile) => tile.id === tileId);
+  const baseTile = meld?.tiles[0];
+  if (!meld || !addedTile || !baseTile || !sameTileType(addedTile, baseTile)) {
+    return log(state, `${seatLabelForLog(seat)}：补杠失败。`);
+  }
+
   const [nextPlayer] = removeTilesFromConcealed(player, [addedTile.id]);
   const nextMelds = nextPlayer.melds.map((candidate) =>
     candidate.id === meld.id
@@ -803,9 +852,11 @@ function claimAddedKong(state: GameState, seat: Seat, meldId: string, tileId: st
       ...state,
       currentSeat: seat,
       phase: "draw",
+      pendingResponses: [],
+      pendingAddedKong: undefined,
     },
     seat,
     (playerState) => normalizeHand({ ...playerState, hand: nextPlayer.hand, drawnTile: nextPlayer.drawnTile, melds: nextMelds }),
   );
-  return log(next, `${seatLabelForLog(seat)}：补杠 ${tileLabel(addedTile)}。`);
+  return log(next, `${seatLabelForLog(seat)}：${logAction} ${tileLabel(addedTile)}。`);
 }

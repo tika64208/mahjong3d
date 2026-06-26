@@ -1681,6 +1681,7 @@ function TableSidePanel({ position, rotationY }: { position: Vec3; rotationY: nu
   const panelColor = isRealTableSkin ? "#d7d1be" : "#533017";
   const insetColor = isRealTableSkin ? "#202a2f" : "#160c06";
   const buttonColors = isRealTableSkin ? ["#e94d4d", "#f1f3df", "#77aee0"] : ["#b82020", "#f1d17a", "#1f6654"];
+  const screenGlow = isRealTableSkin ? "#8de5ff" : "#f1d17a";
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
@@ -1692,12 +1693,43 @@ function TableSidePanel({ position, rotationY }: { position: Vec3; rotationY: nu
         <boxGeometry args={[0.72, 0.014, 0.12]} />
         <meshStandardMaterial color={insetColor} roughness={0.46} metalness={0.18} />
       </mesh>
+      <mesh position={[0.255, 0.043, -0.038]} castShadow receiveShadow>
+        <boxGeometry args={[0.22, 0.014, 0.05]} />
+        <meshStandardMaterial color={isRealTableSkin ? "#14242b" : "#100804"} roughness={0.36} metalness={0.2} />
+      </mesh>
+      <mesh position={[0.255, 0.052, -0.038]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.16, 0.014]} />
+        <meshBasicMaterial color={screenGlow} transparent opacity={0.42} depthWrite={false} />
+      </mesh>
+      <mesh position={[0.255, 0.053, -0.006]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.14, 0.008]} />
+        <meshBasicMaterial color={screenGlow} transparent opacity={0.2} depthWrite={false} />
+      </mesh>
+      {[-0.38, 0.38].flatMap((x) =>
+        [-0.078, 0.078].map((z) => (
+          <ConsoleScrew key={`${x}-${z}`} position={[x, 0.044, z]} rotationY={x * 0.8 + z * 1.5} />
+        )),
+      )}
+      {[-0.28, -0.06, 0.16].map((x, index) => (
+        <mesh key={`button-slot-${index}`} position={[x, 0.038, 0.002]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.057, 0.057, 0.008, 32]} />
+          <meshStandardMaterial color={isRealTableSkin ? "#a6a295" : "#1b0e07"} roughness={0.62} metalness={isRealTableSkin ? 0.05 : 0.12} />
+        </mesh>
+      ))}
       {buttonColors.map((color, index) => (
-        <mesh key={color} position={[-0.22 + index * 0.22, 0.043, 0.002]} castShadow>
+        <mesh key={color} position={[-0.28 + index * 0.22, 0.048, 0.002]} castShadow>
           <cylinderGeometry args={[0.045, 0.045, 0.018, 28]} />
           <meshStandardMaterial color={color} emissive={index === 0 ? color : "#000000"} emissiveIntensity={index === 0 ? 0.08 : 0} roughness={0.34} metalness={0.04} />
         </mesh>
       ))}
+      <mesh position={[0.39, 0.05, 0.052]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.022, 24]} />
+        <meshBasicMaterial color="#57d77b" transparent opacity={0.72} depthWrite={false} />
+      </mesh>
+      <mesh position={[0.33, 0.05, 0.052]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.016, 24]} />
+        <meshBasicMaterial color={isRealTableSkin ? "#f3df76" : "#e2b54b"} transparent opacity={0.5} depthWrite={false} />
+      </mesh>
     </group>
   );
 }

@@ -117,7 +117,7 @@ The current implementation supports:
 - Subtle felt wear overlay with low-opacity scuffs and discard-area nap marks
 - Felt guide-line overlay for wall lanes, center discard boundaries, and corner alignment ticks
 - Shallow table-matched discard mats under each player's river, with low rails around the 6-by-3 discard grid
-- Automatic-table hardware details: side control panels, corner service caps, molded rail grooves, and rail seam marks
+- Automatic-table hardware details: side control panels with display windows, status lights, screw heads, button recesses, corner service caps, molded rail grooves, and rail seam marks
 - Raised inner rubber rail / cushion ring around the felt so the table edge reads like a real automatic Mahjong table
 - Recessed rail cup holders / small storage wells on the table frame corners
 - Central automatic-table control disk with raised buttons, rounded 3D dice pips, dealer wind-position lights, transparent dice well cover, blue LED glow, and screw heads
@@ -446,7 +446,7 @@ Completed:
 - Subtle felt wear overlay with low-opacity scuffs and discard-area nap marks
 - Felt guide-line overlay for wall lanes, center discard boundaries, and corner alignment ticks
 - Shallow table-matched discard mats under each player's river, with low rails around the 6-by-3 discard grid
-- Automatic-table hardware details: side control panels, corner service caps, molded rail grooves, and rail seam marks
+- Automatic-table hardware details: side control panels with display windows, status lights, screw heads, button recesses, corner service caps, molded rail grooves, and rail seam marks
 - Raised inner rubber rail / cushion ring around the felt so the table edge reads like a real automatic Mahjong table
 - Recessed rail cup holders / small storage wells on the table frame corners
 - Central automatic-table control disk with raised buttons, rounded 3D dice pips, dealer wind-position lights, transparent dice well cover, blue LED glow, and screw heads

@@ -1,11 +1,23 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { CanvasTexture, DoubleSide, RepeatWrapping, SRGBColorSpace, Vector3, type Group, type Mesh, type MeshBasicMaterial } from "three";
+import { createContext, memo, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  ACESFilmicToneMapping,
+  CanvasTexture,
+  DoubleSide,
+  PCFSoftShadowMap,
+  SRGBColorSpace,
+  Vector2,
+  Vector3,
+  type Group,
+  type Mesh,
+  type MeshBasicMaterial,
+} from "three";
 import { OrbitControls as OrbitControlsImpl } from "three/examples/jsm/controls/OrbitControls.js";
 import { seatConfig, TILE_DEPTH, TILE_HEIGHT, TILE_WIDTH, type Vec3 } from "../../demoData/seatLayout";
 import type { ActionCueView, PlayerView, ResponseCueView, SettlementView, ViewTile } from "../../game/presentation";
 import type { Seat } from "../../game/types";
 import { SEAT_ORDER } from "../../game/tiles";
+import { useScenePbrAssets, type PbrMaterialMaps, type ScenePbrAssets } from "./pbrAssets";
 
 function addVec(base: Vec3, step: Vec3, index: number): Vec3 {
   return [base[0] + step[0] * index, base[1] + step[1] * index, base[2] + step[2] * index];
@@ -53,131 +65,23 @@ function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, wi
   ctx.closePath();
 }
 
-function seededNoise(index: number) {
-  const value = Math.sin(index * 12.9898) * 43758.5453;
-  return value - Math.floor(value);
+const ScenePbrContext = createContext<ScenePbrAssets | undefined>(undefined);
+
+function usePbrAssets() {
+  const assets = useContext(ScenePbrContext);
+  if (!assets) throw new Error("Scene PBR assets are not loaded.");
+  return assets;
 }
 
-function makeFeltTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d")!;
-
-  const gradient = ctx.createRadialGradient(256, 220, 40, 256, 256, 360);
-  gradient.addColorStop(0, "#287156");
-  gradient.addColorStop(0.55, "#1b5c46");
-  gradient.addColorStop(1, "#123d32");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  for (let index = 0; index < 1800; index += 1) {
-    const x = seededNoise(index) * canvas.width;
-    const y = seededNoise(index + 91) * canvas.height;
-    const length = 8 + seededNoise(index + 17) * 22;
-    const angle = -0.4 + seededNoise(index + 37) * 0.8;
-    const alpha = 0.035 + seededNoise(index + 53) * 0.055;
-    ctx.strokeStyle = `rgba(244, 236, 197, ${alpha})`;
-    ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length);
-    ctx.stroke();
-  }
-
-  for (let index = 0; index < 420; index += 1) {
-    const radius = 0.4 + seededNoise(index + 171) * 1.6;
-    ctx.fillStyle = `rgba(0, 0, 0, ${0.03 + seededNoise(index + 29) * 0.05})`;
-    ctx.beginPath();
-    ctx.arc(seededNoise(index + 11) * canvas.width, seededNoise(index + 73) * canvas.height, radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.wrapS = RepeatWrapping;
-  texture.wrapT = RepeatWrapping;
-  texture.repeat.set(3.2, 2.6);
-  texture.anisotropy = 8;
-  return texture;
+function ScenePbrProvider({ children }: { children: ReactNode }) {
+  const assets = useScenePbrAssets();
+  return <ScenePbrContext.Provider value={assets}>{children}</ScenePbrContext.Provider>;
 }
 
-function makeWoodTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d")!;
-
-  const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  gradient.addColorStop(0, "#7b472b");
-  gradient.addColorStop(0.44, "#4f2b1e");
-  gradient.addColorStop(1, "#8a4f2c");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  for (let y = 0; y < canvas.height; y += 4) {
-    const wobble = Math.sin(y * 0.045) * 18;
-    ctx.strokeStyle = `rgba(28, 12, 6, ${0.16 + (y % 24) / 180})`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let x = 0; x <= canvas.width; x += 14) {
-      const grainY = y + Math.sin((x + wobble) * 0.025) * 8 + Math.sin(x * 0.08 + y * 0.02) * 2;
-      if (x === 0) ctx.moveTo(x, grainY);
-      else ctx.lineTo(x, grainY);
-    }
-    ctx.stroke();
-  }
-
-  for (let index = 0; index < 42; index += 1) {
-    const x = seededNoise(index + 201) * canvas.width;
-    const y = seededNoise(index + 303) * canvas.height;
-    ctx.strokeStyle = "rgba(20, 8, 4, 0.22)";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.ellipse(x, y, 16 + seededNoise(index) * 34, 4 + seededNoise(index + 4) * 9, seededNoise(index + 9) * Math.PI, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.wrapS = RepeatWrapping;
-  texture.wrapT = RepeatWrapping;
-  texture.repeat.set(2.4, 1.2);
-  texture.anisotropy = 8;
-  return texture;
-}
-
-function makeBrushedGoldTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 384;
-  canvas.height = 128;
-  const ctx = canvas.getContext("2d")!;
-
-  const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-  gradient.addColorStop(0, "#7c5317");
-  gradient.addColorStop(0.24, "#e2b84d");
-  gradient.addColorStop(0.5, "#fff0a6");
-  gradient.addColorStop(0.78, "#b27a20");
-  gradient.addColorStop(1, "#5e3a0c");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  for (let y = 0; y < canvas.height; y += 3) {
-    ctx.strokeStyle = `rgba(255, 255, 255, ${0.05 + (y % 15) / 220})`;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(canvas.width, y + Math.sin(y * 0.14) * 2);
-    ctx.stroke();
-  }
-
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.wrapS = RepeatWrapping;
-  texture.wrapT = RepeatWrapping;
-  texture.repeat.set(2, 1);
-  texture.anisotropy = 8;
-  return texture;
-}
+const TILE_BACK_NORMAL_SCALE = new Vector2(0.16, 0.16);
+const WOOD_NORMAL_SCALE = new Vector2(0.18, 0.18);
+const TABLE_WOOD_NORMAL_SCALE = new Vector2(0.16, 0.16);
+const FELT_NORMAL_SCALE = new Vector2(0.09, 0.09);
 
 function makeTileTexture(label: string, faceUp: boolean, kind: ViewTile["kind"] = "normal") {
   const canvas = document.createElement("canvas");
@@ -612,6 +516,7 @@ const TileMesh = memo(function TileMesh({
   selected?: boolean;
   onTileClick?: (tileId: string) => void;
 }) {
+  const pbr = usePbrAssets();
   const groupRef = useRef<Group>(null);
   const cueMaterialRef = useRef<MeshBasicMaterial>(null);
   const standingYOffset = posture === "standing" ? (TILE_DEPTH - TILE_HEIGHT) / 2 : 0;
@@ -620,7 +525,7 @@ const TileMesh = memo(function TileMesh({
   const targetPositionRef = useRef(new Vector3(position[0], initialY, position[2]));
   const animatedScaleRef = useRef(scale * 0.92);
   const [hovered, setHovered] = useState(false);
-  const texture = useMemo(() => makeTileTexture(tile.label, faceUp, tile.kind), [faceUp, tile.kind, tile.label]);
+  const texture = useMemo(() => (faceUp ? makeTileTexture(tile.label, true, tile.kind) : undefined), [faceUp, tile.kind, tile.label]);
   const isStanding = posture === "standing";
   const baseColor = faceUp
     ? tile.kind === "gold"
@@ -632,6 +537,10 @@ const TileMesh = memo(function TileMesh({
   const lifted = selected ? 0.22 : interactive && hovered ? 0.12 : 0;
   const visualScale = interactive && hovered ? scale * 1.035 : scale;
   const facePlaneSize: [number, number] = faceUp ? [TILE_WIDTH * 0.82, TILE_DEPTH * 0.84] : [TILE_WIDTH * 0.94, TILE_DEPTH * 0.94];
+
+  useEffect(() => {
+    return () => texture?.dispose();
+  }, [texture]);
 
   useFrame(({ clock }, delta) => {
     const positionEase = Math.min(1, delta * 9);
@@ -716,7 +625,20 @@ const TileMesh = memo(function TileMesh({
         rotation={isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}
       >
         <planeGeometry args={facePlaneSize} />
-        <meshBasicMaterial map={texture} transparent opacity={dimmed ? 0.72 : 1} />
+        {faceUp ? (
+          <meshBasicMaterial map={texture} transparent opacity={dimmed ? 0.72 : 1} />
+        ) : (
+          <meshStandardMaterial
+            map={pbr.tileBack.map}
+            normalMap={pbr.tileBack.normalMap}
+            roughnessMap={pbr.tileBack.roughnessMap}
+            roughness={0.72}
+            metalness={0.02}
+            normalScale={TILE_BACK_NORMAL_SCALE}
+            transparent
+            opacity={dimmed ? 0.72 : 1}
+          />
+        )}
       </mesh>
       {tile.kind === "gold" && (
         <mesh
@@ -990,40 +912,72 @@ function WallSegment({ side, wallCount }: { side: Seat; wallCount: number }) {
   );
 }
 
-function TableRim({ woodTexture, goldTexture }: { woodTexture: CanvasTexture; goldTexture: CanvasTexture }) {
+function TableRim({ wood, gold }: { wood: PbrMaterialMaps; gold: PbrMaterialMaps }) {
   return (
     <>
       <mesh position={[0, 0.12, 3.77]} castShadow receiveShadow>
         <boxGeometry args={[9.7, 0.26, 0.24]} />
-        <meshStandardMaterial map={woodTexture} color="#704021" roughness={0.48} metalness={0.04} />
+        <meshStandardMaterial
+          map={wood.map}
+          normalMap={wood.normalMap}
+          roughnessMap={wood.roughnessMap}
+          color="#704021"
+          roughness={0.46}
+          metalness={0.04}
+          normalScale={WOOD_NORMAL_SCALE}
+        />
       </mesh>
       <mesh position={[0, 0.12, -3.77]} castShadow receiveShadow>
         <boxGeometry args={[9.7, 0.26, 0.24]} />
-        <meshStandardMaterial map={woodTexture} color="#704021" roughness={0.48} metalness={0.04} />
+        <meshStandardMaterial
+          map={wood.map}
+          normalMap={wood.normalMap}
+          roughnessMap={wood.roughnessMap}
+          color="#704021"
+          roughness={0.46}
+          metalness={0.04}
+          normalScale={WOOD_NORMAL_SCALE}
+        />
       </mesh>
       <mesh position={[4.86, 0.12, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.24, 0.26, 7.75]} />
-        <meshStandardMaterial map={woodTexture} color="#704021" roughness={0.48} metalness={0.04} />
+        <meshStandardMaterial
+          map={wood.map}
+          normalMap={wood.normalMap}
+          roughnessMap={wood.roughnessMap}
+          color="#704021"
+          roughness={0.46}
+          metalness={0.04}
+          normalScale={WOOD_NORMAL_SCALE}
+        />
       </mesh>
       <mesh position={[-4.86, 0.12, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.24, 0.26, 7.75]} />
-        <meshStandardMaterial map={woodTexture} color="#704021" roughness={0.48} metalness={0.04} />
+        <meshStandardMaterial
+          map={wood.map}
+          normalMap={wood.normalMap}
+          roughnessMap={wood.roughnessMap}
+          color="#704021"
+          roughness={0.46}
+          metalness={0.04}
+          normalScale={WOOD_NORMAL_SCALE}
+        />
       </mesh>
       <mesh position={[0, 0.28, 3.61]} castShadow>
         <boxGeometry args={[9.35, 0.055, 0.07]} />
-        <meshStandardMaterial map={goldTexture} color="#d6a63b" roughness={0.24} metalness={0.72} />
+        <meshStandardMaterial map={gold.map} roughnessMap={gold.roughnessMap} color="#d6a63b" roughness={0.22} metalness={0.82} />
       </mesh>
       <mesh position={[0, 0.28, -3.61]} castShadow>
         <boxGeometry args={[9.35, 0.055, 0.07]} />
-        <meshStandardMaterial map={goldTexture} color="#d6a63b" roughness={0.24} metalness={0.72} />
+        <meshStandardMaterial map={gold.map} roughnessMap={gold.roughnessMap} color="#d6a63b" roughness={0.22} metalness={0.82} />
       </mesh>
       <mesh position={[4.66, 0.28, 0]} castShadow>
         <boxGeometry args={[0.07, 0.055, 7.15]} />
-        <meshStandardMaterial map={goldTexture} color="#d6a63b" roughness={0.24} metalness={0.72} />
+        <meshStandardMaterial map={gold.map} roughnessMap={gold.roughnessMap} color="#d6a63b" roughness={0.22} metalness={0.82} />
       </mesh>
       <mesh position={[-4.66, 0.28, 0]} castShadow>
         <boxGeometry args={[0.07, 0.055, 7.15]} />
-        <meshStandardMaterial map={goldTexture} color="#d6a63b" roughness={0.24} metalness={0.72} />
+        <meshStandardMaterial map={gold.map} roughnessMap={gold.roughnessMap} color="#d6a63b" roughness={0.22} metalness={0.82} />
       </mesh>
       {[
         [-4.66, 0.31, -3.61],
@@ -1033,7 +987,7 @@ function TableRim({ woodTexture, goldTexture }: { woodTexture: CanvasTexture; go
       ].map((position, index) => (
         <mesh key={`corner-cap-${index}`} position={position as Vec3} castShadow>
           <cylinderGeometry args={[0.16, 0.16, 0.06, 32]} />
-          <meshStandardMaterial map={goldTexture} color="#e6bd55" roughness={0.22} metalness={0.78} />
+          <meshStandardMaterial map={gold.map} roughnessMap={gold.roughnessMap} color="#e6bd55" roughness={0.2} metalness={0.84} />
         </mesh>
       ))}
     </>
@@ -1041,25 +995,39 @@ function TableRim({ woodTexture, goldTexture }: { woodTexture: CanvasTexture; go
 }
 
 function TexturedTable() {
-  const feltTexture = useMemo(() => makeFeltTexture(), []);
-  const woodTexture = useMemo(() => makeWoodTexture(), []);
-  const goldTexture = useMemo(() => makeBrushedGoldTexture(), []);
+  const pbr = usePbrAssets();
 
   return (
     <>
       <mesh position={[0, -0.16, 0]} receiveShadow castShadow>
         <boxGeometry args={[9.85, 0.26, 8.05]} />
-        <meshStandardMaterial map={woodTexture} color="#5f351f" roughness={0.5} metalness={0.03} />
+        <meshStandardMaterial
+          map={pbr.wood.map}
+          normalMap={pbr.wood.normalMap}
+          roughnessMap={pbr.wood.roughnessMap}
+          color="#5f351f"
+          roughness={0.48}
+          metalness={0.03}
+          normalScale={TABLE_WOOD_NORMAL_SCALE}
+        />
       </mesh>
       <mesh position={[0, 0.02, 0]} receiveShadow>
         <boxGeometry args={[8.98, 0.1, 7.25]} />
-        <meshStandardMaterial map={feltTexture} color="#1e664e" roughness={0.94} metalness={0.01} />
+        <meshStandardMaterial
+          map={pbr.felt.map}
+          normalMap={pbr.felt.normalMap}
+          roughnessMap={pbr.felt.roughnessMap}
+          color="#1e664e"
+          roughness={0.94}
+          metalness={0.01}
+          normalScale={FELT_NORMAL_SCALE}
+        />
       </mesh>
       <mesh position={[0, 0.084, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[1.24, 1.31, 96]} />
         <meshBasicMaterial color="#dfc26f" transparent opacity={0.28} />
       </mesh>
-      <TableRim woodTexture={woodTexture} goldTexture={goldTexture} />
+      <TableRim wood={pbr.wood} gold={pbr.gold} />
     </>
   );
 }
@@ -1180,40 +1148,76 @@ export function MahjongScene({
   onClearTileSelection?: () => void;
 }) {
   return (
-    <Canvas shadows camera={{ position: [0, 6.8, 7.3], fov: 43 }} onPointerMissed={onClearTileSelection}>
+    <Canvas
+      shadows
+      dpr={[1, 2]}
+      camera={{ position: [0, 6.8, 7.3], fov: 43 }}
+      onPointerMissed={onClearTileSelection}
+      onCreated={({ gl }) => {
+        gl.shadowMap.type = PCFSoftShadowMap;
+        gl.toneMapping = ACESFilmicToneMapping;
+        gl.toneMappingExposure = 0.96;
+      }}
+    >
       <color attach="background" args={["#101915"]} />
       <fog attach="fog" args={["#101915", 8, 18]} />
-      <ambientLight intensity={0.46} />
-      <hemisphereLight args={["#f6e2ad", "#0b1814", 0.45]} />
-      <spotLight position={[0, 7.2, 3.1]} angle={0.58} penumbra={0.48} intensity={3.8} castShadow shadow-mapSize={[2048, 2048]} />
-      <directionalLight position={[3.8, 6.8, 4.2]} intensity={1.35} castShadow shadow-mapSize={[2048, 2048]} />
-      <TexturedTable />
-      <DealerToken />
-      <ActiveSeatMarker seat={activeSeat} />
-      <ActionTrailCue actionCue={actionCue} latestLogId={latestLogId} />
-      <ActionCue actionCue={actionCue} latestLogId={latestLogId} />
-      <GoldRevealCue goldTile={goldTile} latestLog={latestLog} latestLogId={latestLogId} />
-      <SettlementCue settlement={settlement} />
-      <ResponseCue responseCue={settlement ? undefined : responseCue} />
-      {SEAT_ORDER.map((seat) => (
-        <PlayerAreas
-          key={seat}
-          player={players[seat]}
-          activeSeat={activeSeat}
-          revealRobots={revealRobots}
-          playableTileIds={playableTileIds}
-          selectedTileId={selectedTileId}
-          onTileClick={onTileClick}
-        />
-      ))}
-      {SEAT_ORDER.map((seat) => (
-        <WallSegment key={`wall-${seat}`} side={seat} wallCount={wallCount} />
-      ))}
-      <mesh position={[0, -0.22, 0]} receiveShadow>
-        <planeGeometry args={[14, 12]} />
-        <shadowMaterial opacity={0.28} />
-      </mesh>
-      <CameraControls />
+      <ambientLight intensity={0.25} />
+      <hemisphereLight args={["#ffe6b0", "#071411", 0.34]} />
+      <spotLight
+        position={[0, 7.4, 2.25]}
+        angle={0.58}
+        penumbra={0.62}
+        intensity={4.7}
+        distance={12}
+        decay={1.15}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.00018}
+        shadow-normalBias={0.018}
+      />
+      <directionalLight
+        position={[3.8, 6.8, 4.2]}
+        intensity={0.72}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-6}
+        shadow-camera-right={6}
+        shadow-camera-top={5}
+        shadow-camera-bottom={-5}
+        shadow-bias={-0.00022}
+        shadow-normalBias={0.02}
+      />
+      <pointLight position={[-4.2, 1.2, -3.2]} color="#a86b2c" intensity={0.38} distance={5.5} />
+      <pointLight position={[4.3, 1.1, 3.4]} color="#f0c06a" intensity={0.28} distance={5.5} />
+      <ScenePbrProvider>
+        <TexturedTable />
+        <DealerToken />
+        <ActiveSeatMarker seat={activeSeat} />
+        <ActionTrailCue actionCue={actionCue} latestLogId={latestLogId} />
+        <ActionCue actionCue={actionCue} latestLogId={latestLogId} />
+        <GoldRevealCue goldTile={goldTile} latestLog={latestLog} latestLogId={latestLogId} />
+        <SettlementCue settlement={settlement} />
+        <ResponseCue responseCue={settlement ? undefined : responseCue} />
+        {SEAT_ORDER.map((seat) => (
+          <PlayerAreas
+            key={seat}
+            player={players[seat]}
+            activeSeat={activeSeat}
+            revealRobots={revealRobots}
+            playableTileIds={playableTileIds}
+            selectedTileId={selectedTileId}
+            onTileClick={onTileClick}
+          />
+        ))}
+        {SEAT_ORDER.map((seat) => (
+          <WallSegment key={`wall-${seat}`} side={seat} wallCount={wallCount} />
+        ))}
+        <mesh position={[0, -0.22, 0]} receiveShadow>
+          <planeGeometry args={[14, 12]} />
+          <shadowMaterial opacity={0.34} />
+        </mesh>
+        <CameraControls />
+      </ScenePbrProvider>
     </Canvas>
   );
 }

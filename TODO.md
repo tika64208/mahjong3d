@@ -20,12 +20,12 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
   - Dealer / wind marker
   - Tile wall accessories
 - Add Blender-based asset workflow.
-- Replace the current procedural PBR-style materials with authored GLB/PBR assets.
+- Replace the current static PBR-style texture maps with authored GLB/PBR assets.
 - Add tile face textures with higher fidelity.
-- Add tile back texture with carved or embossed detail.
-- Add higher fidelity wood, gold trim, and fabric materials.
-- Tune focused table lighting after final assets are in place.
-- Improve shadows under tiles, walls, and meld areas.
+- Replace the flat tile-back texture plane with carved or embossed GLB detail.
+- Further refine wood, gold trim, and fabric materials from authored assets.
+- Retune focused table lighting after final GLB assets are in place.
+- Continue improving shadows under tiles, walls, and meld areas.
 - Tune camera angle to feel closer to a real tabletop game.
 
 ### Interaction And Animation Improvements
@@ -91,6 +91,8 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The 3D scene shows a temporary responding discard tile in the discarder river slot until the response resolves.
 - The 3D scene shows a dedicated gold-reveal cue instead of the generic action cue when 翻金 happens.
 - The 3D scene shows a persistent settlement cue for Hu and wall-draw outcomes.
+- The 3D table now uses static PBR-style texture maps for felt, wood, brushed gold trim, and hidden tile backs.
+- The 3D renderer now uses ACES tone mapping, PCF soft shadows, and tuned table lights.
 - The in-HUD scenario switcher includes a deterministic Peng flow demo.
 - The in-HUD scenario switcher includes a deterministic open-Kong scoring demo.
 - The in-HUD scenario switcher includes a deterministic seven-pairs Hu settlement demo.

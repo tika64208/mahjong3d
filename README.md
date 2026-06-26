@@ -103,7 +103,7 @@ The current implementation supports:
 - Basic 3D tile drop-in and position-smoothing animation when tile zones change
 - Debug reveal toggle for robot private hands and concealed Kongs
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
-- Procedural table felt, wood grain, brushed gold trim, and focused table lighting
+- Static PBR-style table felt, wood grain, brushed gold trim, hidden tile-back maps, and focused table lighting
 
 Full Longyan scoring and some rule-preset edge cases are still in progress.
 
@@ -343,7 +343,7 @@ Completed:
 - `SPEC.md`
 - `ARCHITECTURE.md`
 - Initial 3D UI demo
-- Procedural table material and lighting pass
+- Static PBR-style table material and lighting pass
 - Rules engine skeleton
 - Basic Hu detection
 - Pattern-tagged standard and seven-pairs Hu settlement
@@ -400,6 +400,8 @@ Completed:
 - Animated current-player table focus ring
 - Animated 3D action cue for major game actions
 - Basic 3D tile drop-in and position-smoothing animation
+- Static PBR-style texture maps for table felt, wood, brushed gold trim, and hidden tile backs
+- ACES tone mapping and PCF soft-shadow tuning for the 3D table
 - Debug reveal toggle for robot private hands and concealed Kongs
 - README
 - Screenshot

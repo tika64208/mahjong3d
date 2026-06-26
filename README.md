@@ -59,6 +59,7 @@ The current implementation supports:
 - Rob-kong Hu response after added Kong
 - MVP Kong scoring for open Kong, concealed Kong, and added Kong
 - Human response popup with countdown auto-pass
+- 3D tabletop response cue for discard, rob-kong, and opening special-win response windows
 - Click-selectable 3D hand tiles for human discard
 - HUD discard button confirms the selected 3D hand tile instead of defaulting to the first tile
 - HUD discard hint for selected 3D hand tiles
@@ -343,6 +344,7 @@ Completed:
 - Discard response window
 - Hu / open-Kong / Peng priority arbitration for discard responses
 - Human response popup with countdown
+- 3D tabletop response cue for current responder, response source, and response tile
 - Basic Peng, open Kong, concealed Kong, and added Kong actions
 - 3D hand selection as the human discard source, with the HUD discard action acting as confirmation
 - HUD discard hint for selected 3D hand tiles

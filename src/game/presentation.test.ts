@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { reduceGame } from "./engine";
 import { toGameView } from "./presentation";
-import { createEastSevenPairsDemoGame, createWallDrawDemoGame } from "./scenarios";
+import { createEastQiangJinDemoGame, createEastResponseDemoGame, createEastRobKongDemoGame, createEastSevenPairsDemoGame, createWallDrawDemoGame } from "./scenarios";
 
 describe("presentation view model", () => {
   it("keeps private robot hands hidden before settlement", () => {
@@ -31,5 +31,45 @@ describe("presentation view model", () => {
     expect(view.revealHands).toBe(true);
     expect(view.settlement).toMatchObject({ type: "draw", winner: undefined, winnerLabel: undefined });
     expect(view.settlement?.summary).toContain("流局");
+  });
+
+  it("exposes discard response details for the 3D response cue", () => {
+    const view = toGameView(createEastResponseDemoGame());
+
+    expect(view.responseCue).toMatchObject({
+      responder: "east",
+      responderLabel: "东家",
+      title: "东家响应",
+      accent: "kong",
+      tile: { label: "五万" },
+    });
+    expect(view.responseCue?.detail).toContain("南家打出 五万");
+    expect(view.responseCue?.detail).toContain("公杠 / 碰 / 过");
+  });
+
+  it("exposes opening special-win details for the 3D response cue", () => {
+    const view = toGameView(createEastQiangJinDemoGame());
+
+    expect(view.responseCue).toMatchObject({
+      responder: "east",
+      responderLabel: "东家",
+      title: "抢金响应",
+      detail: "东家 可胡 / 过",
+      accent: "special",
+    });
+    expect(view.responseCue?.tile).toBeUndefined();
+  });
+
+  it("exposes rob-kong response details for the 3D response cue", () => {
+    const view = toGameView(createEastRobKongDemoGame());
+
+    expect(view.responseCue).toMatchObject({
+      responder: "east",
+      title: "东家响应",
+      accent: "win",
+      tile: { label: "五万" },
+    });
+    expect(view.responseCue?.detail).toContain("南家补杠 五万");
+    expect(view.responseCue?.detail).toContain("胡 / 过");
   });
 });

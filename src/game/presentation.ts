@@ -36,6 +36,7 @@ export type GameView = {
   players: Record<Seat, PlayerView>;
   logs: string[];
   settlement?: SettlementView;
+  responseCue?: ResponseCueView;
 };
 
 export type SettlementView = {
@@ -54,6 +55,15 @@ export type SettlementView = {
   }[];
 };
 
+export type ResponseCueView = {
+  responder: Seat;
+  responderLabel: string;
+  title: string;
+  detail: string;
+  tile?: ViewTile;
+  accent: "win" | "kong" | "peng" | "special";
+};
+
 export function toGameView(state: GameState): GameView {
   const players = Object.fromEntries(SEAT_ORDER.map((seat) => [seat, toPlayerView(state.players[seat], state)])) as Record<Seat, PlayerView>;
   return {
@@ -68,6 +78,7 @@ export function toGameView(state: GameState): GameView {
     players,
     logs: state.logs.map((entry) => entry.text),
     settlement: toSettlementView(state),
+    responseCue: toResponseCueView(state),
   };
 }
 
@@ -88,6 +99,48 @@ function toSettlementView(state: GameState): SettlementView | undefined {
       score: state.players[delta.seat].score,
     })),
   };
+}
+
+function toResponseCueView(state: GameState): ResponseCueView | undefined {
+  if (state.phase !== "discardResponse") return undefined;
+
+  const specialWin = state.pendingSpecialWins?.[0];
+  if (specialWin) {
+    const title = specialWin.winType === "threeGold" ? "三金倒响应" : "抢金响应";
+    return {
+      responder: specialWin.seat,
+      responderLabel: seatLabel(specialWin.seat),
+      title,
+      detail: `${seatLabel(specialWin.seat)} 可胡 / 过`,
+      accent: "special",
+    };
+  }
+
+  const response = state.pendingResponses[0];
+  if (!response) return undefined;
+
+  const responseTile = state.pendingAddedKong?.tile ?? state.lastDiscard?.tile;
+  const sourceLabel = state.pendingAddedKong
+    ? `${seatLabel(state.pendingAddedKong.seat)}补杠`
+    : state.lastDiscard
+      ? `${seatLabel(state.lastDiscard.fromSeat)}打出`
+      : "等待响应";
+  const actions = response.actions.map(responseActionLabel).join(" / ");
+
+  return {
+    responder: response.seat,
+    responderLabel: seatLabel(response.seat),
+    title: `${seatLabel(response.seat)}响应`,
+    detail: `${sourceLabel}${responseTile ? ` ${tileLabel(responseTile)}` : ""} · ${actions} / 过`,
+    tile: responseTile ? toViewTile(responseTile, state.goldTile) : undefined,
+    accent: response.actions.includes("hu") ? "win" : response.actions.includes("openKong") ? "kong" : "peng",
+  };
+}
+
+function responseActionLabel(action: "hu" | "peng" | "openKong"): string {
+  if (action === "hu") return "胡";
+  if (action === "openKong") return "公杠";
+  return "碰";
 }
 
 function toPlayerView(player: PlayerState, state: GameState): PlayerView {

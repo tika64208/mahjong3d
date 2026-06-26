@@ -3,7 +3,7 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { CanvasTexture, DoubleSide, RepeatWrapping, SRGBColorSpace, Vector3, type Group, type Mesh, type MeshBasicMaterial } from "three";
 import { OrbitControls as OrbitControlsImpl } from "three/examples/jsm/controls/OrbitControls.js";
 import { seatConfig, TILE_DEPTH, TILE_HEIGHT, TILE_WIDTH, type Vec3 } from "../../demoData/seatLayout";
-import type { PlayerView, SettlementView, ViewTile } from "../../game/presentation";
+import type { PlayerView, ResponseCueView, SettlementView, ViewTile } from "../../game/presentation";
 import type { Seat } from "../../game/types";
 import { SEAT_ORDER } from "../../game/tiles";
 
@@ -283,6 +283,35 @@ function makeLabelTexture(text: string, accent = "#f6e8b8") {
   return texture;
 }
 
+function makeResponseLabelTexture(title: string, detail: string, accent = "#f6e8b8") {
+  const canvas = document.createElement("canvas");
+  canvas.width = 640;
+  canvas.height = 200;
+  const ctx = canvas.getContext("2d")!;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "rgba(15, 32, 28, 0.84)";
+  drawRoundedRect(ctx, 20, 22, 600, 156, 28);
+  ctx.fill();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 6;
+  drawRoundedRect(ctx, 20, 22, 600, 156, 28);
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#fff7df";
+  ctx.font = '800 58px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText(title, 320, 78);
+  ctx.fillStyle = "#e8dbc1";
+  ctx.font = '600 32px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText(detail, 320, 130, 548);
+
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
 function actionCueFromLog(log?: string): { label: string; accent: string } | undefined {
   if (!log) return undefined;
   if (log.includes("胡") || log.includes("三金倒") || log.includes("抢金")) return { label: "胡", accent: "#ffe37d" };
@@ -445,6 +474,76 @@ function SettlementCue({ settlement }: { settlement?: SettlementView }) {
       <mesh position={[0, 0, 0.006]}>
         <planeGeometry args={[1.64, 0.48]} />
         <meshBasicMaterial ref={plaqueRef} map={texture} transparent opacity={0.96} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+function responseAccentColor(accent: ResponseCueView["accent"]) {
+  if (accent === "win" || accent === "special") return "#ffe37d";
+  if (accent === "kong") return "#f1c45f";
+  return "#87e5bd";
+}
+
+function ResponseCue({ responseCue }: { responseCue?: ResponseCueView }) {
+  const groupRef = useRef<Group>(null);
+  const labelRef = useRef<MeshBasicMaterial>(null);
+  const ringRef = useRef<MeshBasicMaterial>(null);
+  const accent = responseCue ? responseAccentColor(responseCue.accent) : "#f6e8b8";
+  const labelTexture = useMemo(
+    () => (responseCue ? makeResponseLabelTexture(responseCue.title, responseCue.detail, accent) : undefined),
+    [accent, responseCue?.detail, responseCue?.title],
+  );
+  const tileTexture = useMemo(
+    () => (responseCue?.tile ? makeTileTexture(responseCue.tile.label, true, responseCue.tile.kind) : undefined),
+    [responseCue?.tile?.id, responseCue?.tile?.kind, responseCue?.tile?.label],
+  );
+
+  useEffect(() => {
+    return () => {
+      labelTexture?.dispose();
+      tileTexture?.dispose();
+    };
+  }, [labelTexture, tileTexture]);
+
+  useFrame(({ clock }) => {
+    if (!responseCue) return;
+    const pulse = (Math.sin(clock.elapsedTime * 3.2) + 1) / 2;
+    if (groupRef.current) {
+      groupRef.current.position.y = 0.3 + pulse * 0.025;
+      groupRef.current.scale.setScalar(0.98 + pulse * 0.025);
+    }
+    if (labelRef.current) labelRef.current.opacity = 0.88 + pulse * 0.08;
+    if (ringRef.current) ringRef.current.opacity = 0.22 + pulse * 0.18;
+  });
+
+  if (!responseCue || !labelTexture) return null;
+
+  return (
+    <group ref={groupRef} position={[0, 0.3, -0.92]}>
+      <mesh position={[0, -0.014, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.94, 1.1, 96]} />
+        <meshBasicMaterial ref={ringRef} color={accent} transparent opacity={0.3} side={DoubleSide} depthWrite={false} />
+      </mesh>
+      {responseCue.tile && tileTexture && (
+        <group position={[-0.92, 0.005, 0]}>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={[TILE_WIDTH * 0.92, TILE_HEIGHT * 0.92, TILE_DEPTH * 0.92]} />
+            <meshStandardMaterial
+              color={responseCue.tile.kind === "gold" ? "#f5d77b" : responseCue.tile.kind === "flower" ? "#f6e4ad" : "#efe2c6"}
+              roughness={0.58}
+              metalness={0.03}
+            />
+          </mesh>
+          <mesh position={[0, TILE_HEIGHT / 2 + 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[TILE_WIDTH * 0.74, TILE_DEPTH * 0.76]} />
+            <meshBasicMaterial map={tileTexture} transparent />
+          </mesh>
+        </group>
+      )}
+      <mesh position={[0.28, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[1.72, 0.54]} />
+        <meshBasicMaterial ref={labelRef} map={labelTexture} transparent opacity={0.94} depthWrite={false} />
       </mesh>
     </group>
   );
@@ -987,6 +1086,7 @@ export function MahjongScene({
   revealRobots,
   goldTile,
   settlement,
+  responseCue,
   wallCount,
   latestLog,
   latestLogId,
@@ -1000,6 +1100,7 @@ export function MahjongScene({
   revealRobots: boolean;
   goldTile?: ViewTile;
   settlement?: SettlementView;
+  responseCue?: ResponseCueView;
   wallCount: number;
   latestLog?: string;
   latestLogId?: number;
@@ -1022,6 +1123,7 @@ export function MahjongScene({
       <ActionCue latestLog={latestLog} latestLogId={latestLogId} />
       <GoldRevealCue goldTile={goldTile} latestLog={latestLog} latestLogId={latestLogId} />
       <SettlementCue settlement={settlement} />
+      <ResponseCue responseCue={settlement ? undefined : responseCue} />
       {SEAT_ORDER.map((seat) => (
         <PlayerAreas
           key={seat}

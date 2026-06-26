@@ -225,6 +225,7 @@ Completed:
 - Static deployment check script for GitLab Pages readiness.
 - Animated current-player focus ring rendered on the 3D table.
 - Animated 3D action cue for major game events.
+- Persistent 3D response cue for discard, rob-kong, and opening special-win response windows.
 - Dedicated 3D gold-reveal cue when the gold tile is flipped.
 - Persistent 3D settlement cue for Hu and wall-draw outcomes.
 - Basic 3D tile drop-in and position-smoothing animation for tile-zone changes.

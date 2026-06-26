@@ -348,6 +348,7 @@ export default function App() {
           revealRobots={revealPrivateTiles}
           goldTile={view.goldTile}
           settlement={view.settlement}
+          responseCue={view.responseCue}
           wallCount={view.wallCount}
           latestLog={view.logs[0]}
           latestLogId={gameState.logs[0]?.id}

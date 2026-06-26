@@ -11,6 +11,7 @@ import {
 } from "./game/engine";
 import { toGameView } from "./game/presentation";
 import {
+  createEastQiangJinDemoGame,
   createEastResponseDemoGame,
   createEastRobKongDemoGame,
   createEastSelfHuDemoGame,
@@ -35,6 +36,7 @@ const demoScenarios = [
   { id: "east-response", label: "响应" },
   { id: "east-self-hu", label: "自摸" },
   { id: "east-three-gold", label: "三金" },
+  { id: "east-qiang-jin", label: "抢金" },
   { id: "east-rob-kong", label: "抢杠" },
   { id: "wall-draw", label: "流局" },
 ] as const;
@@ -62,6 +64,9 @@ function createDemoGame(scenario: DemoScenarioId) {
   }
   if (scenario === "east-three-gold") {
     return createEastThreeGoldDemoGame();
+  }
+  if (scenario === "east-qiang-jin") {
+    return createEastQiangJinDemoGame();
   }
   if (scenario === "east-rob-kong") {
     return createEastRobKongDemoGame();
@@ -134,17 +139,20 @@ export default function App() {
     if (gameState.phase !== "discardResponse" || gameState.currentSeat !== "east" || gameState.players.east.hosted) return [];
     return legalActions.filter((action) => "seat" in action && action.seat === "east" && isResponseAction(action));
   }, [gameState.currentSeat, gameState.phase, gameState.players.east.hosted, legalActions]);
+  const pendingSpecialWin = gameState.pendingSpecialWins?.[0];
   const responseWindowKey =
     humanResponseActions.length > 0
-      ? `${gameState.currentSeat}-${gameState.pendingAddedKong?.tile.id ?? gameState.lastDiscard?.tile.id ?? "unknown"}-${gameState.pendingResponses
+      ? `${gameState.currentSeat}-${pendingSpecialWin?.winType ?? gameState.pendingAddedKong?.tile.id ?? gameState.lastDiscard?.tile.id ?? "unknown"}-${gameState.pendingResponses
           .map((response) => response.seat)
           .join("-")}`
       : "";
-  const responsePrompt = gameState.pendingAddedKong
-    ? `${seatLabel(gameState.pendingAddedKong.seat)}补杠 ${tileLabel(gameState.pendingAddedKong.tile)}`
-    : gameState.lastDiscard
-      ? `${seatLabel(gameState.lastDiscard.fromSeat)}打出 ${tileLabel(gameState.lastDiscard.tile)}`
-      : "等待响应";
+  const responsePrompt = pendingSpecialWin
+    ? `开局${pendingSpecialWin.winType === "threeGold" ? "三金倒" : "抢金"}`
+    : gameState.pendingAddedKong
+      ? `${seatLabel(gameState.pendingAddedKong.seat)}补杠 ${tileLabel(gameState.pendingAddedKong.tile)}`
+      : gameState.lastDiscard
+        ? `${seatLabel(gameState.lastDiscard.fromSeat)}打出 ${tileLabel(gameState.lastDiscard.tile)}`
+        : "等待响应";
 
   useEffect(() => {
     if (!running) return;

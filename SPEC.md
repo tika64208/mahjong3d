@@ -608,6 +608,7 @@ The MVP is acceptable when:
 
 - White dragon replacement edge cases
 - Three-gold instant win
+- Opening Qiang Jin instant win
 - Rob Kong
 - Seven pairs
 - Improved robot discard strategy
@@ -615,7 +616,6 @@ The MVP is acceptable when:
 
 ### Iteration 3
 
-- Qiang Jin
 - You Jin / Double You / Triple You
 - Follow-discard scoring
 - Advanced gold discard restrictions

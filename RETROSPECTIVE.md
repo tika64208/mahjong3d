@@ -22,8 +22,8 @@ The workflow so far:
 7. Split the app into rules, presentation, HUD, and 3D scene layers.
 8. Added a rules engine skeleton for deal, flower replacement, gold reveal, draw, and discard.
 9. Connected robot hosting and single-step controls to real game state.
-10. Added Hu detection, discard responses, Peng, open Kong, concealed Kong, added Kong, rob-kong, three-gold, MVP settlement, and next-round flow.
-11. Added deterministic scenarios for response windows, self-Hu, three-gold, rob-kong, and wall-draw settlement.
+10. Added Hu detection, discard responses, Peng, open Kong, concealed Kong, added Kong, rob-kong, three-gold, opening Qiang Jin, MVP settlement, and next-round flow.
+11. Added deterministic scenarios for response windows, self-Hu, three-gold, Qiang Jin, rob-kong, and wall-draw settlement.
 12. Added clickable 3D hand tiles, hover/selected affordances, response popup countdown, hosting controls, compact logs, and per-seat status badges.
 13. Added README, screenshots, Vitest coverage, Vite build optimization, and GitLab Pages CI configuration.
 14. Verified the local release path with `npm test`, `npm run build`, `npm run verify:static`, and browser screenshots.
@@ -88,5 +88,5 @@ This excludes the pending GitLab project creation, remote push, Pages/GitDocs pi
 - Create or connect the GitLab repository under `https://git.ringcentral.com/rc-ai-learning`.
 - Push the local repository and verify the GitLab Pages or GitDocs pipeline.
 - Replace the pending playable-link placeholder in `README.md` with the real deployed URL.
-- Complete advanced Longyan scoring, Qiang Jin, and You Jin variants.
+- Complete advanced Longyan scoring, Qiang Jin edge cases, and You Jin variants.
 - Replace procedural 3D assets with authored GLB/PBR assets and richer action animations if time allows.

@@ -2,7 +2,7 @@ export type Seat = "east" | "south" | "west" | "north";
 
 export type TileSuit = "wan" | "tong" | "tiao" | "wind" | "dragon" | "flower";
 
-export type WinType = "selfDraw" | "discard" | "robKong" | "threeGold";
+export type WinType = "selfDraw" | "discard" | "robKong" | "threeGold" | "qiangJin";
 
 export type TileZone =
   | "wall"
@@ -67,6 +67,11 @@ export type PendingAddedKong = {
   meldId: string;
 };
 
+export type PendingSpecialWin = {
+  seat: Seat;
+  winType: Extract<WinType, "threeGold" | "qiangJin">;
+};
+
 export type GameAction =
   | { type: "startRound" }
   | { type: "replaceFlower"; seat: Seat }
@@ -116,6 +121,7 @@ export type GameState = {
   };
   pendingAddedKong?: PendingAddedKong;
   pendingResponses: PendingResponse[];
+  pendingSpecialWins?: PendingSpecialWin[];
   goldIndicator?: Tile;
   goldTile?: Tile;
   winner?: Seat;

@@ -97,7 +97,7 @@ describe("rules engine state machine", () => {
 
   it("uses scripted walls for deterministic flower replacement scenarios", () => {
     const wall = scriptedWallWithEastOpeningFlower();
-    const state = advanceSystemUntilDecision(createGameFromWall(hosted, wall));
+    const state = passOpeningSpecialWins(advanceSystemUntilDecision(createGameFromWall(hosted, wall)));
 
     expect(state.players.east.flowers.map(tileLabel)).toContain("春");
     expect(state.phase).toBe("dealerDiscard");
@@ -380,6 +380,70 @@ describe("rules engine state machine", () => {
     expect(afterHu.players.north.score).toBe(86);
   });
 
+  it("opens an opening Qiang Jin window after gold reveal when taking gold completes a hand", () => {
+    const state = openingSpecialState({
+      goldCode: "red",
+      eastHand: ["1m", "4m", "7m", "2p", "5p", "8p", "1s", "4s", "7s", "east", "south", "west", "north", "white"],
+      southHand: ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "green"],
+    });
+
+    const afterReveal = reduceGame(state, { type: "revealGold" });
+
+    expect(afterReveal.phase).toBe("discardResponse");
+    expect(afterReveal.currentSeat).toBe("south");
+    expect(afterReveal.pendingSpecialWins).toEqual([{ seat: "south", winType: "qiangJin" }]);
+    expect(getLegalActions(afterReveal).map((action) => action.label)).toEqual(["胡", "过"]);
+    expect(chooseRobotAction(afterReveal, "south")).toEqual({ type: "hu", seat: "south" });
+
+    const afterHu = reduceGame(afterReveal, { type: "hu", seat: "south" });
+    expect(afterHu.phase).toBe("roundEnded");
+    expect(afterHu.winner).toBe("south");
+    expect(afterHu.winType).toBe("qiangJin");
+    expect(afterHu.settlement).toMatchObject({
+      type: "win",
+      winner: "south",
+      winType: "qiangJin",
+      basePoints: 5,
+      nextDealer: "south",
+      dealerContinues: false,
+    });
+    expect(afterHu.settlement?.summary).toContain("抢金");
+    expect(afterHu.players.east.score).toBe(115);
+    expect(afterHu.players.south.score).toBe(111);
+    expect(afterHu.players.west.score).toBe(99);
+    expect(afterHu.players.north.score).toBe(83);
+  });
+
+  it("continues to dealer discard when an opening Qiang Jin opportunity is passed", () => {
+    const state = openingSpecialState({
+      goldCode: "red",
+      eastHand: ["1m", "4m", "7m", "2p", "5p", "8p", "1s", "4s", "7s", "east", "south", "west", "north", "white"],
+      southHand: ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "green"],
+    });
+    const afterReveal = reduceGame(state, { type: "revealGold" });
+    const afterPass = reduceGame(afterReveal, { type: "pass", seat: "south" });
+
+    expect(afterPass.phase).toBe("dealerDiscard");
+    expect(afterPass.currentSeat).toBe("east");
+    expect(afterPass.pendingSpecialWins).toHaveLength(0);
+    expect(getLegalActions(afterPass).map((action) => action.label)).toEqual(["出牌"]);
+  });
+
+  it("prioritizes three-gold over opening Qiang Jin", () => {
+    const state = openingSpecialState({
+      goldCode: "red",
+      eastHand: ["red", "red", "red", "1m", "4m", "7m", "2p", "5p", "8p", "1s", "4s", "7s", "east", "south"],
+      southHand: ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "green"],
+    });
+
+    const afterReveal = reduceGame(state, { type: "revealGold" });
+
+    expect(afterReveal.phase).toBe("discardResponse");
+    expect(afterReveal.currentSeat).toBe("east");
+    expect(afterReveal.pendingSpecialWins).toEqual([{ seat: "east", winType: "threeGold" }]);
+    expect(getLegalActions(afterReveal).map((action) => action.label)).toEqual(["胡", "过"]);
+  });
+
   it("settles wall draw as dealer continuation with no score delta", () => {
     const state = {
       ...advanceSystemUntilDecision(createGame(hosted, 20260715)),
@@ -498,6 +562,55 @@ function robotDiscardScenario({
       north: { ...state.players.north, hand: [], drawnTile: undefined, melds: [], discards: discards.north, hosted: true },
     },
   };
+}
+
+function openingSpecialState({
+  goldCode,
+  eastHand,
+  southHand,
+  westHand = [],
+  northHand = [],
+}: {
+  goldCode: string;
+  eastHand: string[];
+  southHand: string[];
+  westHand?: string[];
+  northHand?: string[];
+}) {
+  const deck = createLongyanDeck();
+  const gold = takeTileByCode(deck, goldCode);
+  const eastTiles = eastHand.map((code) => takeTileByCode(deck, code));
+  const southTiles = southHand.map((code) => takeTileByCode(deck, code));
+  const westTiles = westHand.map((code) => takeTileByCode(deck, code));
+  const northTiles = northHand.map((code) => takeTileByCode(deck, code));
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+  return {
+    ...state,
+    phase: "goldReveal" as const,
+    currentSeat: "east" as const,
+    goldTile: undefined,
+    goldIndicator: undefined,
+    pendingResponses: [],
+    pendingSpecialWins: [],
+    lastDiscard: undefined,
+    wall: [gold],
+    players: {
+      ...state.players,
+      east: { ...state.players.east, hand: eastTiles, drawnTile: undefined, melds: [], discards: [] },
+      south: { ...state.players.south, hand: southTiles, drawnTile: undefined, melds: [], discards: [] },
+      west: { ...state.players.west, hand: westTiles, drawnTile: undefined, melds: [], discards: [] },
+      north: { ...state.players.north, hand: northTiles, drawnTile: undefined, melds: [], discards: [] },
+    },
+  };
+}
+
+function passOpeningSpecialWins(state: ReturnType<typeof createGame>): ReturnType<typeof createGame> {
+  let next = state;
+  for (let guard = 0; guard < 4 && next.pendingSpecialWins?.length; guard += 1) {
+    next = reduceGame(next, { type: "pass", seat: next.currentSeat });
+  }
+  return next;
 }
 
 function takeTileByCode(deck: Tile[], code: string): Tile {

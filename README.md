@@ -42,6 +42,7 @@ The current implementation supports:
 - Draw and discard loop
 - Basic standard-hand and seven-pairs Hu detection
 - Three-gold instant Hu
+- Opening Qiang Jin instant win
 - Self Hu and discard Hu state transitions
 - Discard response window for Hu / Peng / open Kong / Pass
 - Basic Peng, open Kong, concealed Kong, and added Kong claims
@@ -63,7 +64,7 @@ The current implementation supports:
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
 - Procedural table felt, wood grain, brushed gold trim, and focused table lighting
 
-Qiang Jin, You Jin variants, full Longyan scoring, and advanced settlement variants are still in progress.
+You Jin variants, full Longyan scoring, and advanced settlement variants are still in progress.
 
 ## Screenshot
 
@@ -78,6 +79,10 @@ Rob-kong response window:
 Three-gold settlement:
 
 ![Three-gold settlement demo](docs/screenshots/three-gold-settlement.png)
+
+Qiang Jin response window:
+
+![Qiang Jin response demo](docs/screenshots/qiang-jin-response.png)
 
 Wall-draw settlement:
 
@@ -111,7 +116,7 @@ Then open:
 http://localhost:5173/
 ```
 
-The right-side HUD includes an `演示场景` switcher for the normal round, response window, self-Hu, three-gold, rob-kong, and wall-draw demos.
+The right-side HUD includes an `演示场景` switcher for the normal round, response window, self-Hu, three-gold, Qiang Jin, rob-kong, and wall-draw demos.
 
 To open the deterministic response-window demo:
 
@@ -129,6 +134,12 @@ To open a deterministic three-gold instant Hu demo:
 
 ```text
 http://localhost:5173/?scenario=east-three-gold
+```
+
+To open a deterministic Qiang Jin response demo:
+
+```text
+http://localhost:5173/?scenario=east-qiang-jin
 ```
 
 To open a deterministic rob-kong response demo:
@@ -207,6 +218,7 @@ Completed:
 - Rules engine skeleton
 - Basic Hu detection
 - Three-gold instant Hu
+- Opening Qiang Jin instant win
 - Discard response window
 - Human response popup with countdown
 - Basic Peng, open Kong, concealed Kong, and added Kong actions
@@ -230,7 +242,7 @@ Completed:
 
 In progress:
 
-- Advanced Longyan Mahjong gold and scoring variants
+- You Jin / Double You / Triple You variants
 - Full Longyan scoring table and advanced settlement variants
 - Higher-quality 3D assets
 - Final deployment retrospective after GitLab Pages/GitDocs is live

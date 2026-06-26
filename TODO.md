@@ -62,7 +62,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 
 - Complete Longyan scoring table.
 - Advanced settlement variants beyond the MVP win/draw flow.
-- Qiang Jin.
+- Qiang Jin edge cases and exact final scoring confirmation.
 - You Jin / Double You / Triple You.
 - Further robot strategy: stronger defensive discard, deeper visible meld awareness, and optional passing on low-value Kong.
 
@@ -72,5 +72,5 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - `README.md`, `SPEC.md`, `ARCHITECTURE.md`, and `RETROSPECTIVE.md` exist.
 - `.gitlab-ci.yml` contains test, build, and Pages jobs.
 - `npm test`, `npm run build`, and `npm run verify:static` pass locally.
-- README screenshots exist for the main table, rob-kong response, three-gold settlement, and wall-draw settlement.
+- README screenshots exist for the main table, rob-kong response, three-gold settlement, Qiang Jin response, and wall-draw settlement.
 - No GitLab remote is configured yet, so the one-click playable link is still pending external repository creation and Pages/GitDocs deployment.

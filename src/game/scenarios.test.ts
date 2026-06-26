@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getLegalActions } from "./engine";
 import {
+  createEastQiangJinDemoGame,
   createEastResponseDemoGame,
   createEastRobKongDemoGame,
   createEastSelfHuDemoGame,
@@ -45,6 +46,17 @@ describe("deterministic demo scenarios", () => {
     expect(state.phase).toBe("discardResponse");
     expect(state.currentSeat).toBe("east");
     expect(state.pendingAddedKong?.seat).toBe("south");
+    expect(labels).toEqual(["胡", "过"]);
+  });
+
+  it("creates an East Qiang Jin scenario with a legal Hu choice", () => {
+    const state = createEastQiangJinDemoGame();
+    const labels = getLegalActions(state).map((action) => action.label);
+
+    expect(state.phase).toBe("discardResponse");
+    expect(state.currentSeat).toBe("east");
+    expect(state.pendingSpecialWins).toEqual([{ seat: "east", winType: "qiangJin" }]);
+    expect(state.goldTile?.honor).toBe("red");
     expect(labels).toEqual(["胡", "过"]);
   });
 

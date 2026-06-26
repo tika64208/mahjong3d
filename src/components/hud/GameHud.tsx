@@ -21,7 +21,7 @@ const hostedSpeedLabels = ["慢", "中", "快"] as const;
 type HostedSpeedLabel = (typeof hostedSpeedLabels)[number];
 
 function logChip(log: string): { label: string; kind: string } {
-  if (log.includes("胡") || log.includes("三金倒")) return { label: "胡", kind: "win" };
+  if (log.includes("胡") || log.includes("三金倒") || log.includes("抢金")) return { label: "胡", kind: "win" };
   if (log.includes("公杠") || log.includes("暗杠") || log.includes("补杠") || log.includes("抢杠")) return { label: "杠", kind: "kong" };
   if (log.includes("碰")) return { label: "碰", kind: "peng" };
   if (log.includes("打出")) return { label: "出", kind: "discard" };

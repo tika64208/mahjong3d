@@ -5,6 +5,7 @@ import type {
   LegalAction,
   Meld,
   PendingResponse,
+  PendingSpecialWin,
   PlayerState,
   ResponseActionType,
   RoundSettlement,
@@ -217,7 +218,8 @@ function revealGold(state: GameState): GameState {
   const currentSeat = next.dealer;
   const phase = "dealerDiscard";
   next = { ...next, goldIndicator: indicator, goldTile: indicator, phase, currentSeat };
-  return log(next, indicator ? `系统：翻金为 ${tileLabel(indicator)}。` : "系统：牌墙为空，无法翻金。");
+  const logged = log(next, indicator ? `系统：翻金为 ${tileLabel(indicator)}。` : "系统：牌墙为空，无法翻金。");
+  return collectOpeningSpecialWins(logged);
 }
 
 function drawTileForSeat(state: GameState, seat: Seat): GameState {
@@ -299,6 +301,15 @@ export function getLegalActions(state: GameState): LegalAction[] {
   if (state.phase === "draw") return [{ type: "draw", seat, label: "摸牌" }];
 
   if (state.phase === "discardResponse") {
+    const specialWin = state.pendingSpecialWins?.[0];
+    if (specialWin) {
+      if (specialWin.seat !== seat) return [];
+      return [
+        { type: "hu" as const, seat, label: "胡" },
+        { type: "pass" as const, seat, label: "过" },
+      ];
+    }
+
     const response = state.pendingResponses[0];
     if (!response || response.seat !== seat) return [];
     return [
@@ -473,13 +484,15 @@ function applyScoreDeltas(state: GameState, deltas: ScoreDelta[]): GameState {
 function settleWin(state: GameState, winner: Seat, winType: WinType, discarder?: Seat): GameState {
   const dealerContinues = winner === state.dealer;
   const nextDealer = dealerContinues ? state.dealer : nextSeat(state.dealer);
-  const basePoints = winType === "selfDraw" || winType === "threeGold" ? 2 : 3;
+  const basePoints = winType === "qiangJin" ? 5 : winType === "selfDraw" || winType === "threeGold" ? 2 : 3;
   const scoreDeltas = buildWinDeltas(winner, winType, basePoints, discarder);
   const summary =
     winType === "selfDraw"
       ? `${seatLabelForLog(winner)}自摸，${dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`}。`
       : winType === "threeGold"
         ? `${seatLabelForLog(winner)}三金倒，${dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`}。`
+      : winType === "qiangJin"
+        ? `${seatLabelForLog(winner)}抢金，${dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`}。`
       : winType === "robKong"
         ? `${seatLabelForLog(winner)}抢杠胡 ${discarder ? seatLabelForLog(discarder) : ""} 补杠，${
             dealerContinues ? "庄家连庄" : `${seatLabelForLog(nextDealer)}下局坐庄`
@@ -505,6 +518,7 @@ function settleWin(state: GameState, winner: Seat, winType: WinType, discarder?:
       phase: "roundEnded",
       currentSeat: winner,
       pendingResponses: [],
+      pendingSpecialWins: [],
       lastDiscard: undefined,
       pendingAddedKong: undefined,
       winner,
@@ -532,6 +546,7 @@ function settleDraw(state: GameState): GameState {
       phase: "roundEnded",
       currentSeat: state.dealer,
       pendingResponses: [],
+      pendingSpecialWins: [],
       lastDiscard: undefined,
       settlement,
     },
@@ -540,10 +555,10 @@ function settleDraw(state: GameState): GameState {
 }
 
 function buildWinDeltas(winner: Seat, winType: WinType, basePoints: number, discarder?: Seat): ScoreDelta[] {
-  if (winType === "selfDraw" || winType === "threeGold") {
+  if (winType === "selfDraw" || winType === "threeGold" || winType === "qiangJin") {
     return SEAT_ORDER.map((seat) => {
-      if (seat === winner) return { seat, delta: basePoints * 3, reason: winType === "threeGold" ? "三金倒收入" : "自摸收入" };
-      return { seat, delta: -basePoints, reason: winType === "threeGold" ? "三金倒支付" : "自摸支付" };
+      if (seat === winner) return { seat, delta: basePoints * 3, reason: winReason(winType, true) };
+      return { seat, delta: -basePoints, reason: winReason(winType, false) };
     });
   }
 
@@ -552,6 +567,12 @@ function buildWinDeltas(winner: Seat, winType: WinType, basePoints: number, disc
     if (seat === discarder) return { seat, delta: -basePoints, reason: "点炮支付" };
     return { seat, delta: 0, reason: "未结算" };
   });
+}
+
+function winReason(winType: WinType, income: boolean): string {
+  if (winType === "threeGold") return income ? "三金倒收入" : "三金倒支付";
+  if (winType === "qiangJin") return income ? "抢金收入" : "抢金支付";
+  return income ? "自摸收入" : "自摸支付";
 }
 
 function chooseDiscardTileId(state: GameState, seat: Seat): string | undefined {
@@ -697,6 +718,49 @@ function responseActionToLegalAction(action: ResponseActionType, seat: Seat): Le
   return { type: "peng", seat, label: "碰" };
 }
 
+function collectOpeningSpecialWins(state: GameState): GameState {
+  if (!state.goldTile) return state;
+
+  const threeGoldWins = SEAT_ORDER.filter((seat) => hasThreeGold(concealedTiles(state.players[seat]), state.goldTile)).map(
+    (seat): PendingSpecialWin => ({ seat, winType: "threeGold" }),
+  );
+  if (threeGoldWins.length > 0) return openSpecialWinWindow(state, threeGoldWins, "系统：三金倒优先，等待开局胡牌响应。");
+
+  const qiangJinWins = SEAT_ORDER.filter((seat) => canQiangJin(state, seat)).map((seat): PendingSpecialWin => ({ seat, winType: "qiangJin" }));
+  if (qiangJinWins.length > 0) return openSpecialWinWindow(state, qiangJinWins, "系统：出现抢金机会，等待胡牌响应。");
+
+  return state;
+}
+
+function openSpecialWinWindow(state: GameState, wins: PendingSpecialWin[], message: string): GameState {
+  return log(
+    {
+      ...state,
+      phase: "discardResponse",
+      currentSeat: wins[0].seat,
+      pendingResponses: [],
+      pendingSpecialWins: wins,
+      lastDiscard: undefined,
+      pendingAddedKong: undefined,
+    },
+    message,
+  );
+}
+
+function canQiangJin(state: GameState, seat: Seat): boolean {
+  const goldTile = state.goldTile;
+  if (!goldTile) return false;
+
+  const player = state.players[seat];
+  const concealed = concealedTiles(player);
+  if (seat !== state.dealer) return canWin([...concealed, goldTile], player.melds, goldTile);
+
+  return concealed.some((candidate) => {
+    const remaining = concealed.filter((tile) => tile.id !== candidate.id);
+    return canWin([...remaining, goldTile], player.melds, goldTile);
+  });
+}
+
 function collectDiscardResponses(state: GameState, fromSeat: Seat, discarded: Tile): PendingResponse[] {
   const responses: PendingResponse[] = [];
   let seat = nextSeat(fromSeat);
@@ -744,6 +808,23 @@ function commitLastDiscard(state: GameState): GameState {
 }
 
 function passResponse(state: GameState, seat: Seat): GameState {
+  const specialWin = state.pendingSpecialWins?.[0];
+  if (state.phase === "discardResponse" && specialWin) {
+    if (specialWin.seat !== seat) return log(state, `${seatLabelForLog(seat)}：过牌失败，当前不在响应窗口。`);
+    const remainingSpecialWins = state.pendingSpecialWins?.slice(1) ?? [];
+    const passed = log({ ...state, pendingSpecialWins: remainingSpecialWins }, `${seatLabelForLog(seat)}：过。`);
+    if (remainingSpecialWins.length > 0) {
+      return { ...passed, currentSeat: remainingSpecialWins[0].seat };
+    }
+    return {
+      ...passed,
+      phase: "dealerDiscard",
+      currentSeat: passed.dealer,
+      pendingResponses: [],
+      pendingSpecialWins: [],
+    };
+  }
+
   if (state.phase !== "discardResponse" || state.pendingResponses[0]?.seat !== seat) {
     return log(state, `${seatLabelForLog(seat)}：过牌失败，当前不在响应窗口。`);
   }
@@ -760,6 +841,13 @@ function passResponse(state: GameState, seat: Seat): GameState {
 }
 
 function claimHu(state: GameState, seat: Seat): GameState {
+  const specialWin = state.pendingSpecialWins?.[0];
+  if (state.phase === "discardResponse" && specialWin) {
+    if (specialWin.seat !== seat) return log(state, `${seatLabelForLog(seat)}：胡牌失败，当前不在响应窗口。`);
+    const actionLabel = specialWin.winType === "threeGold" ? "三金倒" : "抢金";
+    return log(settleWin({ ...state, pendingSpecialWins: [] }, seat, specialWin.winType), `${seatLabelForLog(seat)}：${actionLabel}。`);
+  }
+
   const player = state.players[seat];
   const winningTile = state.phase === "discardResponse" ? (state.pendingAddedKong?.tile ?? state.lastDiscard?.tile) : undefined;
   const discarder = state.pendingAddedKong?.seat ?? (winningTile ? state.lastDiscard?.fromSeat : undefined);

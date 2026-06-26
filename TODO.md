@@ -88,6 +88,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The in-HUD scenario switcher includes a deterministic gold-completed seven-pairs Hu demo.
 - The in-HUD scenario switcher includes a deterministic concealed-Kong scoring demo.
 - The in-HUD scenario switcher includes a deterministic added-Kong scoring demo.
+- The in-HUD scenario switcher includes deterministic Double You and Triple You upgrade demos.
 - The in-HUD scenario switcher includes a deterministic flower Kong scoring demo.
 - The in-HUD scenario switcher includes a deterministic gold-flower reroll demo.
 - The opponent hidden-hand racks are tightened and pulled inward from the table edge for a more believable 3D table layout.

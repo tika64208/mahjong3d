@@ -3,6 +3,7 @@ import { advanceSystemUntilDecision, getLegalActions, reduceGame } from "./engin
 import {
   createEastAddedKongDemoGame,
   createEastConcealedKongDemoGame,
+  createEastDoubleYouDemoGame,
   createEastFlowerKongDemoGame,
   createEastGoldSevenPairsDemoGame,
   createEastOpenKongDemoGame,
@@ -13,6 +14,7 @@ import {
   createEastSevenPairsDemoGame,
   createEastSelfHuDemoGame,
   createEastThreeGoldDemoGame,
+  createEastTripleYouDemoGame,
   createEastYouJinDemoGame,
   createGoldFlowerRerollDemoGame,
   createWallDrawDemoGame,
@@ -190,6 +192,46 @@ describe("deterministic demo scenarios", () => {
     expect(state.currentSeat).toBe("east");
     expect(state.goldTile?.honor).toBe("red");
     expect(labels).toContain("游金");
+  });
+
+  it("creates an East Double You scenario with a legal upgrade choice", () => {
+    const state = createEastDoubleYouDemoGame();
+    const labels = getLegalActions(state).map((action) => action.label);
+    const doubleYou = getLegalActions(state).find((action) => action.type === "youJin");
+
+    expect(state.phase).toBe("dealerDiscard");
+    expect(state.currentSeat).toBe("east");
+    expect(state.youJin).toEqual({ seat: "east", level: 1 });
+    expect(state.goldTile?.honor).toBe("red");
+    expect(labels).toContain("胡");
+    expect(labels).toContain("双游");
+    expect(doubleYou).toMatchObject({ label: "双游", seat: "east", level: 2 });
+    if (doubleYou?.type !== "youJin") throw new Error("Missing Double You action");
+
+    const upgraded = reduceGame(state, { type: "youJin", seat: "east", tileId: doubleYou.tileIds[0], level: 2 });
+
+    expect(upgraded.youJin).toEqual({ seat: "east", level: 2 });
+    expect(upgraded.phase).toBe("draw");
+  });
+
+  it("creates an East Triple You scenario with a legal upgrade choice", () => {
+    const state = createEastTripleYouDemoGame();
+    const labels = getLegalActions(state).map((action) => action.label);
+    const tripleYou = getLegalActions(state).find((action) => action.type === "youJin");
+
+    expect(state.phase).toBe("dealerDiscard");
+    expect(state.currentSeat).toBe("east");
+    expect(state.youJin).toEqual({ seat: "east", level: 2 });
+    expect(state.goldTile?.honor).toBe("red");
+    expect(labels).toContain("胡");
+    expect(labels).toContain("三游");
+    expect(tripleYou).toMatchObject({ label: "三游", seat: "east", level: 3 });
+    if (tripleYou?.type !== "youJin") throw new Error("Missing Triple You action");
+
+    const upgraded = reduceGame(state, { type: "youJin", seat: "east", tileId: tripleYou.tileIds[0], level: 3 });
+
+    expect(upgraded.youJin).toEqual({ seat: "east", level: 3 });
+    expect(upgraded.phase).toBe("draw");
   });
 
   it("creates an East flower-Kong scenario that scores after flower replacement", () => {

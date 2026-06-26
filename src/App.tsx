@@ -14,6 +14,7 @@ import {
   createEastAddedKongDemoGame,
   createEastQiangJinDemoGame,
   createEastConcealedKongDemoGame,
+  createEastDoubleYouDemoGame,
   createEastFlowerKongDemoGame,
   createEastGoldSevenPairsDemoGame,
   createEastOpenKongDemoGame,
@@ -23,6 +24,7 @@ import {
   createEastSevenPairsDemoGame,
   createEastSelfHuDemoGame,
   createEastThreeGoldDemoGame,
+  createEastTripleYouDemoGame,
   createEastYouJinDemoGame,
   createGoldFlowerRerollDemoGame,
   createWallDrawDemoGame,
@@ -51,6 +53,8 @@ const demoScenarios = [
   { id: "east-concealed-kong", label: "暗杠" },
   { id: "east-added-kong", label: "补杠" },
   { id: "east-you-jin", label: "游金" },
+  { id: "east-double-you", label: "双游" },
+  { id: "east-triple-you", label: "三游" },
   { id: "east-flower-kong", label: "花杠" },
   { id: "gold-flower-reroll", label: "翻花" },
   { id: "east-three-gold", label: "三金" },
@@ -103,6 +107,12 @@ function createDemoGame(scenario: DemoScenarioId) {
   }
   if (scenario === "east-you-jin") {
     return createEastYouJinDemoGame();
+  }
+  if (scenario === "east-double-you") {
+    return createEastDoubleYouDemoGame();
+  }
+  if (scenario === "east-triple-you") {
+    return createEastTripleYouDemoGame();
   }
   if (scenario === "east-flower-kong") {
     return createEastFlowerKongDemoGame();

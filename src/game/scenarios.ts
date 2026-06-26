@@ -376,6 +376,74 @@ export function createEastYouJinDemoGame(): GameState {
   };
 }
 
+export function createEastDoubleYouDemoGame(): GameState {
+  const deck = createLongyanDeck();
+  const goldTile = takeTileByCode(deck, "red");
+  const upgradeGold = takeTileByCode(deck, "red");
+  const eastTiles = ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red"].map((code) =>
+    takeTileByCode(deck, code),
+  );
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+  return {
+    ...state,
+    goldTile,
+    goldIndicator: goldTile,
+    phase: "dealerDiscard",
+    currentSeat: "east",
+    youJin: { seat: "east", level: 1 },
+    pendingResponses: [],
+    pendingSpecialWins: [],
+    lastDiscard: undefined,
+    logs: [{ id: state.step + 1, text: "系统：双游演示，东家单游后又摸到金牌，可选择双游。" }],
+    players: {
+      ...state.players,
+      east: {
+        ...state.players.east,
+        hand: sortTiles(eastTiles),
+        drawnTile: upgradeGold,
+        melds: [],
+        discards: [],
+        hosted: false,
+      },
+    },
+  };
+}
+
+export function createEastTripleYouDemoGame(): GameState {
+  const deck = createLongyanDeck();
+  const goldTile = takeTileByCode(deck, "red");
+  const upgradeGold = takeTileByCode(deck, "red");
+  const eastTiles = ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red"].map((code) =>
+    takeTileByCode(deck, code),
+  );
+  const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+  return {
+    ...state,
+    goldTile,
+    goldIndicator: goldTile,
+    phase: "dealerDiscard",
+    currentSeat: "east",
+    youJin: { seat: "east", level: 2 },
+    pendingResponses: [],
+    pendingSpecialWins: [],
+    lastDiscard: undefined,
+    logs: [{ id: state.step + 1, text: "系统：三游演示，东家双游后又摸到金牌，可选择三游。" }],
+    players: {
+      ...state.players,
+      east: {
+        ...state.players.east,
+        hand: sortTiles(eastTiles),
+        drawnTile: upgradeGold,
+        melds: [],
+        discards: [],
+        hosted: false,
+      },
+    },
+  };
+}
+
 export function createEastFlowerKongDemoGame(): GameState {
   const deck = createLongyanDeck();
   const spring = takeTileByCode(deck, "spring");

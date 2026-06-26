@@ -76,6 +76,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Current rules tests cover flower Kong scoring for dealer, non-dealer, and duplicate-prevention cases.
 - Current rules tests cover gold reveal reroll when the indicator is a flower.
 - Current rules tests cover immediate score-delta logs for Kong and flower-Kong scoring.
+- Current response-window tests cover engine-level rejection of out-of-turn and unoffered response actions.
 - Current win tests distinguish standard, seven-pairs, and gold-completed seven-pairs patterns for settlement.
 - Current response-window tests cover Hu priority over lower-priority claims and open-Kong priority over Peng-only claims.
 - Current presentation tests cover settlement reason propagation, response-cue metadata, latest-action metadata, temporary responding discards, showdown type metadata, and settlement auto-reveal flags in the UI view model.

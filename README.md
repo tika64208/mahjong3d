@@ -54,6 +54,7 @@ The current implementation supports:
 - Self Hu and discard Hu state transitions
 - Discard response window for Hu / Peng / open Kong / Pass
 - Hu / open-Kong / Peng priority arbitration for discard responses
+- Engine-level guard against out-of-turn or unoffered discard-response actions
 - Basic Peng, open Kong, concealed Kong, and added Kong claims
 - Added-Kong lockout after passing an available open Kong by choosing Peng
 - Rob-kong Hu response after added Kong
@@ -345,6 +346,7 @@ Completed:
 - White dragon replacement in win checks
 - Discard response window
 - Hu / open-Kong / Peng priority arbitration for discard responses
+- Engine-level discard-response action ownership checks
 - Human response popup with countdown
 - 3D tabletop response cue for current responder, response source, and response tile
 - Temporary responding discard tile in the discarder river slot before Pass commits it

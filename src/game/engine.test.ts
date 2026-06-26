@@ -341,9 +341,31 @@ describe("rules engine state machine", () => {
     ]);
     expect(getLegalActions(response).map((action) => action.label)).toEqual(["公杠", "碰", "过"]);
 
+    const illegalSouthPeng = reduceGame(response, { type: "peng", seat: "south" });
+    expect(illegalSouthPeng.currentSeat).toBe("west");
+    expect(illegalSouthPeng.players.south.melds).toHaveLength(0);
+    expect(illegalSouthPeng.pendingResponses).toEqual(response.pendingResponses);
+    expect(illegalSouthPeng.logs[0].text).toContain("当前不在碰牌响应窗口");
+
     const afterWestPass = reduceGame(response, { type: "pass", seat: "west" });
     expect(afterWestPass.currentSeat).toBe("south");
     expect(getLegalActions(afterWestPass).map((action) => action.label)).toEqual(["碰", "过"]);
+  });
+
+  it("rejects response actions that are not offered to the current responder", () => {
+    const { state, discard } = responseScenario({
+      eastHand: ["5m"],
+      southHand: ["5m", "5m"],
+    });
+    const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+
+    expect(getLegalActions(response).map((action) => action.label)).toEqual(["碰", "过"]);
+
+    const illegalHu = reduceGame(response, { type: "hu", seat: "south" });
+    expect(illegalHu.phase).toBe("discardResponse");
+    expect(illegalHu.winner).toBeUndefined();
+    expect(illegalHu.pendingResponses).toEqual(response.pendingResponses);
+    expect(illegalHu.logs[0].text).toContain("当前不在胡牌响应窗口");
   });
 
   it("claims Peng and makes the responder discard next", () => {
@@ -527,11 +549,14 @@ describe("rules engine state machine", () => {
     const { state, discard } = responseScenario({
       eastHand: ["5m"],
       southHand: ["5m", "5m"],
-      westHand: ["3m", "4m", "1p", "2p", "3p", "5s", "6s", "7s", "east", "east", "east", "red", "red"],
     });
     const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
     const afterPeng = reduceGame(response, { type: "peng", seat: "south" });
-    const readyToKong = addConcealedTile(afterPeng, "south", "5m");
+    const readyToKong = addConcealedTile(
+      setConcealedHand(afterPeng, "west", ["3m", "4m", "1p", "2p", "3p", "5s", "6s", "7s", "east", "east", "east", "red", "red"]),
+      "south",
+      "5m",
+    );
     const legalKong = getLegalActions(readyToKong).find((action) => action.type === "addedKong");
     if (legalKong?.type !== "addedKong") throw new Error("Missing added Kong action");
 
@@ -565,11 +590,14 @@ describe("rules engine state machine", () => {
     const { state, discard } = responseScenario({
       eastHand: ["5m"],
       southHand: ["5m", "5m"],
-      westHand: ["3m", "4m", "1p", "2p", "3p", "5s", "6s", "7s", "east", "east", "east", "red", "red"],
     });
     const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
     const afterPeng = reduceGame(response, { type: "peng", seat: "south" });
-    const readyToKong = addConcealedTile(afterPeng, "south", "5m");
+    const readyToKong = addConcealedTile(
+      setConcealedHand(afterPeng, "west", ["3m", "4m", "1p", "2p", "3p", "5s", "6s", "7s", "east", "east", "east", "red", "red"]),
+      "south",
+      "5m",
+    );
     const legalKong = getLegalActions(readyToKong).find((action) => action.type === "addedKong");
     if (legalKong?.type !== "addedKong") throw new Error("Missing added Kong action");
     const robWindow = reduceGame(readyToKong, {
@@ -797,7 +825,7 @@ describe("rules engine state machine", () => {
 
     const illegalPeng = reduceGame(response, { type: "peng", seat: "south" });
     expect(illegalPeng.players.south.melds).toHaveLength(0);
-    expect(illegalPeng.logs[0].text).toContain("不能碰");
+    expect(illegalPeng.logs[0].text).toContain("当前不在碰牌响应窗口");
   });
 
   it("blocks other players from Peng and open Kong while Triple You is active", () => {
@@ -818,11 +846,17 @@ describe("rules engine state machine", () => {
     const { state, discard } = responseScenario({
       eastHand: ["5m"],
       southHand: ["5m", "5m"],
-      westHand: ["3m", "4m", "1p", "2p", "3p", "5s", "6s", "7s", "east", "east", "east", "red", "red"],
     });
     const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
     const afterPeng = reduceGame(response, { type: "peng", seat: "south" });
-    const readyToKong = { ...addConcealedTile(afterPeng, "south", "5m"), youJin: { seat: "east" as const, level: 2 as const } };
+    const readyToKong = {
+      ...addConcealedTile(
+        setConcealedHand(afterPeng, "west", ["3m", "4m", "1p", "2p", "3p", "5s", "6s", "7s", "east", "east", "east", "red", "red"]),
+        "south",
+        "5m",
+      ),
+      youJin: { seat: "east" as const, level: 2 as const },
+    };
     const legalKong = getLegalActions(readyToKong).find((action) => action.type === "addedKong");
     if (legalKong?.type !== "addedKong") throw new Error("Missing added Kong action");
 
@@ -852,7 +886,7 @@ describe("rules engine state machine", () => {
     const illegalHu = reduceGame(response, { type: "hu", seat: "south" });
     expect(illegalHu.phase).toBe(response.phase);
     expect(illegalHu.winner).toBeUndefined();
-    expect(illegalHu.logs[0].text).toContain("不能点炮胡");
+    expect(illegalHu.logs[0].text).toContain("当前不在胡牌响应窗口");
   });
 
   it("blocks ordinary self-Hu for other players while Double You is active", () => {
@@ -1145,6 +1179,21 @@ function addConcealedTile(state: ReturnType<typeof createGame>, seat: Seat, code
       [seat]: {
         ...state.players[seat],
         hand: [...state.players[seat].hand, tile],
+      },
+    },
+  };
+}
+
+function setConcealedHand(state: ReturnType<typeof createGame>, seat: Seat, codes: string[]): ReturnType<typeof createGame> {
+  const deck = createLongyanDeck();
+  return {
+    ...state,
+    players: {
+      ...state.players,
+      [seat]: {
+        ...state.players[seat],
+        hand: codes.map((code) => takeTileByCode(deck, code)),
+        drawnTile: undefined,
       },
     },
   };

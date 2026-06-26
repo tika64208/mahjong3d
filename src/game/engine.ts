@@ -1063,16 +1063,23 @@ function passResponse(state: GameState, seat: Seat): GameState {
   return commitLastDiscard(passed);
 }
 
-function claimHu(state: GameState, seat: Seat): GameState {
-  if (state.pendingAddedKong && blocksOtherRobKongByYouJin(state, seat)) {
-    return log(state, `${seatLabelForLog(seat)}：胡牌失败，双游/三游限制下不能抢杠胡。`);
-  }
+function currentResponseAllows(state: GameState, seat: Seat, action: ResponseActionType): boolean {
+  const response = state.pendingResponses[0];
+  return state.phase === "discardResponse" && response?.seat === seat && response.actions.includes(action);
+}
 
+function claimHu(state: GameState, seat: Seat): GameState {
   const specialWin = state.pendingSpecialWins?.[0];
   if (state.phase === "discardResponse" && specialWin) {
     if (specialWin.seat !== seat) return log(state, `${seatLabelForLog(seat)}：胡牌失败，当前不在响应窗口。`);
     const actionLabel = specialWin.winType === "threeGold" ? "三金倒" : "抢金";
     return log(settleWin({ ...state, pendingSpecialWins: [] }, seat, specialWin.winType), `${seatLabelForLog(seat)}：${actionLabel}。`);
+  }
+  if (state.phase === "discardResponse" && !currentResponseAllows(state, seat, "hu")) {
+    return log(state, `${seatLabelForLog(seat)}：胡牌失败，当前不在胡牌响应窗口。`);
+  }
+  if (state.pendingAddedKong && blocksOtherRobKongByYouJin(state, seat)) {
+    return log(state, `${seatLabelForLog(seat)}：胡牌失败，双游/三游限制下不能抢杠胡。`);
   }
 
   const player = state.players[seat];
@@ -1109,6 +1116,7 @@ function claimHu(state: GameState, seat: Seat): GameState {
 function claimPeng(state: GameState, seat: Seat): GameState {
   const discard = state.lastDiscard;
   if (state.phase !== "discardResponse" || !discard) return state;
+  if (!currentResponseAllows(state, seat, "peng")) return log(state, `${seatLabelForLog(seat)}：碰牌失败，当前不在碰牌响应窗口。`);
   if (blocksOtherPengByYouJin(state, seat)) return log(state, `${seatLabelForLog(seat)}：碰牌失败，双游/三游限制下不能碰。`);
 
   const player = state.players[seat];
@@ -1145,6 +1153,7 @@ function claimPeng(state: GameState, seat: Seat): GameState {
 function claimOpenKong(state: GameState, seat: Seat): GameState {
   const discard = state.lastDiscard;
   if (state.phase !== "discardResponse" || !discard) return state;
+  if (!currentResponseAllows(state, seat, "openKong")) return log(state, `${seatLabelForLog(seat)}：公杠失败，当前不在公杠响应窗口。`);
   if (blocksOtherOpenKongByYouJin(state, seat)) return log(state, `${seatLabelForLog(seat)}：公杠失败，三游限制下只能暗杠。`);
 
   const player = state.players[seat];

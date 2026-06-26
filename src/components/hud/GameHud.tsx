@@ -5,6 +5,7 @@ import {
   Eye,
   EyeOff,
   Hand,
+  Palette,
   Pause,
   Play,
   RotateCcw,
@@ -15,6 +16,7 @@ import {
 import type { GameView, PlayerView } from "../../game/presentation";
 import type { Seat } from "../../game/types";
 import { SEAT_ORDER } from "../../game/tiles";
+import type { MahjongSkin, MahjongSkinId } from "../../mahjongSkins";
 
 const actionLabels = ["摸牌", "翻金", "出牌", "碰", "公杠", "暗杠", "补杠", "游金", "双游", "三游", "胡", "过", "下一局"];
 const hostedSpeedLabels = ["慢", "中", "快"] as const;
@@ -97,6 +99,8 @@ export function GameHud({
   running,
   revealRobots,
   hostedSpeed,
+  skinOptions,
+  selectedSkinId,
   demoScenarios,
   selectedDemoScenario,
   selectedAction,
@@ -106,6 +110,7 @@ export function GameHud({
   onToggleAllHosted,
   onToggleRunning,
   onHostedSpeed,
+  onSkin,
   onDemoScenario,
   onStep,
   onToggleRevealRobots,
@@ -116,6 +121,8 @@ export function GameHud({
   running: boolean;
   revealRobots: boolean;
   hostedSpeed: HostedSpeedLabel;
+  skinOptions: readonly MahjongSkin[];
+  selectedSkinId: MahjongSkinId;
   demoScenarios: readonly { id: string; label: string }[];
   selectedDemoScenario: string;
   selectedAction: string;
@@ -125,6 +132,7 @@ export function GameHud({
   onToggleAllHosted: () => void;
   onToggleRunning: () => void;
   onHostedSpeed: (speed: HostedSpeedLabel) => void;
+  onSkin: (skinId: MahjongSkinId) => void;
   onDemoScenario: (scenario: string) => void;
   onStep: () => void;
   onToggleRevealRobots: () => void;
@@ -217,6 +225,30 @@ export function GameHud({
             {hostedSpeedLabels.map((speed) => (
               <button key={speed} className={hostedSpeed === speed ? "selected" : ""} onClick={() => onHostedSpeed(speed)}>
                 {speed}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="panel-section compact-section">
+          <div className="section-title skin-title">
+            <span>麻将皮肤</span>
+            <Palette size={15} />
+          </div>
+          <div className="skin-grid" role="group" aria-label="麻将皮肤">
+            {skinOptions.map((skin) => (
+              <button
+                key={skin.id}
+                className={selectedSkinId === skin.id ? "selected" : ""}
+                onClick={() => onSkin(skin.id)}
+                title={skin.description}
+              >
+                <span className="skin-swatches" aria-hidden="true">
+                  {skin.swatches.map((color) => (
+                    <span key={color} style={{ background: color }} />
+                  ))}
+                </span>
+                <span>{skin.label}</span>
               </button>
             ))}
           </div>

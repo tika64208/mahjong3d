@@ -26,24 +26,26 @@ function tag(name, attrs = {}, body = "") {
   return body ? `<${name} ${attrText}>${body}</${name}>` : `<${name} ${attrText}/>`;
 }
 
-function roundedFrame(x, y, accent = "#d0b77e", fill = "#f7efdc") {
+function roundedFrame(x, y, accent = "#d9cfbd", fill = "#fbf7ec") {
   return [
-    tag("rect", { x: x + 7, y: y + 7, width: cellWidth - 14, height: cellHeight - 14, rx: 18, fill }),
+    tag("rect", { x: x + 6, y: y + 6, width: cellWidth - 12, height: cellHeight - 12, rx: 19, fill: "#e8decb" }),
+    tag("rect", { x: x + 9, y: y + 8, width: cellWidth - 18, height: cellHeight - 17, rx: 17, fill }),
     tag("rect", {
-      x: x + 20,
-      y: y + 20,
-      width: cellWidth - 40,
-      height: cellHeight - 40,
-      rx: 13,
+      x: x + 15,
+      y: y + 15,
+      width: cellWidth - 30,
+      height: cellHeight - 30,
+      rx: 14,
       fill: "none",
       stroke: accent,
-      "stroke-width": 7,
+      "stroke-width": 2.8,
+      opacity: 0.72,
     }),
     tag("path", {
-      d: `M ${x + 28} ${y + 34} C ${x + 60} ${y + 22}, ${x + 120} ${y + 22}, ${x + 152} ${y + 34}`,
+      d: `M ${x + 30} ${y + 30} C ${x + 64} ${y + 17}, ${x + 119} ${y + 18}, ${x + 150} ${y + 31}`,
       fill: "none",
-      stroke: "#fff8e8",
-      "stroke-width": 3,
+      stroke: "#ffffff",
+      "stroke-width": 3.6,
       opacity: 0.65,
     }),
   ].join("");
@@ -69,55 +71,106 @@ function local(x, y, body) {
   return tag("g", { transform: `translate(${x} ${y})` }, body);
 }
 
-function wanSymbol(cx, cy, scale = 1) {
-  const s = scale;
-  const red = "#bd2f24";
-  const dark = "#7f1615";
-  return tag(
-    "g",
-    { transform: `translate(${cx} ${cy}) scale(${s})` },
-    [
-      tag("path", { d: "M 0 -21 L 23 -5 L 15 23 L -15 23 L -23 -5 Z", fill: "#f9d4bd", stroke: red, "stroke-width": 4 }),
-      tag("path", { d: "M -10 -6 H 10 M -13 5 H 13 M -6 -15 V 17 M 6 -15 V 17", stroke: dark, "stroke-width": 4, "stroke-linecap": "round" }),
-    ].join(""),
-  );
+function strokePath(d, color, width = 10, extra = {}) {
+  return tag("path", {
+    d,
+    fill: "none",
+    stroke: color,
+    "stroke-width": width,
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    ...extra,
+  });
 }
 
-function tongSymbol(cx, cy, scale = 1, color = "#1765b3") {
+function glyph(cx, cy, scale, paths, color, width = 10) {
   return tag(
     "g",
     { transform: `translate(${cx} ${cy}) scale(${scale})` },
     [
-      tag("circle", { cx: 0, cy: 0, r: 21, fill: "#f2efe3", stroke: color, "stroke-width": 7 }),
-      tag("circle", { cx: 0, cy: 0, r: 12, fill: "none", stroke: "#d94a35", "stroke-width": 4 }),
-      tag("circle", { cx: 0, cy: 0, r: 4.5, fill: color }),
+      ...paths.map((d) => strokePath(d, "rgba(255,255,255,0.56)", width + 5)),
+      ...paths.map((d) => strokePath(d, color, width)),
     ].join(""),
   );
 }
 
-function tiaoSymbol(cx, cy, scale = 1) {
+const numeralGlyphs = {
+  1: ["M -40 2 C -18 -4, 14 -7, 42 -3"],
+  2: ["M -30 -26 C -7 -34, 18 -34, 38 -25", "M -41 28 C -10 15, 18 10, 42 14"],
+  3: ["M -38 -31 C -14 -37, 17 -37, 41 -31", "M -31 0 C -6 -7, 18 -7, 36 -1", "M -42 31 C -15 22, 16 20, 42 27"],
+  4: ["M -38 -34 C -42 -2, -42 24, -35 42", "M -35 -31 C -6 -39, 17 -38, 43 -31", "M 35 -27 C 38 0, 35 21, 29 43", "M -30 10 C -5 3, 17 2, 38 7"],
+  5: ["M -34 -37 C -5 -35, 20 -36, 42 -31", "M -22 -31 C -28 -7, -31 7, -35 28", "M -31 2 C -5 -5, 18 -3, 39 1", "M -42 36 C -10 26, 17 23, 40 29"],
+  6: ["M -15 -40 C -2 -31, 9 -22, 20 -10", "M -42 1 C -15 -7, 16 -7, 41 0", "M -26 6 C -33 20, -40 34, -47 46", "M 28 5 C 21 20, 16 34, 10 47"],
+  7: ["M -40 -31 C -10 -37, 19 -36, 43 -29", "M 23 -24 C 8 -3, -5 20, -17 44"],
+  8: ["M -31 -31 C -13 -11, 0 7, 12 38", "M 31 -33 C 18 -10, 1 9, -25 39"],
+  9: ["M -35 -35 C -10 -41, 15 -40, 39 -32", "M -24 -28 C -30 -6, -28 11, -18 23", "M -20 19 C 2 12, 22 11, 39 17", "M 31 -27 C 25 2, 12 27, -4 46"],
+};
+
+const wanGlyph = ["M -38 -34 C -7 -39, 18 -39, 42 -33", "M -3 -31 C -7 -1, -19 28, -42 47", "M -7 -2 C 12 -7, 28 -7, 44 -3", "M 34 -1 C 31 22, 23 39, 8 47"];
+
+function wanTile(slot) {
+  return [
+    roundedFrame(0, 0, "#ddd3c0", "#fbf7ec"),
+    glyph(90, 76, slot.rank <= 3 ? 0.74 : 0.68, numeralGlyphs[slot.rank], "#161818", slot.rank <= 3 ? 13 : 11),
+    glyph(90, 161, 0.82, wanGlyph, "#c6202d", 12),
+    tag("path", {
+      d: "M 47 194 C 73 188, 110 189, 136 195",
+      fill: "none",
+      stroke: "#d8cdb9",
+      "stroke-width": 2.5,
+      opacity: 0.6,
+    }),
+  ].join("");
+}
+
+function tongPalette(rank, index) {
+  if (rank === 1) return { outer: "#126240", middle: "#b71930", inner: "#126240" };
+  if (rank === 2) return index === 0 ? { outer: "#126240", middle: "#126240", inner: "#0f3b30" } : { outer: "#b71930", middle: "#b71930", inner: "#64111b" };
+  if (rank === 5 && index === 2) return { outer: "#b71930", middle: "#b71930", inner: "#64111b" };
+  if ((rank === 6 || rank === 8) && index % 2 === 1) return { outer: "#b71930", middle: "#b71930", inner: "#64111b" };
+  return { outer: "#126240", middle: "#126240", inner: "#0f3b30" };
+}
+
+function tongSymbol(cx, cy, scale = 1, palette = { outer: "#126240", middle: "#126240", inner: "#0f3b30" }) {
   return tag(
     "g",
     { transform: `translate(${cx} ${cy}) scale(${scale})` },
     [
-      tag("path", { d: "M -8 -25 C -13 -8, -13 9, -8 26", fill: "none", stroke: "#137844", "stroke-width": 8, "stroke-linecap": "round" }),
-      tag("path", { d: "M 8 -25 C 13 -8, 13 9, 8 26", fill: "none", stroke: "#0f9b5a", "stroke-width": 8, "stroke-linecap": "round" }),
-      tag("path", { d: "M -18 -5 H 18 M -16 12 H 16", stroke: "#8ecf75", "stroke-width": 5, "stroke-linecap": "round" }),
+      tag("circle", { cx: 1.8, cy: 2.3, r: 24, fill: "#b7ad9e", opacity: 0.42 }),
+      tag("circle", { cx: 0, cy: 0, r: 24, fill: "#f8f4e9", stroke: palette.outer, "stroke-width": 6.5 }),
+      tag("circle", { cx: 0, cy: 0, r: 15.5, fill: "none", stroke: palette.middle, "stroke-width": 4.2 }),
+      tag("circle", { cx: 0, cy: 0, r: 7.5, fill: "none", stroke: palette.outer, "stroke-width": 3.3 }),
+      tag("circle", { cx: 0, cy: 0, r: 3.6, fill: palette.inner }),
+    ].join(""),
+  );
+}
+
+function tiaoSymbol(cx, cy, scale = 1, color = "#087843") {
+  const highlight = color === "#bd1f2d" ? "#f07c82" : "#85c96f";
+  const shade = color === "#bd1f2d" ? "#70101c" : "#064b31";
+  return tag(
+    "g",
+    { transform: `translate(${cx} ${cy}) scale(${scale})` },
+    [
+      tag("rect", { x: -10, y: -33, width: 20, height: 66, rx: 9.5, fill: shade, opacity: 0.4, transform: "translate(2 2)" }),
+      tag("rect", { x: -11, y: -34, width: 22, height: 68, rx: 10.5, fill: color }),
+      tag("path", { d: "M -4 -24 C -8 -7, -8 8, -4 25", fill: "none", stroke: highlight, "stroke-width": 4.4, "stroke-linecap": "round", opacity: 0.86 }),
+      tag("path", { d: "M -13 -9 H 13 M -13 9 H 13", stroke: "#f4efd8", "stroke-width": 4.2, "stroke-linecap": "round", opacity: 0.84 }),
     ].join(""),
   );
 }
 
 function suitTile(slot) {
-  const fill = slot.kind === "wan" ? "#fff1df" : slot.kind === "tong" ? "#eef4f9" : "#eef8e9";
-  const accent = slot.kind === "wan" ? "#cc6a47" : slot.kind === "tong" ? "#4f88c8" : "#5fae71";
+  if (slot.kind === "wan") return wanTile(slot);
+
   const symbols = arrangement(slot.rank)
     .map(([x, y], index) => {
-      if (slot.kind === "wan") return wanSymbol(x, y, slot.rank > 6 ? 0.72 : slot.rank > 3 ? 0.82 : 0.98);
-      if (slot.kind === "tong") return tongSymbol(x, y, slot.rank > 6 ? 0.68 : slot.rank > 3 ? 0.78 : 0.94, index % 2 ? "#19714c" : "#1765b3");
-      return tiaoSymbol(x, y, slot.rank > 6 ? 0.62 : slot.rank > 3 ? 0.72 : 0.9);
+      if (slot.kind === "tong") return tongSymbol(x, y, slot.rank > 6 ? 0.72 : slot.rank > 3 ? 0.84 : 1.02, tongPalette(slot.rank, index));
+      const isCenterRed = (slot.rank === 1 && index === 0) || (slot.rank === 5 && index === 2) || (slot.rank >= 7 && index === 4);
+      return tiaoSymbol(x, y, slot.rank > 6 ? 0.62 : slot.rank > 3 ? 0.74 : 0.92, isCenterRed ? "#bd1f2d" : "#087843");
     })
     .join("");
-  return `${roundedFrame(0, 0, accent, fill)}${symbols}`;
+  return `${roundedFrame(0, 0, "#ddd3c0", "#fbf7ec")}${symbols}`;
 }
 
 function windTile(slot) {

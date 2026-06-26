@@ -19,6 +19,7 @@ import { seatConfig, TILE_DEPTH, TILE_HEIGHT, TILE_WIDTH, type Vec3 } from "../.
 import type { ActionCueView, PlayerView, ResponseCueView, SettlementView, ViewTile } from "../../game/presentation";
 import type { Seat } from "../../game/types";
 import { SEAT_ORDER } from "../../game/tiles";
+import { DEFAULT_MAHJONG_SKIN_ID, getMahjongSkin, type MahjongSkin, type MahjongSkinId } from "../../mahjongSkins";
 import { useSceneModelAssets, type SceneModelAssets } from "./modelAssets";
 import { useScenePbrAssets, type ScenePbrAssets } from "./pbrAssets";
 import { useTileFaceTexture } from "./tileFaceAtlas";
@@ -71,6 +72,7 @@ function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, wi
 
 const ScenePbrContext = createContext<ScenePbrAssets | undefined>(undefined);
 const SceneModelContext = createContext<SceneModelAssets | undefined>(undefined);
+const SceneSkinContext = createContext<MahjongSkin>(getMahjongSkin(DEFAULT_MAHJONG_SKIN_ID));
 
 function usePbrAssets() {
   const assets = useContext(ScenePbrContext);
@@ -78,8 +80,12 @@ function usePbrAssets() {
   return assets;
 }
 
-function ScenePbrProvider({ children }: { children: ReactNode }) {
-  const assets = useScenePbrAssets();
+function useSceneSkin() {
+  return useContext(SceneSkinContext);
+}
+
+function ScenePbrProvider({ children, skinId }: { children: ReactNode; skinId: MahjongSkinId }) {
+  const assets = useScenePbrAssets(skinId);
   return <ScenePbrContext.Provider value={assets}>{children}</ScenePbrContext.Provider>;
 }
 
@@ -162,6 +168,7 @@ function sourceMaterialName(mesh: Mesh) {
 function TileBackRelief({ dimmed }: { dimmed: boolean }) {
   const pbr = usePbrAssets();
   const { tileBackRelief } = useModelAssets();
+  const skin = useSceneSkin();
   const materials = useMemo(
     () =>
       ({
@@ -169,7 +176,7 @@ function TileBackRelief({ dimmed }: { dimmed: boolean }) {
           map: pbr.tileBack.map,
           normalMap: pbr.tileBack.normalMap,
           roughnessMap: pbr.tileBack.roughnessMap,
-          color: "#1f6654",
+          color: skin.colors.tileBack,
           roughness: 0.72,
           metalness: 0.02,
           normalScale: TILE_BACK_NORMAL_SCALE,
@@ -179,14 +186,25 @@ function TileBackRelief({ dimmed }: { dimmed: boolean }) {
         accent: new MeshStandardMaterial({
           map: pbr.gold.map,
           roughnessMap: pbr.gold.roughnessMap,
-          color: "#d6b15a",
-          roughness: 0.32,
-          metalness: 0.46,
+          color: skin.colors.tileBackAccent,
+          roughness: skin.colors.tileBackAccentRoughness,
+          metalness: skin.colors.tileBackAccentMetalness,
           transparent: dimmed,
           opacity: dimmed ? 0.72 : 1,
         }),
       }),
-    [dimmed, pbr.gold.map, pbr.gold.roughnessMap, pbr.tileBack.map, pbr.tileBack.normalMap, pbr.tileBack.roughnessMap],
+    [
+      dimmed,
+      pbr.gold.map,
+      pbr.gold.roughnessMap,
+      pbr.tileBack.map,
+      pbr.tileBack.normalMap,
+      pbr.tileBack.roughnessMap,
+      skin.colors.tileBack,
+      skin.colors.tileBackAccent,
+      skin.colors.tileBackAccentMetalness,
+      skin.colors.tileBackAccentRoughness,
+    ],
   );
   const model = useMemo(() => {
     const clone = tileBackRelief.scene.clone(true);
@@ -314,10 +332,11 @@ function GoldRevealCue({ goldTile, latestLog, latestLogId }: { goldTile?: ViewTi
   const groupRef = useRef<Group>(null);
   const ringRef = useRef<MeshBasicMaterial>(null);
   const labelRef = useRef<MeshBasicMaterial>(null);
+  const skin = useSceneSkin();
   const startTimeRef = useRef(0);
   const [visible, setVisible] = useState(false);
   const isGoldReveal = Boolean(goldTile && latestLog?.includes("翻金"));
-  const tileTexture = useTileFaceTexture(goldTile?.label, goldTile?.kind ?? "gold");
+  const tileTexture = useTileFaceTexture(goldTile?.label, goldTile?.kind ?? "gold", skin.id);
   const labelTexture = useMemo(() => makeLabelTexture("翻金", "#ffe37d"), []);
 
   useEffect(() => {
@@ -358,7 +377,7 @@ function GoldRevealCue({ goldTile, latestLog, latestLogId }: { goldTile?: ViewTi
       </mesh>
       <mesh castShadow receiveShadow>
         <boxGeometry args={[TILE_WIDTH * 1.12, TILE_HEIGHT * 1.12, TILE_DEPTH * 1.12]} />
-        <meshStandardMaterial color="#f5d77b" emissive="#3b2905" roughness={0.52} metalness={0.04} />
+        <meshStandardMaterial color={skin.colors.tileGoldFace} emissive="#3b2905" roughness={0.52} metalness={0.04} />
       </mesh>
       <mesh position={[0, TILE_HEIGHT / 2 + 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[TILE_WIDTH * 0.92, TILE_DEPTH * 0.9]} />
@@ -421,12 +440,13 @@ function ResponseCue({ responseCue }: { responseCue?: ResponseCueView }) {
   const groupRef = useRef<Group>(null);
   const labelRef = useRef<MeshBasicMaterial>(null);
   const ringRef = useRef<MeshBasicMaterial>(null);
+  const skin = useSceneSkin();
   const accent = responseCue ? responseAccentColor(responseCue.accent) : "#f6e8b8";
   const labelTexture = useMemo(
     () => (responseCue ? makeResponseLabelTexture(responseCue.title, responseCue.detail, accent) : undefined),
     [accent, responseCue?.detail, responseCue?.title],
   );
-  const tileTexture = useTileFaceTexture(responseCue?.tile?.label, responseCue?.tile?.kind ?? "normal");
+  const tileTexture = useTileFaceTexture(responseCue?.tile?.label, responseCue?.tile?.kind ?? "normal", skin.id);
 
   useEffect(() => {
     return () => {
@@ -458,7 +478,13 @@ function ResponseCue({ responseCue }: { responseCue?: ResponseCueView }) {
           <mesh castShadow receiveShadow>
             <boxGeometry args={[TILE_WIDTH * 0.92, TILE_HEIGHT * 0.92, TILE_DEPTH * 0.92]} />
             <meshStandardMaterial
-              color={responseCue.tile.kind === "gold" ? "#f5d77b" : responseCue.tile.kind === "flower" ? "#f6e4ad" : "#efe2c6"}
+              color={
+                responseCue.tile.kind === "gold"
+                  ? skin.colors.tileGoldFace
+                  : responseCue.tile.kind === "flower"
+                    ? skin.colors.tileFlowerFace
+                    : skin.colors.tileFace
+              }
               roughness={0.58}
               metalness={0.03}
             />
@@ -500,6 +526,7 @@ const TileMesh = memo(function TileMesh({
   selected?: boolean;
   onTileClick?: (tileId: string) => void;
 }) {
+  const skin = useSceneSkin();
   const groupRef = useRef<Group>(null);
   const cueMaterialRef = useRef<MeshBasicMaterial>(null);
   const standingYOffset = posture === "standing" ? (TILE_DEPTH - TILE_HEIGHT) / 2 : 0;
@@ -508,15 +535,15 @@ const TileMesh = memo(function TileMesh({
   const targetPositionRef = useRef(new Vector3(position[0], initialY, position[2]));
   const animatedScaleRef = useRef(scale * 0.92);
   const [hovered, setHovered] = useState(false);
-  const texture = useTileFaceTexture(faceUp ? tile.label : undefined, tile.kind);
+  const texture = useTileFaceTexture(faceUp ? tile.label : undefined, tile.kind, skin.id);
   const isStanding = posture === "standing";
   const baseColor = faceUp
     ? tile.kind === "gold"
-      ? "#f5d77b"
+      ? skin.colors.tileGoldFace
       : tile.kind === "flower"
-        ? "#f6e4ad"
-        : "#efe2c6"
-    : "#1f6654";
+        ? skin.colors.tileFlowerFace
+        : skin.colors.tileFace
+    : skin.colors.tileBack;
   const lifted = selected ? 0.22 : interactive && hovered ? 0.12 : 0;
   const visualScale = interactive && hovered ? scale * 1.035 : scale;
   const facePlaneSize: [number, number] = faceUp ? [TILE_WIDTH * 0.82, TILE_DEPTH * 0.84] : [TILE_WIDTH * 0.94, TILE_DEPTH * 0.94];
@@ -850,38 +877,55 @@ function CameraControls() {
   return null;
 }
 
+const WALL_STACKS_PER_SIDE = 18;
+const WALL_TILE_SCALE = 0.78;
+const WALL_STACK_STEP = TILE_WIDTH * WALL_TILE_SCALE + 0.012;
+const WALL_LAYER_Y = TILE_HEIGHT * WALL_TILE_SCALE + 0.006;
+
 function WallSegment({ side, wallCount }: { side: Seat; wallCount: number }) {
   const perSide = Math.max(0, Math.ceil(wallCount / 4));
-  const tiles = Array.from({ length: Math.min(36, perSide) }, (_, index) => ({ id: `${side}-wall-${index}`, label: "背", kind: "normal" as const }));
+  const stackCount = Math.min(WALL_STACKS_PER_SIDE, Math.ceil(perSide / 2));
   const isHorizontal = side === "east" || side === "west";
-  const length = 18;
-  const spacing = 0.35;
-  const rotationY = isHorizontal ? 0 : Math.PI / 2;
+  const rotationY = isHorizontal ? (side === "east" ? 0 : Math.PI) : side === "south" ? Math.PI / 2 : -Math.PI / 2;
   const start: Vec3 =
     side === "east"
-      ? [-3.9, 0.14, 1.85]
+      ? [-2.96, 0.14, 2.06]
       : side === "west"
-        ? [3.9, 0.14, -1.85]
+        ? [2.96, 0.14, -2.06]
         : side === "south"
-          ? [2.55, 0.14, -2.46]
-          : [-2.55, 0.14, 2.46];
+          ? [2.86, 0.14, -2.56]
+          : [-2.86, 0.14, 2.56];
   const step: Vec3 =
     side === "east"
-      ? [spacing, 0, 0]
+      ? [WALL_STACK_STEP, 0, 0]
       : side === "west"
-        ? [-spacing, 0, 0]
+        ? [-WALL_STACK_STEP, 0, 0]
         : side === "south"
-          ? [0, 0, spacing]
-          : [0, 0, -spacing];
+          ? [0, 0, WALL_STACK_STEP]
+          : [0, 0, -WALL_STACK_STEP];
 
   return (
     <>
-      {tiles.map((tile, index) => {
-        const stackIndex = index % length;
-        const layer = Math.floor(index / length);
+      {Array.from({ length: stackCount }, (_, stackIndex) => {
         const base = addVec(start, step, stackIndex);
-        const position: Vec3 = [base[0], base[1] + layer * 0.14, base[2]];
-        return <TileMesh key={tile.id} tile={tile} position={position} rotationY={rotationY} faceUp={false} scale={0.78} />;
+        const bottomTile = { id: `${side}-wall-${stackIndex}-bottom`, label: "背", kind: "normal" as const };
+        const topTile = { id: `${side}-wall-${stackIndex}-top`, label: "背", kind: "normal" as const };
+        const hasTopTile = stackIndex * 2 + 1 < perSide;
+
+        return (
+          <group key={`${side}-wall-stack-${stackIndex}`}>
+            <TileMesh tile={bottomTile} position={base} rotationY={rotationY} faceUp={false} scale={WALL_TILE_SCALE} />
+            {hasTopTile && (
+              <TileMesh
+                tile={topTile}
+                position={[base[0], base[1] + WALL_LAYER_Y, base[2]]}
+                rotationY={rotationY}
+                faceUp={false}
+                scale={WALL_TILE_SCALE}
+              />
+            )}
+          </group>
+        );
       })}
     </>
   );
@@ -1048,6 +1092,7 @@ function PlayerAreas({
 }
 
 export function MahjongScene({
+  skinId = DEFAULT_MAHJONG_SKIN_ID,
   players,
   activeSeat,
   revealRobots,
@@ -1063,6 +1108,7 @@ export function MahjongScene({
   onTileClick,
   onClearTileSelection,
 }: {
+  skinId?: MahjongSkinId;
   players: Record<Seat, PlayerView>;
   activeSeat: Seat;
   revealRobots: boolean;
@@ -1120,37 +1166,39 @@ export function MahjongScene({
       />
       <pointLight position={[-4.2, 1.2, -3.2]} color="#a86b2c" intensity={0.38} distance={5.5} />
       <pointLight position={[4.3, 1.1, 3.4]} color="#f0c06a" intensity={0.28} distance={5.5} />
-      <ScenePbrProvider>
-        <SceneModelProvider>
-          <TexturedTable />
-          <DealerToken />
-          <ActiveSeatMarker seat={activeSeat} />
-          <ActionTrailCue actionCue={actionCue} latestLogId={latestLogId} />
-          <ActionCue actionCue={actionCue} latestLogId={latestLogId} />
-          <GoldRevealCue goldTile={goldTile} latestLog={latestLog} latestLogId={latestLogId} />
-          <SettlementCue settlement={settlement} />
-          <ResponseCue responseCue={settlement ? undefined : responseCue} />
-          {SEAT_ORDER.map((seat) => (
-            <PlayerAreas
-              key={seat}
-              player={players[seat]}
-              activeSeat={activeSeat}
-              revealRobots={revealRobots}
-              playableTileIds={playableTileIds}
-              selectedTileId={selectedTileId}
-              onTileClick={onTileClick}
-            />
-          ))}
-          {SEAT_ORDER.map((seat) => (
-            <WallSegment key={`wall-${seat}`} side={seat} wallCount={wallCount} />
-          ))}
-          <mesh position={[0, -0.22, 0]} receiveShadow>
-            <planeGeometry args={[14, 12]} />
-            <shadowMaterial opacity={0.34} />
-          </mesh>
-          <CameraControls />
-        </SceneModelProvider>
-      </ScenePbrProvider>
+      <SceneSkinContext.Provider value={getMahjongSkin(skinId)}>
+        <ScenePbrProvider skinId={skinId}>
+          <SceneModelProvider>
+            <TexturedTable />
+            <DealerToken />
+            <ActiveSeatMarker seat={activeSeat} />
+            <ActionTrailCue actionCue={actionCue} latestLogId={latestLogId} />
+            <ActionCue actionCue={actionCue} latestLogId={latestLogId} />
+            <GoldRevealCue goldTile={goldTile} latestLog={latestLog} latestLogId={latestLogId} />
+            <SettlementCue settlement={settlement} />
+            <ResponseCue responseCue={settlement ? undefined : responseCue} />
+            {SEAT_ORDER.map((seat) => (
+              <PlayerAreas
+                key={seat}
+                player={players[seat]}
+                activeSeat={activeSeat}
+                revealRobots={revealRobots}
+                playableTileIds={playableTileIds}
+                selectedTileId={selectedTileId}
+                onTileClick={onTileClick}
+              />
+            ))}
+            {SEAT_ORDER.map((seat) => (
+              <WallSegment key={`wall-${seat}`} side={seat} wallCount={wallCount} />
+            ))}
+            <mesh position={[0, -0.22, 0]} receiveShadow>
+              <planeGeometry args={[14, 12]} />
+              <shadowMaterial opacity={0.34} />
+            </mesh>
+            <CameraControls />
+          </SceneModelProvider>
+        </ScenePbrProvider>
+      </SceneSkinContext.Provider>
     </Canvas>
   );
 }

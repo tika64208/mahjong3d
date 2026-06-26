@@ -1,17 +1,8 @@
 import { useLoader } from "@react-three/fiber";
 import { useMemo } from "react";
 import { RepeatWrapping, SRGBColorSpace, TextureLoader, type Texture } from "three";
-import feltBaseUrl from "../../assets/pbr/felt-base.svg";
-import feltNormalUrl from "../../assets/pbr/felt-normal.svg";
-import feltRoughnessUrl from "../../assets/pbr/felt-roughness.svg";
-import goldBaseUrl from "../../assets/pbr/brushed-gold-base.svg";
-import goldRoughnessUrl from "../../assets/pbr/brushed-gold-roughness.svg";
-import tileBackBaseUrl from "../../assets/pbr/tile-back-base.svg";
-import tileBackNormalUrl from "../../assets/pbr/tile-back-normal.svg";
-import tileBackRoughnessUrl from "../../assets/pbr/tile-back-roughness.svg";
-import woodBaseUrl from "../../assets/pbr/wood-base.svg";
-import woodNormalUrl from "../../assets/pbr/wood-normal.svg";
-import woodRoughnessUrl from "../../assets/pbr/wood-roughness.svg";
+import type { MahjongSkinId } from "../../mahjongSkins";
+import { sceneSkinAssets } from "./skinAssets";
 
 export type PbrMaterialMaps = {
   map: Texture;
@@ -36,7 +27,8 @@ function configureTexture(texture: Texture, repeat: [number, number], color = fa
   return texture;
 }
 
-export function useScenePbrAssets(): ScenePbrAssets {
+export function useScenePbrAssets(skinId: MahjongSkinId): ScenePbrAssets {
+  const skinAssets = sceneSkinAssets[skinId];
   const [
     feltBase,
     feltNormal,
@@ -50,17 +42,17 @@ export function useScenePbrAssets(): ScenePbrAssets {
     tileBackNormal,
     tileBackRoughness,
   ] = useLoader(TextureLoader, [
-    feltBaseUrl,
-    feltNormalUrl,
-    feltRoughnessUrl,
-    woodBaseUrl,
-    woodNormalUrl,
-    woodRoughnessUrl,
-    goldBaseUrl,
-    goldRoughnessUrl,
-    tileBackBaseUrl,
-    tileBackNormalUrl,
-    tileBackRoughnessUrl,
+    skinAssets.felt.baseUrl,
+    skinAssets.felt.normalUrl,
+    skinAssets.felt.roughnessUrl,
+    skinAssets.wood.baseUrl,
+    skinAssets.wood.normalUrl,
+    skinAssets.wood.roughnessUrl,
+    skinAssets.gold.baseUrl,
+    skinAssets.gold.roughnessUrl,
+    skinAssets.tileBack.baseUrl,
+    skinAssets.tileBack.normalUrl,
+    skinAssets.tileBack.roughnessUrl,
   ]);
 
   return useMemo(
@@ -97,6 +89,7 @@ export function useScenePbrAssets(): ScenePbrAssets {
       tileBackBase,
       tileBackNormal,
       tileBackRoughness,
+      skinId,
     ],
   );
 }

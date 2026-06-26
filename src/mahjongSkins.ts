@@ -1,0 +1,45 @@
+export const mahjongSkins = [
+  {
+    id: "jade-gold",
+    label: "翡翠金边",
+    description: "深绿牌背、金色浮雕和暗场桌布。",
+    swatches: ["#0b5b48", "#d6b15a", "#f5e8c8"],
+    colors: {
+      tileFace: "#efe2c6",
+      tileGoldFace: "#f5d77b",
+      tileFlowerFace: "#f6e4ad",
+      tileBack: "#1f6654",
+      tileBackAccent: "#d6b15a",
+      tileBackAccentMetalness: 0.46,
+      tileBackAccentRoughness: 0.32,
+    },
+  },
+  {
+    id: "real-blue",
+    label: "蓝背实战",
+    description: "参考真实麻将桌的奶白牌面、浅蓝牌背和明亮绿毡。",
+    swatches: ["#86bcea", "#f3e5c8", "#167246"],
+    colors: {
+      tileFace: "#f3e5c8",
+      tileGoldFace: "#f7df92",
+      tileFlowerFace: "#fff0c8",
+      tileBack: "#7fb7e8",
+      tileBackAccent: "#3f78bf",
+      tileBackAccentMetalness: 0.08,
+      tileBackAccentRoughness: 0.42,
+    },
+  },
+] as const;
+
+export type MahjongSkin = (typeof mahjongSkins)[number];
+export type MahjongSkinId = MahjongSkin["id"];
+
+export const DEFAULT_MAHJONG_SKIN_ID: MahjongSkinId = "jade-gold";
+
+export function isMahjongSkinId(value: string | null | undefined): value is MahjongSkinId {
+  return mahjongSkins.some((skin) => skin.id === value);
+}
+
+export function getMahjongSkin(id: MahjongSkinId): MahjongSkin {
+  return mahjongSkins.find((skin) => skin.id === id) ?? mahjongSkins[0];
+}

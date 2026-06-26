@@ -614,6 +614,7 @@ When all four seats are hosted:
 - The table, wall, hands, melds, flowers, and discards must occupy distinct 3D zones.
 - Camera, lighting, shadows, and tile animations should make the table readable.
 - Public and private tile visibility must be represented visually.
+- The UI should support selectable Mahjong skin collections for texture and material comparison during visual iteration.
 
 ### 10.3 User Interface
 
@@ -652,6 +653,7 @@ The MVP is acceptable when:
 - Four hosted robots can complete a round without human input.
 - The 3D table visibly shows hands, wall, flowers, melds, and discards.
 - Hidden and public tile areas follow the visibility rules in this document.
+- The user can switch between available Mahjong texture collections without restarting the demo.
 - The project can be deployed as a static playable site.
 
 ## 12. Iteration Scope

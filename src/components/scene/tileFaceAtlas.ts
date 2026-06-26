@@ -1,8 +1,9 @@
 import { useLoader } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { ClampToEdgeWrapping, LinearFilter, SRGBColorSpace, TextureLoader } from "three";
-import tileFaceAtlasUrl from "../../assets/tiles/tile-face-atlas.svg?url";
+import type { MahjongSkinId } from "../../mahjongSkins";
 import type { ViewTile } from "../../game/presentation";
+import { sceneSkinAssets } from "./skinAssets";
 
 const ATLAS_COLUMNS = 7;
 const ATLAS_ROWS = 6;
@@ -48,8 +49,8 @@ function tileFaceIndex(label: string) {
   return HONOR_INDEX[label] ?? FLOWER_INDEX[label] ?? 33;
 }
 
-export function useTileFaceTexture(label: string | undefined, kind: ViewTile["kind"]) {
-  const atlas = useLoader(TextureLoader, tileFaceAtlasUrl);
+export function useTileFaceTexture(label: string | undefined, kind: ViewTile["kind"], skinId: MahjongSkinId) {
+  const atlas = useLoader(TextureLoader, sceneSkinAssets[skinId].faceAtlasUrl);
   const texture = useMemo(() => {
     if (!label) return undefined;
     const index = tileFaceIndex(label);
@@ -65,7 +66,7 @@ export function useTileFaceTexture(label: string | undefined, kind: ViewTile["ki
     clone.offset.set(col / ATLAS_COLUMNS, 1 - (row + 1) / ATLAS_ROWS);
     clone.needsUpdate = true;
     return clone;
-  }, [atlas, label, kind]);
+  }, [atlas, label, kind, skinId]);
 
   useEffect(() => {
     return () => texture?.dispose();

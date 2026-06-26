@@ -103,9 +103,11 @@ The current implementation supports:
 - Basic 3D tile drop-in and position-smoothing animation when tile zones change
 - Debug reveal toggle for robot private hands and concealed Kongs
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
-- Non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers
+- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers
+- Real-table-style double-layer Mahjong wall layout using compact two-tile stacks
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style table felt, wood grain, brushed gold trim, hidden tile-back maps, and focused table lighting
+- Mahjong skin manager with selectable texture collections, currently including `翡翠金边` and a real-table-inspired `蓝背实战` set
 
 Full Longyan scoring and some rule-preset edge cases are still in progress.
 
@@ -275,6 +277,12 @@ To open a deterministic wall-draw settlement demo:
 http://localhost:5173/?scenario=wall-draw
 ```
 
+The right-side HUD also includes a `麻将皮肤` selector. The selected skin is stored in the URL so visual references can be shared with a scenario:
+
+```text
+http://localhost:5173/?scenario=east-self-hu&skin=real-blue
+```
+
 ## Build
 
 ```bash
@@ -409,9 +417,11 @@ Completed:
 - Animated current-player table focus ring
 - Animated 3D action cue for major game actions
 - Basic 3D tile drop-in and position-smoothing animation
-- Non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers
+- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers
+- Real-table-style double-layer Mahjong wall layout using compact two-tile stacks
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style texture maps for table felt, wood, brushed gold trim, and hidden tile backs
+- Selectable Mahjong skin sets for switching table felt, tile-back texture, and tile material colors from the HUD
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table
 - Debug reveal toggle for robot private hands and concealed Kongs
 - README

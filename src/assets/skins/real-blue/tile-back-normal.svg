@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#8080ff"/>
+  <path d="M58 58 H454 V454 H58 Z" fill="none" stroke="#9090ff" stroke-width="18"/>
+  <path d="M74 74 H438 V438 H74 Z" fill="none" stroke="#7070e8" stroke-width="8"/>
+  <g stroke="#8a8aff" stroke-width="2" opacity="0.38">
+    <path d="M32 92 H480 M32 162 H480 M32 232 H480 M32 302 H480 M32 372 H480 M32 442 H480"/>
+    <path d="M92 32 V480 M162 32 V480 M232 32 V480 M302 32 V480 M372 32 V480 M442 32 V480"/>
+  </g>
+</svg>

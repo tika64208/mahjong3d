@@ -32,6 +32,7 @@ import {
 } from "./game/scenarios";
 import type { GameAction, GameState, LegalAction, Seat } from "./game/types";
 import { SEAT_ORDER, seatLabel, tileLabel } from "./game/tiles";
+import { DEFAULT_MAHJONG_SKIN_ID, isMahjongSkinId, mahjongSkins, type MahjongSkinId } from "./mahjongSkins";
 
 const MahjongScene = lazy(() => import("./components/scene/MahjongScene").then((module) => ({ default: module.MahjongScene })));
 
@@ -80,6 +81,11 @@ const initialHosted: Record<Seat, boolean> = {
 function scenarioFromUrl(): DemoScenarioId {
   const scenario = new URLSearchParams(window.location.search).get("scenario");
   return demoScenarios.some((option) => option.id === scenario) ? (scenario as DemoScenarioId) : "default";
+}
+
+function skinFromUrl(): MahjongSkinId {
+  const skin = new URLSearchParams(window.location.search).get("skin");
+  return isMahjongSkinId(skin) ? skin : DEFAULT_MAHJONG_SKIN_ID;
 }
 
 function createDemoGame(scenario: DemoScenarioId) {
@@ -150,6 +156,13 @@ function updateScenarioUrl(scenario: DemoScenarioId) {
   window.history.replaceState(null, "", url);
 }
 
+function updateSkinUrl(skinId: MahjongSkinId) {
+  const url = new URL(window.location.href);
+  if (skinId === DEFAULT_MAHJONG_SKIN_ID) url.searchParams.delete("skin");
+  else url.searchParams.set("skin", skinId);
+  window.history.replaceState(null, "", url);
+}
+
 function legalActionLabels(actions: LegalAction[]) {
   return actions.map((action) => action.label);
 }
@@ -196,6 +209,7 @@ export default function App() {
   const [selectedTileId, setSelectedTileId] = useState<string | undefined>();
   const [responseSeconds, setResponseSeconds] = useState(RESPONSE_SECONDS);
   const [hostedSpeed, setHostedSpeed] = useState<HostedSpeedLabel>("中");
+  const [selectedSkinId, setSelectedSkinId] = useState<MahjongSkinId>(() => skinFromUrl());
 
   const view = useMemo(() => toGameView(gameState), [gameState]);
   const legalActions = useMemo(() => getLegalActions(gameState), [gameState]);
@@ -299,6 +313,11 @@ export default function App() {
     setSelectedTileId(undefined);
   }
 
+  function chooseSkin(skinId: MahjongSkinId) {
+    updateSkinUrl(skinId);
+    setSelectedSkinId(skinId);
+  }
+
   function chooseAction(label: string) {
     setSelectedAction(label);
     const legalAction = findActionByLabel(legalActions, label);
@@ -345,6 +364,7 @@ export default function App() {
       <div className="scene-layer">
         <Suspense fallback={<div className="scene-loading">3D 桌面加载中</div>}>
           <MahjongScene
+            skinId={selectedSkinId}
             players={view.players}
             activeSeat={view.activeSeat}
             revealRobots={revealPrivateTiles}
@@ -387,6 +407,8 @@ export default function App() {
         running={running}
         revealRobots={revealRobots}
         hostedSpeed={hostedSpeed}
+        skinOptions={mahjongSkins}
+        selectedSkinId={selectedSkinId}
         demoScenarios={demoScenarios}
         selectedDemoScenario={demoScenario}
         selectedAction={selectedAction}
@@ -396,6 +418,7 @@ export default function App() {
         onToggleAllHosted={toggleAllHosted}
         onToggleRunning={() => setRunning((value) => !value)}
         onHostedSpeed={setHostedSpeed}
+        onSkin={chooseSkin}
         onDemoScenario={chooseDemoScenario}
         onStep={runStep}
         onToggleRevealRobots={() => setRevealRobots((value) => !value)}

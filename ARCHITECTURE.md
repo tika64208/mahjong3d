@@ -131,7 +131,7 @@ Responsibilities:
 - Animate tile mesh entry and layout changes with local position and scale smoothing.
 - Support later animation hooks for dealing, flower replacement, Peng, Kong, discard, and Hu.
 
-The current implementation uses a static non-text tile-face atlas, GLB models for the Mahjong table and gold-accented tile-back relief geometry, and static PBR-style texture maps for table felt, wood, brushed gold trim, and hidden tile backs. The Three.js scene uses ACES tone mapping, soft shadow maps, focused table lighting, and normal / roughness maps to make the table read closer to a physical Mahjong setup. The visual backlog still tracks Blender-authored replacement models, full Mahjong tile GLBs, fully authored PBR / height-map tile faces, and higher-fidelity animation.
+The current implementation uses a traditional-style non-text tile-face atlas, GLB models for the Mahjong table and gold-accented tile-back relief geometry, and static PBR-style texture maps for table felt, wood, brushed gold trim, and hidden tile backs. A small skin registry maps a skin id to a coordinated texture collection and material color palette, so the HUD can switch between the original `翡翠金边` set and a real-table-inspired `蓝背实战` set without changing rules or layout code. The wall is rendered as compact two-tile stacks, matching the common real-table layout of 18 stacks per side when full. The Three.js scene uses ACES tone mapping, soft shadow maps, focused table lighting, and normal / roughness maps to make the table read closer to a physical Mahjong setup. The visual backlog still tracks Blender-authored replacement models, full Mahjong tile GLBs, fully authored PBR / height-map tile faces, and higher-fidelity animation.
 
 ## 7. HUD Layer
 
@@ -232,9 +232,11 @@ Completed:
 - Dedicated 3D gold-reveal cue when the gold tile is flipped.
 - Persistent 3D settlement cue for Hu and wall-draw outcomes.
 - Basic 3D tile drop-in and position-smoothing animation for tile-zone changes.
-- Non-text tile-face atlas for suits, winds, dragons, and flowers, replacing runtime font-drawn tile contents.
+- Traditional-style non-text tile-face atlas for suits, winds, dragons, and flowers, replacing runtime font-drawn tile contents.
+- Compact double-layer wall rendering with two-tile stacks.
 - Static GLB table model and GLB tile-back relief model loaded through `GLTFLoader`.
 - Static PBR-style texture maps for table felt, wood, brushed gold trim, and tile backs.
+- Mahjong skin registry and HUD selector for switching coordinated texture sets and tile material palettes.
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table.
 - Settlement auto-reveal for robot private hands and concealed Kongs.
 - Debug reveal control for robot private hands and concealed Kongs.

@@ -30,6 +30,7 @@ The workflow so far:
 15. Verified the local release path with `npm test`, `npm run build`, `npm run verify:static`, and browser screenshots.
 16. Created the GitLab remote, pushed `main`, and confirmed the remote default branch is `main`.
 17. Checked the GitLab pipeline and CI/CD runner settings from a logged-in GitLab session.
+18. Added a skin-management slice so realistic visual references can be compared through selectable texture collections instead of one-off material edits.
 
 ## What Worked Well
 
@@ -58,6 +59,8 @@ The workflow so far:
 - UI screenshots should be regenerated after changing scenario controls; otherwise documentation can drift even when tests pass.
 - Separating GLB geometry from PBR map assignment lets the implementation improve visual fidelity without coupling the rules layer to asset details.
 - Replacing runtime font-drawn tile labels with a non-text atlas made the Mahjong table feel more like a physical set without changing game-state semantics.
+- Turning visual style into a skin registry made iteration cleaner: a photo-inspired blue-backed set can coexist with the darker gold-accented set, and reviewers can switch between them from the same scenario URL.
+- Real photo references are most useful when translated into concrete scene constraints: "blue tile backs" became a skin, "four double-layer walls" became two-tile wall stacks, and "traditional tile faces" became vector atlas requirements.
 
 ## Estimated AI-Generated Code
 

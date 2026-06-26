@@ -56,6 +56,7 @@ The current implementation supports:
 - Robot discard heuristic that preserves sequences, pairs, triplets, and gold while preferring safer public-visible discards
 - Hosted robot speed controls
 - Pause, resume, and single-step controls
+- Compact action history chips
 - Visible gold tile indicator
 - Animated current-player table focus ring
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
@@ -207,6 +208,7 @@ Completed:
 - MVP score settlement and next-round flow
 - Visible gold tile indicator
 - Hosted robot speed controls
+- Compact action history chips
 - Animated current-player table focus ring
 - README
 - Screenshot

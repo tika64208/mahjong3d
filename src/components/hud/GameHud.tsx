@@ -20,6 +20,16 @@ const actionLabels = ["摸牌", "出牌", "碰", "公杠", "暗杠", "补杠", "
 const hostedSpeedLabels = ["慢", "中", "快"] as const;
 type HostedSpeedLabel = (typeof hostedSpeedLabels)[number];
 
+function logChip(log: string): { label: string; kind: string } {
+  if (log.includes("胡") || log.includes("三金倒")) return { label: "胡", kind: "win" };
+  if (log.includes("公杠") || log.includes("暗杠") || log.includes("补杠") || log.includes("抢杠")) return { label: "杠", kind: "kong" };
+  if (log.includes("碰")) return { label: "碰", kind: "peng" };
+  if (log.includes("打出")) return { label: "出", kind: "discard" };
+  if (log.includes("摸牌") || log.includes("补花") || log.includes("翻金")) return { label: "流", kind: "flow" };
+  if (log.includes("过")) return { label: "过", kind: "pass" };
+  return { label: "系", kind: "system" };
+}
+
 function SeatCard({
   player,
   active,
@@ -257,11 +267,15 @@ export function GameHud({
         <div className="panel-section log-section">
           <div className="section-title">日志</div>
           <div className="log-list">
-            {view.logs.map((log, index) => (
-              <div className="log-item" key={`${log}-${index}`}>
-                {log}
-              </div>
-            ))}
+            {view.logs.map((log, index) => {
+              const chip = logChip(log);
+              return (
+                <div className="log-item" key={`${log}-${index}`}>
+                  <span className={`log-chip ${chip.kind}`}>{chip.label}</span>
+                  <span>{log}</span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </aside>

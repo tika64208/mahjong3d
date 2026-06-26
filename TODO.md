@@ -40,7 +40,6 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 
 - Refine side panels toward a premium game-table HUD style.
 - Keep action buttons compact and icon-led.
-- Add action history with compact event chips.
 - Add optional debug toggle to reveal robot private hands.
 
 ### Engineering Follow-Ups

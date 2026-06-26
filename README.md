@@ -105,8 +105,8 @@ The current implementation supports:
 - Debug reveal toggle for robot private hands and concealed Kongs
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
 - Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, target-style bullseye dots, stacked bamboo capsules, and heavier brush-style Wan engravings
-- Enlarged face-up tile texture coverage so markings read as engraved directly into the tile face instead of a small label panel
-- Rounded 3D Mahjong tile bodies with ivory side faces, separate face panels, subtle inset face-rim highlights, and light glaze / scratch overlays on visible faces
+- Enlarged face-up tile texture coverage plus atlas-driven bump mapping so markings read as shallow engraved ink instead of a small flat label panel
+- Rounded 3D Mahjong tile bodies with ivory side faces, separate face panels, subtle inset face-rim highlights, bump-driven ink grooves, and light glaze / scratch overlays on visible faces
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
 - Hidden tiles, walls, and real-blue face-up tile sides include colored back-wrap bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
 - Soft per-tile contact shadows under hands, discards, melds, and wall tiles so pieces feel seated on the table
@@ -435,8 +435,8 @@ Completed:
 - Animated 3D action cue for major game actions
 - Basic 3D tile drop-in and position-smoothing animation
 - Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, target-style bullseye dots, stacked bamboo capsules, and heavier brush-style Wan engravings
-- Enlarged face-up tile texture coverage so markings read as engraved directly into the tile face instead of a small label panel
-- Rounded 3D Mahjong tile bodies with ivory side faces, separate face panels, subtle inset face-rim highlights, and light glaze / scratch overlays on visible faces
+- Enlarged face-up tile texture coverage plus atlas-driven bump mapping so markings read as shallow engraved ink instead of a small flat label panel
+- Rounded 3D Mahjong tile bodies with ivory side faces, separate face panels, subtle inset face-rim highlights, bump-driven ink grooves, and light glaze / scratch overlays on visible faces
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
 - Hidden tiles, walls, and real-blue face-up tile sides include colored back-wrap bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
 - Soft per-tile contact shadows under hands, discards, melds, and wall tiles so pieces feel seated on the table

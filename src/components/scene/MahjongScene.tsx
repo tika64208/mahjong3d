@@ -736,6 +736,7 @@ const TileMesh = memo(function TileMesh({
   const facePanelPosition: Vec3 = isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.003] : [0, TILE_HEIGHT / 2 + 0.003, 0];
   const faceTexturePosition: Vec3 = isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.007] : [0, TILE_HEIGHT / 2 + 0.007, 0];
   const faceRotation: [number, number, number] = isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0];
+  const faceBumpScale = skin.id === "real-blue" ? 0.012 : 0.009;
 
   useFrame(({ clock }, delta) => {
     const positionEase = Math.min(1, delta * 9);
@@ -819,7 +820,17 @@ const TileMesh = memo(function TileMesh({
           </mesh>
           <mesh position={faceTexturePosition} rotation={faceRotation}>
             <planeGeometry args={facePlaneSize} />
-            <meshStandardMaterial map={texture} color="#fffaf0" roughness={0.72} metalness={0.015} transparent opacity={dimmed ? 0.78 : 1} depthWrite={false} />
+            <meshStandardMaterial
+              map={texture}
+              bumpMap={texture}
+              bumpScale={faceBumpScale}
+              color="#fffaf0"
+              roughness={skin.id === "real-blue" ? 0.78 : 0.72}
+              metalness={0.015}
+              transparent
+              opacity={dimmed ? 0.78 : 1}
+              depthWrite={false}
+            />
           </mesh>
           <group position={isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.01] : [0, TILE_HEIGHT / 2 + 0.01, 0]} rotation={faceRotation}>
             <TileFaceInsetRim dimmed={dimmed} />

@@ -44,7 +44,9 @@ The current implementation supports:
 - Self Hu and discard Hu state transitions
 - Discard response window for Hu / Peng / open Kong / Pass
 - Basic Peng, open Kong, concealed Kong, and added Kong claims
+- Human response popup with countdown auto-pass
 - Click-selectable 3D hand tiles for human discard
+- Deterministic response demo scenario
 - Full robot hosting
 - Pause, resume, and single-step controls
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
@@ -83,6 +85,12 @@ Then open:
 http://localhost:5173/
 ```
 
+To open the deterministic response-window demo:
+
+```text
+http://localhost:5173/?scenario=east-response
+```
+
 ## Build
 
 ```bash
@@ -119,9 +127,11 @@ Completed:
 - Rules engine skeleton
 - Basic Hu detection
 - Discard response window
+- Human response popup with countdown
 - Basic Peng, open Kong, concealed Kong, and added Kong actions
 - State-driven UI
 - Full-hosting step flow
+- Deterministic response demo scenario
 - README
 - Screenshot
 - Test framework setup

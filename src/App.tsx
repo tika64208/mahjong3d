@@ -10,8 +10,11 @@ import {
   stepHosted,
 } from "./game/engine";
 import { toGameView } from "./game/presentation";
+import { createEastResponseDemoGame } from "./game/scenarios";
 import type { GameAction, GameState, LegalAction, Seat } from "./game/types";
-import { SEAT_ORDER } from "./game/tiles";
+import { SEAT_ORDER, seatLabel, tileLabel } from "./game/tiles";
+
+const RESPONSE_SECONDS = 8;
 
 const initialHosted: Record<Seat, boolean> = {
   east: false,
@@ -21,6 +24,9 @@ const initialHosted: Record<Seat, boolean> = {
 };
 
 function createInitialDemoGame() {
+  if (new URLSearchParams(window.location.search).get("scenario") === "east-response") {
+    return createEastResponseDemoGame();
+  }
   return advanceSystemUntilDecision(createGame(initialHosted));
 }
 
@@ -34,6 +40,10 @@ function findActionByLabel(actions: LegalAction[], label: string) {
 
 function findDiscardAction(actions: LegalAction[], seat: Seat) {
   return actions.find((action): action is Extract<LegalAction, { type: "discard" }> => action.type === "discard" && action.seat === seat);
+}
+
+function isResponseAction(action: LegalAction): action is Extract<LegalAction, { type: "hu" | "peng" | "openKong" | "pass" }> {
+  return action.type === "hu" || action.type === "peng" || action.type === "openKong" || action.type === "pass";
 }
 
 function toGameAction(state: GameState, action: LegalAction): GameAction | undefined {
@@ -61,12 +71,24 @@ export default function App() {
   const [revealRobots, setRevealRobots] = useState(false);
   const [selectedAction, setSelectedAction] = useState("出牌");
   const [selectedTileId, setSelectedTileId] = useState<string | undefined>();
+  const [responseSeconds, setResponseSeconds] = useState(RESPONSE_SECONDS);
 
   const view = useMemo(() => toGameView(gameState), [gameState]);
   const legalActions = useMemo(() => getLegalActions(gameState), [gameState]);
   const legalLabels = useMemo(() => legalActionLabels(legalActions), [legalActions]);
   const humanDiscardAction = useMemo(() => findDiscardAction(legalActions, "east"), [legalActions]);
   const playableTileIds = useMemo(() => humanDiscardAction?.tileIds ?? [], [humanDiscardAction]);
+  const humanResponseActions = useMemo(() => {
+    if (gameState.phase !== "discardResponse" || gameState.currentSeat !== "east" || gameState.players.east.hosted) return [];
+    return legalActions.filter((action) => "seat" in action && action.seat === "east" && isResponseAction(action));
+  }, [gameState.currentSeat, gameState.phase, gameState.players.east.hosted, legalActions]);
+  const responseWindowKey =
+    humanResponseActions.length > 0
+      ? `${gameState.currentSeat}-${gameState.lastDiscard?.tile.id ?? "unknown"}-${gameState.pendingResponses.map((response) => response.seat).join("-")}`
+      : "";
+  const responsePrompt = gameState.lastDiscard
+    ? `${seatLabel(gameState.lastDiscard.fromSeat)}打出 ${tileLabel(gameState.lastDiscard.tile)}`
+    : "等待响应";
 
   useEffect(() => {
     if (!running) return;
@@ -79,6 +101,22 @@ export default function App() {
   useEffect(() => {
     if (selectedTileId && !playableTileIds.includes(selectedTileId)) setSelectedTileId(undefined);
   }, [playableTileIds, selectedTileId]);
+
+  useEffect(() => {
+    setResponseSeconds(RESPONSE_SECONDS);
+  }, [responseWindowKey]);
+
+  useEffect(() => {
+    if (!responseWindowKey) return;
+    if (responseSeconds <= 0) {
+      const passAction = humanResponseActions.find((action) => action.type === "pass");
+      if (passAction) applyLegalAction(passAction);
+      return;
+    }
+
+    const timer = window.setTimeout(() => setResponseSeconds((seconds) => seconds - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [humanResponseActions, responseSeconds, responseWindowKey]);
 
   function toggleSeat(seat: Seat) {
     setGameState((state) => setHosted(state, seat, !state.players[seat].hosted));
@@ -112,6 +150,10 @@ export default function App() {
     const legalAction = findActionByLabel(legalActions, label);
     if (!legalAction) return;
 
+    applyLegalAction(legalAction);
+  }
+
+  function applyLegalAction(legalAction: LegalAction) {
     const gameAction = toGameAction(gameState, legalAction);
     if (!gameAction) return;
 
@@ -132,6 +174,11 @@ export default function App() {
     setGameState((state) => advanceSystemUntilDecision(reduceGame(state, { type: "discard", seat: "east", tileId })));
   }
 
+  function chooseResponse(legalAction: LegalAction) {
+    setSelectedAction(legalAction.label);
+    applyLegalAction(legalAction);
+  }
+
   return (
     <div className="app-shell">
       <div className="scene-layer">
@@ -146,6 +193,25 @@ export default function App() {
           onClearTileSelection={() => setSelectedTileId(undefined)}
         />
       </div>
+
+      {humanResponseActions.length > 0 && (
+        <div className="response-panel" role="dialog" aria-label="响应窗口">
+          <div className="response-copy">
+            <span>响应窗口</span>
+            <strong>{responsePrompt}</strong>
+          </div>
+          <div className="response-actions">
+            {humanResponseActions.map((action) => (
+              <button className={`response-button ${action.type === "hu" ? "win" : ""}`} key={action.label} onClick={() => chooseResponse(action)}>
+                {action.label}
+              </button>
+            ))}
+          </div>
+          <div className="response-timer" aria-label={`倒计时 ${responseSeconds} 秒`}>
+            <div style={{ width: `${Math.max(0, responseSeconds / RESPONSE_SECONDS) * 100}%` }} />
+          </div>
+        </div>
+      )}
 
       <GameHud
         view={view}

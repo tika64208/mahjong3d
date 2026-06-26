@@ -58,6 +58,95 @@ button {
   height: 100%;
 }
 
+.response-panel {
+  position: absolute;
+  z-index: 7;
+  right: 330px;
+  bottom: 28px;
+  left: 330px;
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid rgba(232, 198, 106, 0.5);
+  border-radius: 8px;
+  padding: 12px 14px 14px;
+  background: rgba(19, 31, 28, 0.9);
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(18px);
+}
+
+.response-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.response-copy span {
+  color: #f5ce70;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.response-copy strong {
+  overflow: hidden;
+  color: var(--ivory);
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.response-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.response-button {
+  min-width: 62px;
+  min-height: 40px;
+  border: 1px solid rgba(238, 213, 151, 0.38);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff4da;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 900;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+
+.response-button:hover {
+  transform: translateY(-1px);
+  border-color: rgba(238, 213, 151, 0.74);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.response-button.win {
+  border-color: rgba(232, 198, 106, 0.82);
+  background: rgba(232, 198, 106, 0.18);
+  color: #ffe49a;
+}
+
+.response-timer {
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  left: 14px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.response-timer div {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #e8c66a, #fff0a8);
+  transition: width 0.25s ease;
+}
+
 .top-bar {
   position: absolute;
   z-index: 5;
@@ -398,5 +487,10 @@ h1 {
 
   .status-cluster {
     max-width: 560px;
+  }
+
+  .response-panel {
+    right: 286px;
+    left: 286px;
   }
 }

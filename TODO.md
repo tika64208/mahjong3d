@@ -35,7 +35,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Animate flower replacement.
 - Animate gold tile reveal.
 - Animate Peng, Kong, discard, and Hu actions.
-- Add richer playable tile affordances for invalid actions and pending responses.
+- Add richer playable tile affordances for invalid actions.
 - Add clear current-player focus ring on the table.
 - Add speed controls for hosted robot play.
 
@@ -53,7 +53,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Split 3D scene components into smaller files.
 - Add typed domain models for tile zones and visibility.
 - Continue expanding the real rules engine independent from rendering.
-- Add more deterministic demo scenarios for UI and rule testing.
+- Add more deterministic demo scenarios for Hu, scoring, and settlement UI testing.
 - Reduce bundle size through route or scene code splitting before deployment.
 
 ## Repository And Submission Still Needed

@@ -893,6 +893,25 @@ function DiscardZoneMat({
   const railHeight = 0.016;
   const matColor = isRealTableSkin ? "#0f6040" : "#0b3027";
   const railColor = isRealTableSkin ? "#d6d7c8" : "#b98a31";
+  const grooveHeight = 0.009;
+  const grooveThickness = 0.01;
+  const grooveY = center[1] + 0.017;
+  const grooveColor = isRealTableSkin ? "#d9ddc9" : "#c69a3a";
+  const grooveShadowColor = isRealTableSkin ? "#053a28" : "#02170f";
+  const slotLineLengthX = Math.max(0.2, sizeX - 0.26);
+  const slotLineLengthZ = Math.max(0.2, sizeZ - 0.26);
+  const colDividerArgs: [number, number, number] = columnsRunOnX ? [grooveThickness, grooveHeight, slotLineLengthZ] : [slotLineLengthX, grooveHeight, grooveThickness];
+  const rowDividerArgs: [number, number, number] = columnsRunOnX ? [slotLineLengthX, grooveHeight, grooveThickness] : [grooveThickness, grooveHeight, slotLineLengthZ];
+  const colDividerPositions = Array.from({ length: DISCARD_GRID_COLUMNS - 1 }, (_, index): Vec3 => [
+    origin[0] + colStep[0] * (index + 0.5) + rowStep[0] * ((DISCARD_MAT_ROWS - 1) / 2),
+    grooveY,
+    origin[2] + colStep[2] * (index + 0.5) + rowStep[2] * ((DISCARD_MAT_ROWS - 1) / 2),
+  ]);
+  const rowDividerPositions = Array.from({ length: DISCARD_MAT_ROWS - 1 }, (_, index): Vec3 => [
+    origin[0] + colStep[0] * ((DISCARD_GRID_COLUMNS - 1) / 2) + rowStep[0] * (index + 0.5),
+    grooveY + 0.001,
+    origin[2] + colStep[2] * ((DISCARD_GRID_COLUMNS - 1) / 2) + rowStep[2] * (index + 0.5),
+  ]);
 
   return (
     <group>
@@ -900,6 +919,18 @@ function DiscardZoneMat({
         <boxGeometry args={[sizeX, 0.016, sizeZ]} />
         <meshStandardMaterial color={matColor} roughness={0.78} metalness={0.01} transparent opacity={isRealTableSkin ? 0.52 : 0.42} />
       </mesh>
+      {colDividerPositions.map((position, index) => (
+        <mesh key={`discard-col-divider-${index}`} position={position} receiveShadow>
+          <boxGeometry args={colDividerArgs} />
+          <meshStandardMaterial color={index % 2 === 0 ? grooveColor : grooveShadowColor} roughness={0.72} metalness={0.02} transparent opacity={index % 2 === 0 ? 0.22 : 0.16} />
+        </mesh>
+      ))}
+      {rowDividerPositions.map((position, index) => (
+        <mesh key={`discard-row-divider-${index}`} position={position} receiveShadow>
+          <boxGeometry args={rowDividerArgs} />
+          <meshStandardMaterial color={index % 2 === 0 ? grooveShadowColor : grooveColor} roughness={0.72} metalness={0.02} transparent opacity={index % 2 === 0 ? 0.15 : 0.2} />
+        </mesh>
+      ))}
       {[
         { key: "front", position: [center[0], center[1] + 0.015, center[2] - sizeZ / 2], args: [sizeX, railHeight, railThickness] },
         { key: "back", position: [center[0], center[1] + 0.015, center[2] + sizeZ / 2], args: [sizeX, railHeight, railThickness] },

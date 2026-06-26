@@ -103,7 +103,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The visual wall now renders as compact double-layer two-tile stacks, matching the common real-table wall structure.
 - Wall stacks now sit on length-aware recessed trays with trim rails, end-stop blocks, and soft shadow bases.
 - The 3D table now includes felt guide lines for wall lanes, center discard boundaries, and corner alignment ticks.
-- The 3D table now includes shallow table-matched discard mats and low rails under each player's river.
+- The 3D table now includes shallow table-matched discard mats with low rails and internal slot grooves under each player's river.
 - The 3D table frame now includes automatic-table side control panels with display windows, status lights, screw heads, and button recesses, plus corner service caps, molded rail grooves, and rail seam marks.
 - The 3D table now includes a raised inner rubber rail / cushion ring around the felt.
 - The 3D table frame now includes recessed rail cup holders / small storage wells on the corners.

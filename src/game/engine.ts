@@ -530,6 +530,17 @@ function applyScoreDeltas(state: GameState, deltas: ScoreDelta[]): GameState {
   );
 }
 
+function logScoreDeltas(state: GameState, deltas: ScoreDelta[]): GameState {
+  if (deltas.every((delta) => delta.delta === 0)) return state;
+  const summary = deltas
+    .map((delta) => {
+      const signedDelta = delta.delta > 0 ? `+${delta.delta}` : `${delta.delta}`;
+      return `${seatLabelForLog(delta.seat)} ${signedDelta}（${delta.reason}）`;
+    })
+    .join("，");
+  return log(state, `系统：计分 ${summary}。`);
+}
+
 function settleWin(state: GameState, winner: Seat, winType: WinType, discarder?: Seat, winPattern?: WinPattern): GameState {
   const dealerContinues = winner === state.dealer;
   const nextDealer = dealerContinues ? state.dealer : nextSeat(state.dealer);
@@ -661,7 +672,8 @@ function buildWinDeltas(winner: Seat, winType: WinType, basePoints: number, disc
 }
 
 function applyKongScore(state: GameState, konger: Seat, kongType: "openKong" | "concealedKong"): GameState {
-  return applyScoreDeltas(state, buildKongDeltas(konger, state.dealer, kongType));
+  const deltas = buildKongDeltas(konger, state.dealer, kongType);
+  return logScoreDeltas(applyScoreDeltas(state, deltas), deltas);
 }
 
 function applyNewFlowerKongScores(state: GameState, seat: Seat): GameState {
@@ -672,7 +684,8 @@ function applyNewFlowerKongScores(state: GameState, seat: Seat): GameState {
   const newSets = completedSets.filter((set) => !alreadyScored.has(set));
 
   for (const set of newSets) {
-    next = applyScoreDeltas(next, buildFlowerKongDeltas(seat, next.dealer, set));
+    const deltas = buildFlowerKongDeltas(seat, next.dealer, set);
+    next = logScoreDeltas(applyScoreDeltas(next, deltas), deltas);
     next = updatePlayer(next, seat, (current) => ({ ...current, flowerKongSets: [...current.flowerKongSets, set] }));
     next = log(next, `${seatLabelForLog(seat)}：花杠 ${flowerKongLabel(set)}。`);
   }

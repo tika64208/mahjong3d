@@ -68,6 +68,7 @@ The current implementation supports:
 - Replay import/export helpers for deterministic action traces
 - MVP win/draw/Kong score settlement, dealer continuation, dealer rotation, and next-round flow
 - Settlement panel with per-seat score deltas and scoring reasons
+- Immediate score-delta log entries for Kong and flower-Kong scoring
 - Full robot hosting
 - Per-seat hosting status badges and toggles
 - Robot discard heuristic that preserves sequences, pairs, triplets, and gold while preferring safer public-visible discards
@@ -303,6 +304,7 @@ Completed:
 - Replay import/export helpers for deterministic action traces
 - MVP win/draw/Kong/flower-Kong score settlement and next-round flow
 - Settlement panel with per-seat score deltas and scoring reasons
+- Immediate score-delta log entries for Kong and flower-Kong scoring
 - Visible gold tile indicator
 - Hosted robot speed controls
 - Conservative robot Peng/open-Kong heuristic that can pass low-value sequence-supporting claims

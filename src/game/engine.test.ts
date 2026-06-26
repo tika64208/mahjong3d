@@ -152,6 +152,7 @@ describe("rules engine state machine", () => {
     expect(afterFlower.players.west.score).toBe(103);
     expect(afterFlower.players.north.score).toBe(87);
     expect(afterFlower.logs.some((entry) => entry.text.includes("花杠 春夏秋冬"))).toBe(true);
+    expect(afterFlower.logs.some((entry) => entry.text.includes("系统：计分") && entry.text.includes("南家 +3（春夏秋冬花杠收入）"))).toBe(true);
   });
 
   it("scores a dealer flower Kong at the dealer payment rate", () => {
@@ -186,6 +187,7 @@ describe("rules engine state machine", () => {
     expect(afterFlower.players.south.score).toBe(94);
     expect(afterFlower.players.west.score).toBe(102);
     expect(afterFlower.players.north.score).toBe(86);
+    expect(afterFlower.logs.some((entry) => entry.text.includes("系统：计分") && entry.text.includes("东家 +6（梅兰竹菊花杠收入）"))).toBe(true);
   });
 
   it("does not rescore an already recorded flower Kong set", () => {
@@ -370,6 +372,7 @@ describe("rules engine state machine", () => {
     expect(afterKong.players.south.score).toBe(100);
     expect(afterKong.players.west.score).toBe(103);
     expect(afterKong.players.north.score).toBe(87);
+    expect(afterKong.logs.some((entry) => entry.text.includes("系统：计分") && entry.text.includes("南家 +4（明杠收入）"))).toBe(true);
 
     const afterReplacementDraw = reduceGame({ ...afterKong, wall: [uniqueTile("9m", "open-kong-replacement")] }, { type: "draw", seat: "south" });
     expect(afterReplacementDraw.pendingDraw).toBeUndefined();
@@ -398,6 +401,7 @@ describe("rules engine state machine", () => {
     expect(afterKong.players.south.score).toBe(92);
     expect(afterKong.players.west.score).toBe(100);
     expect(afterKong.players.north.score).toBe(84);
+    expect(afterKong.logs.some((entry) => entry.text.includes("系统：计分") && entry.text.includes("东家 +12（暗杠收入）"))).toBe(true);
   });
 
   it("upgrades Peng to added Kong and makes the player draw a replacement next", () => {
@@ -441,6 +445,7 @@ describe("rules engine state machine", () => {
     expect(afterKong.players.south.score).toBe(100);
     expect(afterKong.players.west.score).toBe(103);
     expect(afterKong.players.north.score).toBe(87);
+    expect(afterKong.logs.some((entry) => entry.text.includes("系统：计分") && entry.text.includes("南家 +4（明杠收入）"))).toBe(true);
   });
 
   it("prevents added Kong after passing an available open Kong by choosing Peng", () => {

@@ -73,6 +73,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - `.gitlab-ci.yml` contains test, build, and Pages jobs.
 - `npm test`, `npm run build`, and `npm run verify:static` pass locally.
 - Current rules tests cover flower Kong scoring for dealer, non-dealer, and duplicate-prevention cases.
+- Current rules tests cover immediate score-delta logs for Kong and flower-Kong scoring.
 - Current win tests distinguish standard and seven-pairs patterns for settlement.
 - Current response-window tests cover Hu priority over lower-priority claims and open-Kong priority over Peng-only claims.
 - Current presentation tests cover settlement reason propagation into the UI view model.

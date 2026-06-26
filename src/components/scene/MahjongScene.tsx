@@ -3,7 +3,7 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { CanvasTexture, DoubleSide, RepeatWrapping, SRGBColorSpace, Vector3, type Group, type Mesh, type MeshBasicMaterial } from "three";
 import { OrbitControls as OrbitControlsImpl } from "three/examples/jsm/controls/OrbitControls.js";
 import { seatConfig, TILE_DEPTH, TILE_HEIGHT, TILE_WIDTH, type Vec3 } from "../../demoData/seatLayout";
-import type { PlayerView, ViewTile } from "../../game/presentation";
+import type { PlayerView, SettlementView, ViewTile } from "../../game/presentation";
 import type { Seat } from "../../game/types";
 import { SEAT_ORDER } from "../../game/tiles";
 
@@ -406,6 +406,45 @@ function GoldRevealCue({ goldTile, latestLog, latestLogId }: { goldTile?: ViewTi
       <mesh position={[0, TILE_HEIGHT / 2 + 0.018, -0.58]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[0.98, 0.31]} />
         <meshBasicMaterial ref={labelRef} map={labelTexture} transparent opacity={0.92} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+function SettlementCue({ settlement }: { settlement?: SettlementView }) {
+  const groupRef = useRef<Group>(null);
+  const plaqueRef = useRef<MeshBasicMaterial>(null);
+  const ringRef = useRef<MeshBasicMaterial>(null);
+  const accent = settlement?.type === "draw" ? "#cfd7c2" : "#ffe37d";
+  const label = settlement?.type === "draw" ? "流局" : settlement ? `${settlement.winnerLabel ?? ""} 胡牌` : "";
+  const texture = useMemo(() => (settlement ? makeLabelTexture(label, accent) : undefined), [accent, label, settlement]);
+
+  useEffect(() => {
+    return () => texture?.dispose();
+  }, [texture]);
+
+  useFrame(({ clock }) => {
+    if (!settlement) return;
+    const pulse = (Math.sin(clock.elapsedTime * 2.8) + 1) / 2;
+    if (groupRef.current) {
+      groupRef.current.position.y = 0.2 + pulse * 0.025;
+      groupRef.current.scale.setScalar(0.98 + pulse * 0.035);
+    }
+    if (plaqueRef.current) plaqueRef.current.opacity = 0.9 + pulse * 0.08;
+    if (ringRef.current) ringRef.current.opacity = 0.25 + pulse * 0.18;
+  });
+
+  if (!settlement || !texture) return null;
+
+  return (
+    <group ref={groupRef} position={[0, 0.2, 0.7]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 0, -0.006]}>
+        <ringGeometry args={[0.86, 1.02, 96]} />
+        <meshBasicMaterial ref={ringRef} color={accent} transparent opacity={0.34} side={DoubleSide} depthWrite={false} />
+      </mesh>
+      <mesh position={[0, 0, 0.006]}>
+        <planeGeometry args={[1.64, 0.48]} />
+        <meshBasicMaterial ref={plaqueRef} map={texture} transparent opacity={0.96} depthWrite={false} />
       </mesh>
     </group>
   );
@@ -947,6 +986,7 @@ export function MahjongScene({
   activeSeat,
   revealRobots,
   goldTile,
+  settlement,
   wallCount,
   latestLog,
   latestLogId,
@@ -959,6 +999,7 @@ export function MahjongScene({
   activeSeat: Seat;
   revealRobots: boolean;
   goldTile?: ViewTile;
+  settlement?: SettlementView;
   wallCount: number;
   latestLog?: string;
   latestLogId?: number;
@@ -980,6 +1021,7 @@ export function MahjongScene({
       <ActiveSeatMarker seat={activeSeat} />
       <ActionCue latestLog={latestLog} latestLogId={latestLogId} />
       <GoldRevealCue goldTile={goldTile} latestLog={latestLog} latestLogId={latestLogId} />
+      <SettlementCue settlement={settlement} />
       {SEAT_ORDER.map((seat) => (
         <PlayerAreas
           key={seat}

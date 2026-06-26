@@ -39,6 +39,9 @@ export type GameView = {
 };
 
 export type SettlementView = {
+  type: "win" | "draw";
+  winner?: Seat;
+  winnerLabel?: string;
   summary: string;
   nextDealerLabel: string;
   dealerContinues: boolean;
@@ -71,6 +74,9 @@ export function toGameView(state: GameState): GameView {
 function toSettlementView(state: GameState): SettlementView | undefined {
   if (!state.settlement) return undefined;
   return {
+    type: state.settlement.type,
+    winner: state.settlement.winner,
+    winnerLabel: state.settlement.winner ? seatLabel(state.settlement.winner) : undefined,
     summary: state.settlement.summary,
     nextDealerLabel: seatLabel(state.settlement.nextDealer),
     dealerContinues: state.settlement.dealerContinues,

@@ -76,6 +76,7 @@ The current implementation supports:
 - MVP win/draw/Kong score settlement, dealer continuation, dealer rotation, and next-round flow
 - Settlement panel with per-seat score deltas and scoring reasons
 - Settlement auto-reveal for robot private hands and concealed Kongs
+- Persistent 3D settlement cue for Hu and wall-draw showdown states
 - Immediate score-delta log entries for Kong and flower-Kong scoring
 - Full robot hosting
 - Per-seat hosting status badges and toggles

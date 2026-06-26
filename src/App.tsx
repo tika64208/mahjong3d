@@ -320,6 +320,7 @@ export default function App() {
           activeSeat={view.activeSeat}
           revealRobots={revealPrivateTiles}
           goldTile={view.goldTile}
+          settlement={view.settlement}
           wallCount={view.wallCount}
           latestLog={view.logs[0]}
           latestLogId={gameState.logs[0]?.id}

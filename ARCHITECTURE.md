@@ -127,6 +127,7 @@ Responsibilities:
 - Represent concealed Kongs as semi-public covered sets.
 - Render current player focus.
 - Render lightweight action-cue feedback for draw, discard, Peng, Kong, Hu, and Pass events.
+- Render a persistent settlement cue for Hu and wall-draw showdown review.
 - Animate tile mesh entry and layout changes with local position and scale smoothing.
 - Support later animation hooks for dealing, flower replacement, Peng, Kong, discard, and Hu.
 
@@ -224,6 +225,7 @@ Completed:
 - Animated current-player focus ring rendered on the 3D table.
 - Animated 3D action cue for major game events.
 - Dedicated 3D gold-reveal cue when the gold tile is flipped.
+- Persistent 3D settlement cue for Hu and wall-draw outcomes.
 - Basic 3D tile drop-in and position-smoothing animation for tile-zone changes.
 - Settlement auto-reveal for robot private hands and concealed Kongs.
 - Debug reveal control for robot private hands and concealed Kongs.

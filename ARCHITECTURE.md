@@ -237,7 +237,7 @@ Completed:
 - Basic 3D tile drop-in and position-smoothing animation for tile-zone changes.
 - Traditional-style non-text tile-face atlas for suits, winds, dragons, and flowers, replacing runtime font-drawn tile contents with generated porcelain, target-style bullseye dot, physical Tong layout, stacked bamboo capsule, and Wan engraving paths.
 - Rounded 3D tile bodies with ivory side material, separate face panels, subtle inset face-rim highlights, atlas-driven bump relief, light glaze / scratch overlays, lit tile-face materials, enlarged texture coverage, and photo-reference-inspired engraved face graphics.
-- Upright main-player hand posture and table-matched physical hand rails with per-tile slot grooves for all private-hand rows.
+- Upright main-player hand posture, a separate right-side drawn-tile dock, and table-matched physical hand rails with per-tile slot grooves for all private-hand rows.
 - Hidden tile backs wrap onto side bands, and real-blue face-up tiles keep subtler blue side bands, so wall stacks, robot private hands, and visible tiles keep a physical blue-back/ivory-side profile.
 - Posture-aware per-tile contact shadows under hands, melds, discards, and wall tiles.
 - Deterministic discard-tile micro-offset and yaw variation so public rivers feel naturally hand-placed while remaining compact.

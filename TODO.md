@@ -104,6 +104,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Face-up 3D Mahjong tiles now reuse the selected tile-face atlas as a subtle bump map so the markings read more like shallow ink grooves.
 - Face-up 3D Mahjong tiles now include subtle glaze highlights and fine scratch overlays so the face reads more like worn porcelain than a flat printed label.
 - The main-player hand now stands upright on a physical rack, and all private-hand rows sit on table-matched hand rails with per-tile slot grooves.
+- The main-player drawn tile now has a separate right-side rack dock / empty slot so the just-drawn tile reads as intentionally separated from the main hand.
 - Hidden tiles, wall stacks, and real-blue face-up tile sides now include colored tile-back side bands and thin ivory/blue side layer seams, making blue-backed skins read closer to real layered Mahjong tiles.
 - Hands, discards, melds, and wall tiles now render posture-aware soft contact shadows so tiles feel seated on the table.
 - Discarded tiles now use deterministic micro-offsets and tiny yaw variation so public rivers look hand-placed while staying compact.

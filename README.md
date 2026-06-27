@@ -109,6 +109,7 @@ The current implementation supports:
 - Enlarged face-up tile texture coverage plus atlas-driven bump mapping so markings read as shallow engraved ink instead of a small flat label panel
 - Rounded 3D Mahjong tile bodies with ivory side faces, separate face panels, subtle inset face-rim highlights, bump-driven ink grooves, and light glaze / scratch overlays on visible faces
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
+- Main-player drawn tile now has a separate right-side rack dock / empty slot, matching the real-table habit of keeping the just-drawn tile apart from the main hand
 - Hidden tiles, walls, and real-blue face-up tile sides include colored back-wrap bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
 - Soft per-tile contact shadows under hands, discards, melds, and wall tiles so pieces feel seated on the table
 - Stable micro-offsets and tiny yaw variation for discarded tiles so the river reads hand-placed rather than mechanically perfect
@@ -445,6 +446,7 @@ Completed:
 - Enlarged face-up tile texture coverage plus atlas-driven bump mapping so markings read as shallow engraved ink instead of a small flat label panel
 - Rounded 3D Mahjong tile bodies with ivory side faces, separate face panels, subtle inset face-rim highlights, bump-driven ink grooves, and light glaze / scratch overlays on visible faces
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
+- Main-player drawn tile now has a separate right-side rack dock / empty slot, matching the real-table habit of keeping the just-drawn tile apart from the main hand
 - Hidden tiles, walls, and real-blue face-up tile sides include colored back-wrap bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
 - Soft per-tile contact shadows under hands, discards, melds, and wall tiles so pieces feel seated on the table
 - Stable micro-offsets and tiny yaw variation for discarded tiles so the river reads hand-placed rather than mechanically perfect

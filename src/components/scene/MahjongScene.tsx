@@ -1135,6 +1135,65 @@ function HandRack({ seat, start, step, tileCount, scale = 1 }: { seat: Seat; sta
   );
 }
 
+function DrawnTileDock({ seat, position, occupied }: { seat: Seat; position: Vec3; occupied: boolean }) {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  const outward = HAND_RACK_OUTWARD[seat];
+  const isHorizontal = seat === "east" || seat === "west";
+  const lateral: Vec3 = isHorizontal ? [1, 0, 0] : [0, 0, 1];
+  const center: Vec3 = [position[0], 0.105, position[2]];
+  const baseArgs: [number, number, number] = isHorizontal ? [TILE_WIDTH * 1.42, 0.072, 0.34] : [0.34, 0.072, TILE_WIDTH * 1.42];
+  const padArgs: [number, number, number] = isHorizontal ? [TILE_WIDTH * 1.16, 0.014, 0.2] : [0.2, 0.014, TILE_WIDTH * 1.16];
+  const rearLipArgs: [number, number, number] = isHorizontal ? [TILE_WIDTH * 1.5, 0.108, 0.046] : [0.046, 0.108, TILE_WIDTH * 1.5];
+  const frontLipArgs: [number, number, number] = isHorizontal ? [TILE_WIDTH * 1.34, 0.04, 0.034] : [0.034, 0.04, TILE_WIDTH * 1.34];
+  const stopArgs: [number, number, number] = isHorizontal ? [0.042, 0.082, 0.28] : [0.28, 0.082, 0.042];
+  const grooveArgs: [number, number, number] = isHorizontal ? [0.012, 0.016, 0.18] : [0.18, 0.016, 0.012];
+  const rearLipPosition: Vec3 = [center[0] + outward[0] * 0.148, center[1] + 0.08, center[2] + outward[2] * 0.148];
+  const frontLipPosition: Vec3 = [center[0] - outward[0] * 0.132, center[1] + 0.046, center[2] - outward[2] * 0.132];
+  const baseColor = isRealTableSkin ? "#d9dbcf" : "#06251d";
+  const padColor = isRealTableSkin ? "#b9bbb0" : "#082b21";
+  const rearLipColor = isRealTableSkin ? "#83b8e8" : "#b98a31";
+  const frontLipColor = isRealTableSkin ? "#a8a79b" : "#6d4a18";
+  const grooveColor = isRealTableSkin ? "#70766e" : "#02120d";
+  const stopPositions = [-1, 1].map((side) => [center[0] + lateral[0] * side * TILE_WIDTH * 0.72, center[1] + 0.055, center[2] + lateral[2] * side * TILE_WIDTH * 0.72] as Vec3);
+  const groovePositions = [-1, 1].map(
+    (side) => [center[0] + lateral[0] * side * TILE_WIDTH * 0.34, center[1] + 0.043, center[2] + lateral[2] * side * TILE_WIDTH * 0.34] as Vec3,
+  );
+
+  return (
+    <group>
+      <mesh position={center} castShadow receiveShadow>
+        <boxGeometry args={baseArgs} />
+        <meshStandardMaterial color={baseColor} roughness={0.62} metalness={isRealTableSkin ? 0.04 : 0.02} transparent opacity={occupied ? 1 : 0.9} />
+      </mesh>
+      <mesh position={[center[0], center[1] + 0.048, center[2]]} castShadow receiveShadow>
+        <boxGeometry args={padArgs} />
+        <meshStandardMaterial color={padColor} roughness={0.76} metalness={0.02} transparent opacity={occupied ? 0.34 : 0.48} />
+      </mesh>
+      <mesh position={rearLipPosition} castShadow receiveShadow>
+        <boxGeometry args={rearLipArgs} />
+        <meshStandardMaterial color={rearLipColor} roughness={isRealTableSkin ? 0.42 : 0.32} metalness={isRealTableSkin ? 0.1 : 0.42} />
+      </mesh>
+      <mesh position={frontLipPosition} castShadow receiveShadow>
+        <boxGeometry args={frontLipArgs} />
+        <meshStandardMaterial color={frontLipColor} roughness={0.58} metalness={isRealTableSkin ? 0.08 : 0.16} />
+      </mesh>
+      {stopPositions.map((stopPosition, index) => (
+        <mesh key={`drawn-dock-stop-${seat}-${index}`} position={stopPosition} castShadow receiveShadow>
+          <boxGeometry args={stopArgs} />
+          <meshStandardMaterial color={frontLipColor} roughness={0.6} metalness={isRealTableSkin ? 0.06 : 0.18} transparent opacity={0.9} />
+        </mesh>
+      ))}
+      {groovePositions.map((groovePosition, index) => (
+        <mesh key={`drawn-dock-groove-${seat}-${index}`} position={groovePosition} castShadow receiveShadow>
+          <boxGeometry args={grooveArgs} />
+          <meshStandardMaterial color={grooveColor} roughness={0.7} metalness={0.02} transparent opacity={isRealTableSkin ? 0.36 : 0.3} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function TableLabel({ text, position, rotationY }: { text: string; position: Vec3; rotationY: number }) {
   const texture = useMemo(() => makeLabelTexture(text), [text]);
   return (
@@ -2295,6 +2354,7 @@ function PlayerAreas({
     <>
       <TableLabel text={`${player.seatLabel} ${player.role}`} position={config.labelPosition} rotationY={config.labelRotation} />
       <HandRack seat={player.seat} start={handStart} step={handStep} tileCount={isHumanSeat ? player.hand.length : privateSlotCount} scale={handScale} />
+      {isHumanSeat && <DrawnTileDock seat={player.seat} position={config.drawnPosition} occupied={Boolean(player.drawnTile)} />}
       <TileLine
         tiles={player.hand}
         start={handStart}

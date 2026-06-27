@@ -258,6 +258,7 @@ Completed:
 - Mahjong skin registry and HUD selector for switching coordinated face-atlas, table, tile-back, material-palette, trim, and lighting texture sets.
 - Default first-open skin set to real-table `蓝背实战`.
 - Central automatic Mahjong table console with raised buttons, rounded 3D dice pips, dealer-driven wind-position lights, a transparent dice-well cover, blue LED glow, and screw heads.
+- Four edge-mounted wind-position plaques with lit wind pips and a raised dealer badge, giving seat wind and dealer state a physical table-hardware cue outside the HUD.
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table.
 - Lower real-table default camera and constrained orbit range for a more table-side first view.
 - Settlement auto-reveal for robot private hands and concealed Kongs.

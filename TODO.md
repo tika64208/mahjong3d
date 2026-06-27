@@ -120,6 +120,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The 3D table now includes molded outer-rim bevel strips and player arm-rest panels with dark recessed hand slots.
 - The 3D table frame now includes recessed rail cup holders / small storage wells on the corners.
 - The central automatic-table control disk now includes raised buttons, rounded 3D dice pips, dealer-driven wind-position lights, a transparent dice-well cover, blue LED glow, and screw heads.
+- Four edge-mounted wind-position plaques now show lit wind pips and a raised dealer badge so seat wind and dealer state read as physical table hardware.
 - The 3D table core is now loaded from a static GLB model instead of being assembled entirely from JSX meshes.
 - Hidden tile backs now use a GLB relief model for raised gold border and ring geometry.
 - The 3D table now uses static PBR-style texture maps for felt, wood, brushed gold trim, and hidden tile backs.

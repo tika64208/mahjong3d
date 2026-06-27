@@ -133,6 +133,13 @@ const CENTER_SEAT_LIGHTS: Record<Seat, { position: Vec3; rotationZ: number }> = 
   west: { position: [0, 0.096, -0.34], rotationZ: Math.PI },
   north: { position: [-0.34, 0.096, 0], rotationZ: -Math.PI / 2 },
 };
+const SEAT_WIND_PLAQUES: Record<Seat, { position: Vec3; rotationY: number }> = {
+  east: { position: [0, 0.15, 3.54], rotationY: 0 },
+  south: { position: [4.08, 0.15, 0], rotationY: Math.PI / 2 },
+  west: { position: [0, 0.15, -3.54], rotationY: Math.PI },
+  north: { position: [-4.08, 0.15, 0], rotationY: -Math.PI / 2 },
+};
+const WIND_LIGHT_ORDER: Seat[] = ["east", "south", "west", "north"];
 
 function makeLabelTexture(text: string, accent = "#f6e8b8") {
   const canvas = document.createElement("canvas");
@@ -1358,6 +1365,101 @@ function ActiveSeatMarker({ seat }: { seat: Seat }) {
           <boxGeometry args={[0.32, 0.035, 0.001]} />
           <meshBasicMaterial color="#fff0a6" transparent opacity={0.72} />
         </mesh>
+      ))}
+    </group>
+  );
+}
+
+function SeatWindPlaqueLight({ seat, plaqueSeat, dealer }: { seat: Seat; plaqueSeat: Seat; dealer: Seat }) {
+  const active = seat === plaqueSeat;
+  const color = seat === "south" || seat === "north" ? "#e94d4d" : "#f5f1d8";
+  const index = WIND_LIGHT_ORDER.indexOf(seat);
+  const angle = index * (Math.PI / 2);
+  const x = Math.sin(angle) * 0.19;
+  const z = -Math.cos(angle) * 0.075;
+
+  return (
+    <group position={[x, 0.026, z]}>
+      <mesh castShadow receiveShadow>
+        <cylinderGeometry args={[active ? 0.052 : 0.038, active ? 0.052 : 0.038, 0.022, 32]} />
+        <meshStandardMaterial
+          color={active ? color : "#59615b"}
+          emissive={active ? color : "#000000"}
+          emissiveIntensity={active ? (dealer === plaqueSeat ? 0.18 : 0.08) : 0}
+          roughness={0.38}
+          metalness={0.08}
+        />
+      </mesh>
+      {active && (
+        <mesh position={[0, 0.013, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.062, 0.07, 36]} />
+          <meshBasicMaterial color={color} transparent opacity={dealer === plaqueSeat ? 0.58 : 0.34} depthWrite={false} side={DoubleSide} />
+        </mesh>
+      )}
+    </group>
+  );
+}
+
+function SeatWindPlaque({ seat, dealer }: { seat: Seat; dealer: Seat }) {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  const config = SEAT_WIND_PLAQUES[seat];
+  const isDealer = dealer === seat;
+  const baseColor = isRealTableSkin ? "#d6d2c4" : "#3d2414";
+  const insetColor = isRealTableSkin ? "#1f3430" : "#0b211a";
+  const railColor = isRealTableSkin ? "#9d998d" : skin.colors.tableTrim;
+  const dealerColor = isRealTableSkin ? "#f3df76" : "#d8a942";
+
+  return (
+    <group position={config.position} rotation={[0, config.rotationY, 0]}>
+      <mesh position={[0, 0, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.78, 0.046, 0.32]} />
+        <meshStandardMaterial color={baseColor} roughness={isRealTableSkin ? 0.6 : 0.38} metalness={isRealTableSkin ? 0.08 : 0.22} />
+      </mesh>
+      <mesh position={[0, 0.026, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.64, 0.018, 0.21]} />
+        <meshStandardMaterial color={insetColor} roughness={0.72} metalness={0.04} transparent opacity={0.82} />
+      </mesh>
+      <mesh position={[0, 0.04, -0.142]} castShadow receiveShadow>
+        <boxGeometry args={[0.7, 0.018, 0.022]} />
+        <meshStandardMaterial color={railColor} roughness={isRealTableSkin ? 0.54 : 0.32} metalness={isRealTableSkin ? 0.08 : 0.36} transparent opacity={0.58} />
+      </mesh>
+      <mesh position={[0, 0.04, 0.142]} castShadow receiveShadow>
+        <boxGeometry args={[0.7, 0.018, 0.022]} />
+        <meshStandardMaterial color={railColor} roughness={isRealTableSkin ? 0.54 : 0.32} metalness={isRealTableSkin ? 0.08 : 0.36} transparent opacity={0.58} />
+      </mesh>
+      <mesh position={[0, 0.048, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.18, 0.188, 48]} />
+        <meshBasicMaterial color={railColor} transparent opacity={0.42} depthWrite={false} side={DoubleSide} />
+      </mesh>
+      {WIND_LIGHT_ORDER.map((windSeat) => (
+        <SeatWindPlaqueLight key={`${seat}-${windSeat}`} seat={windSeat} plaqueSeat={seat} dealer={dealer} />
+      ))}
+      {isDealer && (
+        <group position={[0.31, 0.057, 0]}>
+          <mesh castShadow receiveShadow>
+            <cylinderGeometry args={[0.078, 0.078, 0.034, 36]} />
+            <meshStandardMaterial color={dealerColor} emissive={dealerColor} emissiveIntensity={0.12} roughness={0.38} metalness={isRealTableSkin ? 0.14 : 0.38} />
+          </mesh>
+          <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.048, 0.058, 32]} />
+            <meshBasicMaterial color="#fff8d8" transparent opacity={0.62} depthWrite={false} side={DoubleSide} />
+          </mesh>
+        </group>
+      )}
+      <mesh position={[0, -0.028, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.86, 0.42]} />
+        <meshBasicMaterial color="#03120d" transparent opacity={isRealTableSkin ? 0.18 : 0.24} depthWrite={false} side={DoubleSide} />
+      </mesh>
+    </group>
+  );
+}
+
+function SeatWindPlaques({ dealer }: { dealer: Seat }) {
+  return (
+    <group>
+      {SEAT_ORDER.map((seat) => (
+        <SeatWindPlaque key={`seat-wind-plaque-${seat}`} seat={seat} dealer={dealer} />
       ))}
     </group>
   );
@@ -2616,6 +2718,7 @@ export function MahjongScene({
             <FeltWearOverlay />
             <TableGuideLines />
             <DealerToken dealer={dealer} />
+            <SeatWindPlaques dealer={dealer} />
             <ActiveSeatMarker seat={activeSeat} />
             <ActionTrailCue actionCue={actionCue} latestLogId={latestLogId} />
             <ActionCue actionCue={actionCue} latestLogId={latestLogId} />

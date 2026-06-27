@@ -128,6 +128,7 @@ The current implementation supports:
 - Real-table outer rim details with molded bevel strips, player arm-rest panels, dark recessed hand slots, and screw heads
 - Recessed rail cup holders / small storage wells on the table frame corners
 - Central automatic-table control disk with raised buttons, rounded 3D dice pips, dealer wind-position lights, transparent dice well cover, blue LED glow, and screw heads
+- Four edge-mounted wind-position plaques with lit wind pips and a raised dealer badge, so seat wind and dealer state read as physical table hardware
 - Lower table-side default camera for the real-table skin, with tighter orbit limits so the first view feels closer to sitting at a Mahjong table
 - `蓝背实战` is now the default skin, so opening the app without URL parameters starts in the most realistic table style
 - Mahjong skin manager with selectable texture collections, currently including `翡翠金边` and a real-table-inspired `蓝背实战` set
@@ -465,6 +466,7 @@ Completed:
 - Real-table outer rim bevel strips and player arm-rest panels with recessed hand slots and screw heads
 - Recessed rail cup holders / small storage wells on the table frame corners
 - Central automatic-table control disk with raised buttons, rounded 3D dice pips, dealer wind-position lights, transparent dice well cover, blue LED glow, and screw heads
+- Four edge-mounted wind-position plaques with lit wind pips and a raised dealer badge, so seat wind and dealer state read as physical table hardware
 - Selectable Mahjong skin sets for switching tile-face atlas, table felt, tile-back texture, and tile material colors from the HUD
 - Real-table skin package with a dedicated real-table face atlas, light machine-table frame textures, silver trim textures, molded blue-plastic tile-back base / normal / roughness maps, brighter lighting, and a central control/dice console
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table

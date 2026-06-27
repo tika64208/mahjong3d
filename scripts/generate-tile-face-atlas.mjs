@@ -45,10 +45,18 @@ function svgDefs() {
         "filter",
         { id: "printed-ink", x: "-16%", y: "-16%", width: "132%", height: "132%" },
         [
-          tag("feTurbulence", { type: "fractalNoise", baseFrequency: "0.095", numOctaves: "2", seed: "17", result: "grain" }),
-          tag("feDisplacementMap", { in: "SourceGraphic", in2: "grain", scale: "0.55", xChannelSelector: "R", yChannelSelector: "G", result: "pressed" }),
-          tag("feDropShadow", { dx: "1.05", dy: "1.2", stdDeviation: "0.45", "flood-color": "#5f4a34", "flood-opacity": "0.22" }),
-          tag("feDropShadow", { dx: "-0.45", dy: "-0.45", stdDeviation: "0.3", "flood-color": "#ffffff", "flood-opacity": "0.48" }),
+          tag("feTurbulence", { type: "fractalNoise", baseFrequency: "0.12", numOctaves: "2", seed: "17", result: "grain" }),
+          tag("feDisplacementMap", { in: "SourceGraphic", in2: "grain", scale: "0.42", xChannelSelector: "R", yChannelSelector: "G", result: "pressed" }),
+          tag("feDropShadow", { dx: "0.9", dy: "1.05", stdDeviation: "0.32", "flood-color": "#49331f", "flood-opacity": "0.26" }),
+          tag("feDropShadow", { dx: "-0.38", dy: "-0.38", stdDeviation: "0.24", "flood-color": "#ffffff", "flood-opacity": "0.48" }),
+        ].join(""),
+      ),
+      tag(
+        "filter",
+        { id: "carved-ink", x: "-16%", y: "-16%", width: "132%", height: "132%" },
+        [
+          tag("feDropShadow", { dx: "1.35", dy: "1.55", stdDeviation: "0.5", "flood-color": "#4a3322", "flood-opacity": "0.3" }),
+          tag("feDropShadow", { dx: "-0.55", dy: "-0.5", stdDeviation: "0.35", "flood-color": "#fffdfa", "flood-opacity": "0.56" }),
         ].join(""),
       ),
       tag(
@@ -63,9 +71,9 @@ function svgDefs() {
         "linearGradient",
         { id: "ivory-face", x1: "0", y1: "0", x2: "1", y2: "1" },
         [
-          tag("stop", { offset: "0%", "stop-color": "#fffef8" }),
-          tag("stop", { offset: "42%", "stop-color": "#fbf6ea" }),
-          tag("stop", { offset: "100%", "stop-color": "#eadfcb" }),
+          tag("stop", { offset: "0%", "stop-color": "#fffef9" }),
+          tag("stop", { offset: "48%", "stop-color": "#fbf7ee" }),
+          tag("stop", { offset: "100%", "stop-color": "#e9dec9" }),
         ].join(""),
       ),
       tag(
@@ -99,30 +107,30 @@ function svgDefs() {
 function roundedFrame(x, y, accent = "#d9cfbd", fill = "#fbf7ec") {
   const baseFill = fill === "#fbf7ec" ? "url(#ivory-face)" : fill;
   return [
-    tag("rect", { x: x + 2, y: y + 4, width: cellWidth - 4, height: cellHeight - 8, rx: 26, fill: "#b7a98f", opacity: 0.24 }),
-    tag("rect", { x: x + 4, y: y + 2, width: cellWidth - 8, height: cellHeight - 8, rx: 27, fill: "#eee8da", filter: "url(#face-porcelain)" }),
-    tag("rect", { x: x + 7, y: y + 5, width: cellWidth - 14, height: cellHeight - 15, rx: 24, fill: baseFill }),
-    tag("rect", { x: x + 7, y: y + 5, width: cellWidth - 14, height: cellHeight - 15, rx: 24, fill: "url(#ivory-polish)", opacity: 0.58 }),
+    tag("rect", { x: x + 3, y: y + 4, width: cellWidth - 6, height: cellHeight - 8, rx: 24, fill: "#aa9b82", opacity: 0.2 }),
+    tag("rect", { x: x + 4, y: y + 2, width: cellWidth - 8, height: cellHeight - 8, rx: 26, fill: "#eee8da", filter: "url(#face-porcelain)" }),
+    tag("rect", { x: x + 7, y: y + 5, width: cellWidth - 14, height: cellHeight - 15, rx: 22, fill: baseFill }),
+    tag("rect", { x: x + 7, y: y + 5, width: cellWidth - 14, height: cellHeight - 15, rx: 22, fill: "url(#ivory-polish)", opacity: 0.5 }),
     tag("path", {
       d: `M ${x + 23} ${y + 31} C ${x + 54} ${y + 17}, ${x + 128} ${y + 18}, ${x + 158} ${y + 32}`,
       fill: "none",
       stroke: "#fffef8",
-      "stroke-width": 4.8,
-      opacity: 0.56,
+      "stroke-width": 4.4,
+      opacity: 0.5,
     }),
     tag("path", {
       d: `M ${x + 19} ${y + 22} C ${x + 47} ${y + 10}, ${x + 128} ${y + 12}, ${x + 161} ${y + 23}`,
       fill: "none",
       stroke: "#ffffff",
       "stroke-width": 2.8,
-      opacity: 0.4,
+      opacity: 0.34,
     }),
     tag("path", {
       d: `M ${x + 22} ${y + 219} C ${x + 58} ${y + 233}, ${x + 122} ${y + 232}, ${x + 158} ${y + 217}`,
       fill: "none",
-      stroke: "#b8a88e",
-      "stroke-width": 3.2,
-      opacity: 0.18,
+      stroke: accent,
+      "stroke-width": 2,
+      opacity: 0.13,
     }),
   ].join("");
 }
@@ -183,7 +191,7 @@ function glyph(cx, cy, scale, paths, color, width = 10) {
       ...paths.map((d) => strokePath(d, "#7a6249", width + 8, { opacity: 0.16, transform: "translate(2.2 2.8)" })),
       ...paths.map((d) => strokePath(d, "#fff7e7", width + 5, { opacity: 0.86, transform: "translate(-0.8 -0.8)" })),
       ...paths.map((d) => strokePath(d, "#b49f81", width + 2, { opacity: 0.2, transform: "translate(0.8 1)" })),
-      ...paths.map((d) => strokePath(d, color, width, { filter: "url(#printed-ink)" })),
+      ...paths.map((d) => strokePath(d, color, width, { filter: "url(#carved-ink)" })),
     ].join(""),
   );
 }
@@ -201,31 +209,32 @@ const numeralGlyphs = {
 };
 
 const wanGlyph = [
-  "M -44 -40 C -16 -50, 18 -50, 43 -39",
-  "M -27 -40 C -30 -26, -30 -12, -28 2",
-  "M 20 -39 C 17 -25, 18 -11, 20 2",
-  "M -43 -19 C -13 -27, 16 -26, 43 -18",
-  "M -39 1 C -11 -5, 18 -4, 41 3",
-  "M -31 -18 C -36 8, -36 32, -29 52",
-  "M 33 -17 C 39 7, 32 33, 23 52",
-  "M -25 20 C -2 13, 22 14, 40 22",
-  "M -4 -15 C -6 9, -6 31, -7 52",
-  "M -42 43 C -18 34, 12 33, 36 40",
+  "M -45 -48 C -17 -58, 18 -58, 45 -49",
+  "M -30 -44 C -34 -29, -34 -15, -30 -2",
+  "M 29 -44 C 33 -28, 32 -14, 29 -2",
+  "M -43 -25 C -14 -33, 17 -33, 44 -25",
+  "M -38 -4 C -11 -12, 17 -12, 39 -4",
+  "M -43 16 C -14 8, 16 8, 43 16",
+  "M -31 -23 C -38 4, -38 33, -30 57",
+  "M 34 -23 C 41 5, 35 35, 23 58",
+  "M -7 -23 C -10 4, -10 31, -12 58",
+  "M -28 33 C -4 25, 21 26, 42 35",
+  "M -44 52 C -18 43, 16 43, 39 50",
 ];
 
 function wanTile(slot) {
-  const numeralScale = slot.rank <= 3 ? 1.1 : 0.98;
-  const numeralWidth = slot.rank <= 3 ? 16.8 : 15;
+  const numeralScale = slot.rank <= 3 ? 1.16 : 1.04;
+  const numeralWidth = slot.rank <= 3 ? 17.4 : 15.8;
   return [
     roundedFrame(0, 0, "#ddd3c0", "#fbf7ec"),
-    glyph(90, 64, numeralScale, numeralGlyphs[slot.rank], "#171716", numeralWidth),
-    glyph(90, 160, 1.18, wanGlyph, "url(#ink-red)", 15),
+    glyph(90, 59, numeralScale, numeralGlyphs[slot.rank], "#171716", numeralWidth),
+    glyph(90, 163, 1.24, wanGlyph, "url(#ink-red)", 16.8),
     tag("path", {
-      d: "M 39 202 C 72 194, 108 195, 141 202",
+      d: "M 35 206 C 70 197, 111 198, 145 206",
       fill: "none",
       stroke: "#c9bba3",
-      "stroke-width": 1.6,
-      opacity: 0.18,
+      "stroke-width": 1.4,
+      opacity: 0.14,
     }),
   ].join("");
 }
@@ -253,21 +262,19 @@ function tongSymbol(cx, cy, scale = 1, palette = { outer: "#126240", middle: "#1
     "g",
     { transform: `translate(${cx} ${cy}) scale(${scale})`, filter: "url(#printed-ink)" },
     [
-      tag("circle", { cx: 2.5, cy: 3.1, r: 32.3, fill: "none", stroke: "#5b472f", "stroke-width": 9.8, opacity: 0.2 }),
-      tag("circle", { cx: -0.8, cy: -0.9, r: 32, fill: "none", stroke: "#fffaf0", "stroke-width": 8.8, opacity: 0.94 }),
-      tag("circle", { cx: 0, cy: 0, r: 31.2, fill: "#fffaf0", opacity: 0.18 }),
-      tag("circle", { cx: 0, cy: 0, r: 29.1, fill: "none", stroke: palette.outer, "stroke-width": 7.8 }),
-      tag("circle", { cx: 0, cy: 0, r: 23.2, fill: "none", stroke: "#161814", "stroke-width": 2.25, opacity: 0.42 }),
-      tag("circle", { cx: 0, cy: 0, r: 19.2, fill: "none", stroke: palette.middle, "stroke-width": 6.5 }),
-      tag("circle", { cx: 0, cy: 0, r: 13.1, fill: "none", stroke: "#fff7e8", "stroke-width": 3.2, opacity: 0.9 }),
-      tag("circle", { cx: 0, cy: 0, r: 9.2, fill: "none", stroke: palette.outer, "stroke-width": 4.4 }),
-      tag("circle", { cx: 0, cy: 0, r: 4.4, fill: "none", stroke: palette.middle, "stroke-width": 2.4 }),
-      tag("circle", { cx: 0, cy: 0, r: 2, fill: palette.inner }),
-      tag("path", { d: "M -19 -21 C -5 -29, 14 -28, 22 -14", fill: "none", stroke: "#ffffff", "stroke-width": 2.8, opacity: 0.48, "stroke-linecap": "round" }),
-      tag("path", { d: "M -23 20 C -8 29, 12 28, 24 17", fill: "none", stroke: "#8a745b", "stroke-width": 2.5, opacity: 0.21, "stroke-linecap": "round" }),
-      tag("path", { d: "M -28 -3 C -20 -6, -11 -7, -3 -6", fill: "none", stroke: "#fbf4e3", "stroke-width": 1.8, opacity: 0.45, "stroke-linecap": "round" }),
-      tag("circle", { cx: -11.8, cy: -12.6, r: 1.9, fill: "#fffdf5", opacity: 0.5 }),
-      tag("circle", { cx: 11.4, cy: 13.1, r: 1.45, fill: "#3b2e21", opacity: 0.13 }),
+      tag("circle", { cx: 2.4, cy: 3, r: 29.2, fill: "none", stroke: "#5e4932", "stroke-width": 7.4, opacity: 0.2 }),
+      tag("circle", { cx: -0.7, cy: -0.8, r: 29.2, fill: "none", stroke: "#fffaf0", "stroke-width": 6.8, opacity: 0.94 }),
+      tag("circle", { cx: 0, cy: 0, r: 28.2, fill: "#fffaf0", opacity: 0.2 }),
+      tag("circle", { cx: 0, cy: 0, r: 25.8, fill: "none", stroke: palette.outer, "stroke-width": 6.1 }),
+      tag("circle", { cx: 0, cy: 0, r: 20.4, fill: "none", stroke: "#111614", "stroke-width": 2.2, opacity: 0.62 }),
+      tag("circle", { cx: 0, cy: 0, r: 16.5, fill: "none", stroke: palette.middle, "stroke-width": 5.7 }),
+      tag("circle", { cx: 0, cy: 0, r: 11, fill: "none", stroke: "#fff8e7", "stroke-width": 3.1, opacity: 0.94 }),
+      tag("circle", { cx: 0, cy: 0, r: 7.4, fill: "none", stroke: palette.outer, "stroke-width": 4.2 }),
+      tag("circle", { cx: 0, cy: 0, r: 3.6, fill: palette.inner }),
+      tag("path", { d: "M -17 -19 C -4 -27, 12 -26, 20 -13", fill: "none", stroke: "#ffffff", "stroke-width": 2.4, opacity: 0.48, "stroke-linecap": "round" }),
+      tag("path", { d: "M -20 18 C -7 26, 11 25, 21 15", fill: "none", stroke: "#7f674e", "stroke-width": 2.1, opacity: 0.22, "stroke-linecap": "round" }),
+      tag("circle", { cx: -10.3, cy: -11.1, r: 1.8, fill: "#fffdf5", opacity: 0.5 }),
+      tag("circle", { cx: 10.4, cy: 12.3, r: 1.3, fill: "#3b2e21", opacity: 0.13 }),
     ].join(""),
   );
 }
@@ -288,19 +295,18 @@ function oneTiaoSymbol() {
 }
 
 function tiaoSymbol(cx, cy, scale = 1, color = "#087843") {
-  const highlight = color === "#bd1f2d" ? "#f07c82" : "#85c96f";
-  const shade = color === "#bd1f2d" ? "#73121d" : "#064b31";
+  const highlight = color === "#bd1f2d" ? "#ff8587" : "#89cf74";
+  const shade = color === "#bd1f2d" ? "#73121d" : "#073d2c";
   const fill = color === "#bd1f2d" ? "url(#ink-red)" : "url(#ink-green)";
-  const segmentCenters = [-31, 0, 31];
+  const segmentCenters = [-30, 0, 30];
   const segments = segmentCenters
     .map((y) =>
       [
-        tag("rect", { x: -13.6, y: y - 17.8, width: 27.2, height: 35.6, rx: 11.8, fill: shade, opacity: 0.18, transform: "translate(2.4 2.6)" }),
-        tag("rect", { x: -14.1, y: y - 18.2, width: 28.2, height: 36.4, rx: 12.2, fill }),
-        tag("path", { d: `M -6.6 ${y - 12} C -10 ${y - 3}, -10 ${y + 8}, -4.6 ${y + 13}`, fill: "none", stroke: highlight, "stroke-width": 4.5, "stroke-linecap": "round", opacity: 0.84 }),
-        tag("path", { d: `M 6.2 ${y - 12} C 10.5 ${y - 3}, 10.4 ${y + 8}, 5.2 ${y + 13}`, fill: "none", stroke: "#072f22", "stroke-width": 2.35, "stroke-linecap": "round", opacity: 0.2 }),
-        tag("ellipse", { cx: -4.7, cy: y - 11.5, rx: 8.8, ry: 4.1, fill: "#fff9e9", opacity: 0.34 }),
-        tag("path", { d: `M -12 ${y - 2} C -4 ${y + 2}, 4 ${y + 2}, 12 ${y - 2}`, fill: "none", stroke: "#f7ecd4", "stroke-width": 2.2, "stroke-linecap": "round", opacity: 0.34 }),
+        tag("rect", { x: -13.2, y: y - 16.3, width: 26.4, height: 32.6, rx: 12.6, fill: shade, opacity: 0.22, transform: "translate(2.3 2.6)" }),
+        tag("rect", { x: -13.8, y: y - 16.8, width: 27.6, height: 33.6, rx: 13.4, fill }),
+        tag("path", { d: `M -6.4 ${y - 10.8} C -9.3 ${y - 2.5}, -9.3 ${y + 7.4}, -4.2 ${y + 12.2}`, fill: "none", stroke: highlight, "stroke-width": 4.1, "stroke-linecap": "round", opacity: 0.86 }),
+        tag("path", { d: `M 6.3 ${y - 11.4} C 9.6 ${y - 2.6}, 9.4 ${y + 7.2}, 4.9 ${y + 12.2}`, fill: "none", stroke: "#062b20", "stroke-width": 2.15, "stroke-linecap": "round", opacity: 0.24 }),
+        tag("ellipse", { cx: -4.8, cy: y - 10.2, rx: 8, ry: 3.6, fill: "#fff9e9", opacity: 0.34 }),
       ].join(""),
     )
     .join("");
@@ -308,11 +314,11 @@ function tiaoSymbol(cx, cy, scale = 1, color = "#087843") {
     "g",
     { transform: `translate(${cx} ${cy}) scale(${scale})`, filter: "url(#printed-ink)" },
     [
-      tag("path", { d: "M -1 -50 C -5 -25, -5 25, -1 50", fill: "none", stroke: shade, "stroke-width": 11.2, "stroke-linecap": "round", opacity: 0.2, transform: "translate(2.2 2.4)" }),
-      tag("path", { d: "M 0 -49 C -4 -23, -4 23, 0 49", fill: "none", stroke: "#f9f1dd", "stroke-width": 5.8, "stroke-linecap": "round", opacity: 0.52 }),
+      tag("path", { d: "M -1 -47 C -4 -22, -4 22, -1 47", fill: "none", stroke: shade, "stroke-width": 8.2, "stroke-linecap": "round", opacity: 0.14, transform: "translate(2.1 2.4)" }),
+      tag("path", { d: "M 0 -46 C -3 -22, -3 22, 0 46", fill: "none", stroke: "#fff5df", "stroke-width": 4.4, "stroke-linecap": "round", opacity: 0.46 }),
       segments,
-      tag("path", { d: "M -12 -14 C -4 -10, 5 -10, 13 -14 M -12 14 C -4 18, 5 18, 13 14", fill: "none", stroke: "#fff4d8", "stroke-width": 3.2, "stroke-linecap": "round", opacity: 0.74 }),
-      tag("path", { d: "M -10 -34 C -2 -37, 7 -37, 13 -33 M -11 34 C -2 38, 7 38, 13 34", fill: "none", stroke: "#173f2d", "stroke-width": 2.3, "stroke-linecap": "round", opacity: 0.17 }),
+      tag("path", { d: "M -12 -15 C -4 -11, 5 -11, 13 -15 M -12 15 C -4 19, 5 19, 13 15", fill: "none", stroke: "#fff3d8", "stroke-width": 3, "stroke-linecap": "round", opacity: 0.72 }),
+      tag("path", { d: "M -10 -34 C -2 -37, 7 -37, 13 -33 M -11 34 C -2 38, 7 38, 13 34", fill: "none", stroke: "#173f2d", "stroke-width": 2.1, "stroke-linecap": "round", opacity: 0.16 }),
     ].join(""),
   );
 }
@@ -324,9 +330,9 @@ function suitTile(slot) {
   const positions = slot.kind === "tong" ? tongArrangement(slot.rank) : arrangement(slot.rank);
   const symbols = positions
     .map(([x, y], index) => {
-      if (slot.kind === "tong") return tongSymbol(x, y, slot.rank > 7 ? 0.62 : slot.rank === 7 ? 0.66 : slot.rank > 3 ? 0.82 : 0.92, tongPalette(slot.rank, index));
+      if (slot.kind === "tong") return tongSymbol(x, y, slot.rank > 7 ? 0.68 : slot.rank === 7 ? 0.72 : slot.rank > 3 ? 0.88 : 0.98, tongPalette(slot.rank, index));
       const isCenterRed = (slot.rank === 1 && index === 0) || (slot.rank === 5 && index === 2) || (slot.rank >= 7 && index === 4);
-      return tiaoSymbol(x, y, slot.rank > 6 ? 0.68 : slot.rank > 3 ? 0.82 : 0.96, isCenterRed ? "#bd1f2d" : "#087843");
+      return tiaoSymbol(x, y, slot.rank > 6 ? 0.72 : slot.rank > 3 ? 0.86 : 1.02, isCenterRed ? "#bd1f2d" : "#087843");
     })
     .join("");
   return `${roundedFrame(0, 0, "#ddd3c0", "#fbf7ec")}${symbols}`;
@@ -415,6 +421,9 @@ const svg = [
 
 function makeRealBlueFaceAtlas(source) {
   return source
+    .replaceAll("#fffef9", "#fffdf5")
+    .replaceAll("#fbf7ee", "#f5eddd")
+    .replaceAll("#e9dec9", "#ded1bc")
     .replaceAll("#fffef8", "#fffdf5")
     .replaceAll("#fbf6ea", "#f5eddd")
     .replaceAll("#eadfcb", "#ded1bc")

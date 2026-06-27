@@ -736,7 +736,7 @@ const TileMesh = memo(function TileMesh({
   const hitGeometry = isStanding ? STANDING_TILE_HIT_GEOMETRY : FLAT_TILE_HIT_GEOMETRY;
   const lifted = selected ? 0.22 : interactive && hovered ? 0.12 : 0;
   const visualScale = interactive && hovered ? scale * 1.035 : scale;
-  const facePlaneSize: [number, number] = faceUp ? [TILE_WIDTH * 0.89, TILE_DEPTH * 0.9] : [TILE_WIDTH * 0.94, TILE_DEPTH * 0.94];
+  const facePlaneSize: [number, number] = faceUp ? [TILE_WIDTH * 0.96, TILE_DEPTH * 0.98] : [TILE_WIDTH * 0.94, TILE_DEPTH * 0.94];
   const facePanelPosition: Vec3 = isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.003] : [0, TILE_HEIGHT / 2 + 0.003, 0];
   const faceTexturePosition: Vec3 = isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.007] : [0, TILE_HEIGHT / 2 + 0.007, 0];
   const faceRotation: [number, number, number] = isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0];
@@ -819,7 +819,7 @@ const TileMesh = memo(function TileMesh({
       {faceUp ? (
         <>
           <mesh position={facePanelPosition} rotation={faceRotation}>
-            <planeGeometry args={[TILE_WIDTH * 0.9, TILE_DEPTH * 0.9]} />
+            <planeGeometry args={[TILE_WIDTH * 0.96, TILE_DEPTH * 0.98]} />
             <meshBasicMaterial color={facePanelColor} transparent opacity={dimmed ? 0.72 : 1} depthWrite={false} />
           </mesh>
           <mesh position={faceTexturePosition} rotation={faceRotation}>

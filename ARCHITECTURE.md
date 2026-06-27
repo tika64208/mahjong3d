@@ -161,7 +161,7 @@ The first real game milestone prioritizes a valid state machine over polished mo
 
 ### Explicit tile zones
 
-Each player has separate areas for private, public, and semi-public tiles. This directly supports Longyan Mahjong's hand, flower, meld, concealed Kong, and discard rules.
+Each player has separate areas for private, public, and semi-public tiles. This directly supports Longyan Mahjong's hand, flower, meld, concealed Kong, and discard rules. Public melds and concealed Kongs render as physical 3-/4-tile groups with small gaps and low table-matched trays, so Peng/open-Kong/concealed-Kong zones read as grouped table objects instead of one continuous mechanical row.
 
 ### Real 3D engine
 
@@ -240,6 +240,7 @@ Completed:
 - Upright main-player hand posture, a separate right-side drawn-tile dock, and table-matched physical hand rails with per-tile slot grooves for all private-hand rows.
 - Hidden tile backs wrap onto side bands, and real-blue face-up tiles keep subtler blue side bands, so wall stacks, robot private hands, and visible tiles keep a physical blue-back/ivory-side profile.
 - Posture-aware per-tile contact shadows under hands, melds, discards, and wall tiles.
+- Physical 3-/4-tile grouping for public melds and concealed Kongs, with low table-matched trays and small group gaps.
 - Deterministic discard-tile micro-offset and yaw variation so public rivers feel naturally hand-placed while remaining compact.
 - Compact double-layer wall rendering with two-tile stacks.
 - Continuous draw-wall depletion with a visible wall-break marker instead of four-side average shrinking.

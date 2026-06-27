@@ -108,6 +108,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The main-player drawn tile now has a separate right-side rack dock / empty slot so the just-drawn tile reads as intentionally separated from the main hand.
 - Hidden tiles, wall stacks, and real-blue face-up tile sides now include colored tile-back side bands and thin ivory/blue side layer seams, making blue-backed skins read closer to real layered Mahjong tiles.
 - Hands, discards, melds, and wall tiles now render posture-aware soft contact shadows so tiles feel seated on the table.
+- Public melds and concealed Kongs now render as physical 3-/4-tile groups with small gaps and low table-matched trays instead of continuous rows.
 - Discarded tiles now use deterministic micro-offsets and tiny yaw variation so public rivers look hand-placed while staying compact.
 - The visual wall now renders as compact double-layer two-tile stacks, matching the common real-table wall structure.
 - The visual wall now depletes as a continuous draw wall with a visible wall-break marker instead of four-side average shrinking.

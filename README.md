@@ -112,6 +112,7 @@ The current implementation supports:
 - Main-player drawn tile now has a separate right-side rack dock / empty slot, matching the real-table habit of keeping the just-drawn tile apart from the main hand
 - Hidden tiles, walls, and real-blue face-up tile sides include colored back-wrap bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
 - Soft per-tile contact shadows under hands, discards, melds, and wall tiles so pieces feel seated on the table
+- Public melds and concealed Kongs render as physical 3-/4-tile groups with small gaps and low table-matched trays instead of one continuous mechanical row
 - Stable micro-offsets and tiny yaw variation for discarded tiles so the river reads hand-placed rather than mechanically perfect
 - Real-table-style double-layer Mahjong wall layout using compact two-tile stacks
 - Continuous draw-wall depletion instead of four-side average shrinking, with a small wall-break marker at the current draw head
@@ -449,6 +450,7 @@ Completed:
 - Main-player drawn tile now has a separate right-side rack dock / empty slot, matching the real-table habit of keeping the just-drawn tile apart from the main hand
 - Hidden tiles, walls, and real-blue face-up tile sides include colored back-wrap bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
 - Soft per-tile contact shadows under hands, discards, melds, and wall tiles so pieces feel seated on the table
+- Public melds and concealed Kongs render as physical 3-/4-tile groups with small gaps and low table-matched trays instead of one continuous mechanical row
 - Stable micro-offsets and tiny yaw variation for discarded tiles so the river reads hand-placed rather than mechanically perfect
 - Real-table-style double-layer Mahjong wall layout using compact two-tile stacks
 - Continuous draw-wall depletion with a visible wall-break marker at the current draw head

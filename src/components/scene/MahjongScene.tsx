@@ -40,6 +40,7 @@ type OpponentSeat = Exclude<Seat, "east">;
 const OPPONENT_HAND_SCALE = 0.72;
 const OPPONENT_HAND_STEP = 0.28;
 const OPPONENT_DRAWN_SLOT_GAP = 0.34;
+const MELD_GROUP_GAP = 0.22;
 const DISCARD_GRID_COLUMNS = 6;
 const DISCARD_MAT_ROWS = 3;
 const HAND_RACK_OUTWARD: Record<Seat, Vec3> = {
@@ -900,6 +901,126 @@ function TileLine({
             selected={selectedTileId === tile.id}
             onTileClick={interactive ? onTileClick : undefined}
           />
+        );
+      })}
+    </>
+  );
+}
+
+type TileGroup = {
+  key: string;
+  tiles: ViewTile[];
+};
+
+function chunkTileGroups(tiles: ViewTile[], groupSize: number, keyPrefix: string): TileGroup[] {
+  const groups: TileGroup[] = [];
+  for (let index = 0; index < tiles.length; index += groupSize) {
+    groups.push({
+      key: `${keyPrefix}-${index}-${tiles[index]?.id ?? "empty"}`,
+      tiles: tiles.slice(index, index + groupSize),
+    });
+  }
+  return groups;
+}
+
+function normalizedLineStep(step: Vec3): Vec3 {
+  const length = Math.hypot(step[0], step[2]) || 1;
+  return [step[0] / length, 0, step[2] / length];
+}
+
+function offsetAlongLine(position: Vec3, direction: Vec3, distance: number): Vec3 {
+  return [position[0] + direction[0] * distance, position[1], position[2] + direction[2] * distance];
+}
+
+function MeldGroupTray({ start, step, tileCount, scale = 1 }: { start: Vec3; step: Vec3; tileCount: number; scale?: number }) {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  const lastIndex = Math.max(0, tileCount - 1);
+  const end = addVec(start, step, lastIndex);
+  const center: Vec3 = [(start[0] + end[0]) / 2, 0.095, (start[2] + end[2]) / 2];
+  const isHorizontal = Math.abs(step[0]) >= Math.abs(step[2]);
+  const stepLength = Math.hypot(step[0], step[2]);
+  const length = Math.max(0.72, stepLength * lastIndex + TILE_WIDTH * scale + 0.18);
+  const width = TILE_DEPTH * scale + 0.12;
+  const baseArgs: [number, number, number] = isHorizontal ? [length, 0.024, width] : [width, 0.024, length];
+  const railArgs: [number, number, number] = isHorizontal ? [length + 0.04, 0.024, 0.018] : [0.018, 0.024, length + 0.04];
+  const endStopArgs: [number, number, number] = isHorizontal ? [0.018, 0.026, width + 0.02] : [width + 0.02, 0.026, 0.018];
+  const baseColor = isRealTableSkin ? "#d4d5c8" : "#08271f";
+  const railColor = isRealTableSkin ? "#a8aaa0" : "#8b6121";
+  const shadowColor = isRealTableSkin ? "#23342c" : "#020f0b";
+  const sideOffset = width / 2;
+  const lineDirection = normalizedLineStep(step);
+  const sideRailPositions: Vec3[] = isHorizontal
+    ? [
+        [center[0], center[1] + 0.021, center[2] - sideOffset],
+        [center[0], center[1] + 0.021, center[2] + sideOffset],
+      ]
+    : [
+        [center[0] - sideOffset, center[1] + 0.021, center[2]],
+        [center[0] + sideOffset, center[1] + 0.021, center[2]],
+      ];
+  const endStopPositions = [offsetAlongLine(start, lineDirection, -0.22), offsetAlongLine(end, lineDirection, 0.22)].map((position): Vec3 => [
+    position[0],
+    center[1] + 0.023,
+    position[2],
+  ]);
+
+  return (
+    <group>
+      <mesh position={[center[0], center[1] - 0.011, center[2]]} receiveShadow>
+        <boxGeometry args={baseArgs} />
+        <meshStandardMaterial color={shadowColor} roughness={0.86} metalness={0.01} transparent opacity={isRealTableSkin ? 0.3 : 0.24} />
+      </mesh>
+      <mesh position={center} castShadow receiveShadow>
+        <boxGeometry args={baseArgs} />
+        <meshStandardMaterial color={baseColor} roughness={0.7} metalness={isRealTableSkin ? 0.04 : 0.03} transparent opacity={isRealTableSkin ? 0.5 : 0.42} />
+      </mesh>
+      {sideRailPositions.map((position, index) => (
+        <mesh key={`meld-tray-rail-${index}`} position={position} castShadow receiveShadow>
+          <boxGeometry args={railArgs} />
+          <meshStandardMaterial color={railColor} roughness={isRealTableSkin ? 0.62 : 0.4} metalness={isRealTableSkin ? 0.06 : 0.24} transparent opacity={0.42} />
+        </mesh>
+      ))}
+      {endStopPositions.map((position, index) => (
+        <mesh key={`meld-tray-stop-${index}`} position={position} castShadow receiveShadow>
+          <boxGeometry args={endStopArgs} />
+          <meshStandardMaterial color={railColor} roughness={isRealTableSkin ? 0.64 : 0.42} metalness={isRealTableSkin ? 0.04 : 0.18} transparent opacity={0.36} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function GroupedTileLine({
+  groups,
+  start,
+  step,
+  rotationY,
+  faceUp,
+  scale,
+  dimmed,
+}: {
+  groups: TileGroup[];
+  start: Vec3;
+  step: Vec3;
+  rotationY: number;
+  faceUp: boolean;
+  scale?: number;
+  dimmed?: boolean;
+}) {
+  const direction = normalizedLineStep(step);
+  let tileOffset = 0;
+
+  return (
+    <>
+      {groups.map((group, groupIndex) => {
+        const groupStart = offsetAlongLine(addVec(start, step, tileOffset), direction, groupIndex * MELD_GROUP_GAP);
+        tileOffset += group.tiles.length;
+        return (
+          <group key={group.key}>
+            <MeldGroupTray start={groupStart} step={step} tileCount={group.tiles.length} scale={scale} />
+            <TileLine tiles={group.tiles} start={groupStart} step={step} rotationY={rotationY} faceUp={faceUp} scale={scale} dimmed={dimmed} />
+          </group>
         );
       })}
     </>
@@ -2338,7 +2459,8 @@ function PlayerAreas({
   const isHumanSeat = player.seat === "east";
   const revealPrivateTiles = isHumanSeat || revealRobots;
   const concealedVisible = isHumanSeat || revealRobots;
-  const exposed = [...player.peng, ...player.openKong];
+  const exposedGroups = [...chunkTileGroups(player.peng, 3, `${player.seat}-peng`), ...chunkTileGroups(player.openKong, 4, `${player.seat}-open-kong`)];
+  const concealedKongGroups = chunkTileGroups(player.concealedKong, 4, `${player.seat}-concealed-kong`);
   const interactiveTileIds = isHumanSeat ? playableTileIds : [];
   const drawnTileInteractive = Boolean(player.drawnTile && interactiveTileIds.includes(player.drawnTile.id));
   const opponentLayout = getOpponentHandLayout(player.seat);
@@ -2383,9 +2505,9 @@ function PlayerAreas({
         />
       )}
       <TileLine tiles={player.flowers} start={config.flowerStart} step={config.flowerStep} rotationY={config.flowerRotation} faceUp scale={0.82} />
-      <TileLine tiles={exposed} start={config.meldStart} step={config.meldStep} rotationY={config.meldRotation} faceUp scale={0.84} />
-      <TileLine
-        tiles={player.concealedKong}
+      <GroupedTileLine groups={exposedGroups} start={config.meldStart} step={config.meldStep} rotationY={config.meldRotation} faceUp scale={0.84} />
+      <GroupedTileLine
+        groups={concealedKongGroups}
         start={config.concealedStart}
         step={config.concealedStep}
         rotationY={config.meldRotation}

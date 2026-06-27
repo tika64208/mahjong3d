@@ -1814,6 +1814,66 @@ function TexturedTable() {
   return <primitive object={model} />;
 }
 
+function RoomEnvironment() {
+  const pbr = usePbrAssets();
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  const floorColor = isRealTableSkin ? "#6b5544" : "#271811";
+  const wallColor = isRealTableSkin ? "#1b2b24" : "#0f1712";
+  const baseboardColor = isRealTableSkin ? "#b8b0a0" : "#5a341a";
+  const pedestalColor = isRealTableSkin ? "#4b4d49" : "#1b1009";
+
+  return (
+    <group>
+      <mesh position={[0, -0.255, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[16, 13]} />
+        <meshStandardMaterial
+          map={pbr.wood.map}
+          normalMap={pbr.wood.normalMap}
+          roughnessMap={pbr.wood.roughnessMap}
+          color={floorColor}
+          roughness={0.82}
+          metalness={0.01}
+          side={DoubleSide}
+        />
+      </mesh>
+      <mesh position={[0, -0.248, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[5.8, 96]} />
+        <meshBasicMaterial color="#03100c" transparent opacity={isRealTableSkin ? 0.28 : 0.34} depthWrite={false} side={DoubleSide} />
+      </mesh>
+      <mesh position={[0, -0.145, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[1.02, 1.18, 0.22, 96]} />
+        <meshStandardMaterial color={pedestalColor} roughness={0.78} metalness={isRealTableSkin ? 0.06 : 0.12} />
+      </mesh>
+      <mesh position={[0, -0.03, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.78, 0.94, 0.08, 96]} />
+        <meshStandardMaterial color={isRealTableSkin ? "#c9c2b1" : skin.colors.tableTrim} roughness={isRealTableSkin ? 0.5 : 0.34} metalness={isRealTableSkin ? 0.08 : 0.32} />
+      </mesh>
+      {[
+        { position: [0, 0.76, -5.78] as Vec3, rotation: [0, 0, 0] as [number, number, number], size: [15.5, 2.05] as [number, number] },
+        { position: [-6.72, 0.72, 0] as Vec3, rotation: [0, Math.PI / 2, 0] as [number, number, number], size: [12, 1.9] as [number, number] },
+        { position: [6.72, 0.72, 0] as Vec3, rotation: [0, -Math.PI / 2, 0] as [number, number, number], size: [12, 1.9] as [number, number] },
+      ].map((wall, index) => (
+        <mesh key={`room-wall-${index}`} position={wall.position} rotation={wall.rotation}>
+          <planeGeometry args={wall.size} />
+          <meshBasicMaterial color={wallColor} transparent opacity={isRealTableSkin ? 0.36 : 0.3} depthWrite={false} side={DoubleSide} />
+        </mesh>
+      ))}
+      {[
+        { position: [0, -0.16, -5.74] as Vec3, args: [15.4, 0.08, 0.045] as [number, number, number] },
+        { position: [-6.68, -0.16, 0] as Vec3, args: [0.045, 0.08, 11.4] as [number, number, number] },
+        { position: [6.68, -0.16, 0] as Vec3, args: [0.045, 0.08, 11.4] as [number, number, number] },
+      ].map((board, index) => (
+        <mesh key={`room-baseboard-${index}`} position={board.position} castShadow receiveShadow>
+          <boxGeometry args={board.args} />
+          <meshStandardMaterial color={baseboardColor} roughness={0.62} metalness={isRealTableSkin ? 0.04 : 0.12} transparent opacity={0.72} />
+        </mesh>
+      ))}
+      <pointLight position={[0, 2.2, -5.35]} color={isRealTableSkin ? "#ffe3b4" : "#f0b15a"} intensity={isRealTableSkin ? 0.36 : 0.22} distance={7} />
+    </group>
+  );
+}
+
 function TableSidePanel({ position, rotationY }: { position: Vec3; rotationY: number }) {
   const skin = useSceneSkin();
   const isRealTableSkin = skin.id === "real-blue";
@@ -2322,6 +2382,7 @@ export function MahjongScene({
       <SceneSkinContext.Provider value={getMahjongSkin(skinId)}>
         <ScenePbrProvider skinId={skinId}>
           <SceneModelProvider>
+            <RoomEnvironment />
             <TexturedTable />
             <TableHardwareDetails />
             <FeltWearOverlay />
@@ -2347,10 +2408,6 @@ export function MahjongScene({
             {SEAT_ORDER.map((seat) => (
               <WallSegment key={`wall-${seat}`} side={seat} wallCount={wallCount} />
             ))}
-            <mesh position={[0, -0.22, 0]} receiveShadow>
-              <planeGeometry args={[14, 12]} />
-              <shadowMaterial opacity={0.34} />
-            </mesh>
             <CameraControls />
           </SceneModelProvider>
         </ScenePbrProvider>

@@ -115,6 +115,7 @@ The current implementation supports:
 - Wall trays with dark recessed bases, trim rails, end-stop blocks, and soft shadows under each remaining wall segment
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style table felt, wood grain, brushed gold trim, hidden tile-back maps, and focused table lighting
+- Visible room environment with wood-textured floor, table pedestal shadow, side walls, baseboards, and a warm background light band
 - Subtle felt wear overlay with low-opacity scuffs and discard-area nap marks
 - Felt guide-line overlay for wall lanes, center discard boundaries, and corner alignment ticks
 - Shallow table-matched discard mats under each player's river, with low rails and subtle internal slot grooves around the 6-by-3 discard grid
@@ -459,6 +460,7 @@ Completed:
 - Selectable Mahjong skin sets for switching tile-face atlas, table felt, tile-back texture, and tile material colors from the HUD
 - Real-table skin package with a dedicated real-table face atlas, light machine-table frame textures, silver trim textures, molded blue-plastic tile-back base / normal / roughness maps, brighter lighting, and a central control/dice console
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table
+- Visible room floor, table pedestal shadow, side walls, baseboards, and warm background light so the table feels placed in a room
 - Lower real-table default camera and constrained orbit range for a more table-side first view
 - Real-table `蓝背实战` skin is now the default first-open experience
 - Debug reveal toggle for robot private hands and concealed Kongs

@@ -117,6 +117,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The 3D table core is now loaded from a static GLB model instead of being assembled entirely from JSX meshes.
 - Hidden tile backs now use a GLB relief model for raised gold border and ring geometry.
 - The 3D table now uses static PBR-style texture maps for felt, wood, brushed gold trim, and hidden tile backs.
+- The 3D scene now includes a visible wood-textured room floor, table pedestal shadow, muted side walls, baseboards, and warm background light.
 - The 3D table felt now includes a subtle wear overlay for scuffs, fiber direction changes, and discard-area nap marks.
 - The real-table skin now includes light machine-table frame textures, silver trim textures, brighter lighting, and a central automatic Mahjong control/dice console.
 - The real-table skin now includes molded blue-plastic tile-back base / normal / roughness maps with grain, inset borders, scuffs, and diagonal sheen.

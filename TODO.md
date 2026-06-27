@@ -97,6 +97,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The tile-face atlas now weakens label-like inner borders, enlarges carved ring / bamboo / Wan graphics, and better matches real Mahjong tile face references.
 - The tile-face atlas now adds pressed-ink grain and more photo-like bullseye dots, bamboo segments, and Wan path scale based on real tile references.
 - The tile-face atlas now applies the latest physical-tile reference pass: larger target-style bullseye dots, stacked bamboo capsule bars, and heavier Wan / numeral brush engraving paths.
+- The tile-face atlas now follows the provided physical tile reference for diagonal 2/3 Tong, top-three/bottom-four 7 Tong, 3-by-3 9 Tong, heavier bullseye rings, and larger bamboo segment relief.
 - The real-table skin now uses a dedicated tile-face atlas variant with warmer cream faces and darker, more saturated ink markings.
 - 3D Mahjong tiles now use rounded bodies, ivory side material, separate face panels, and subtle inset face-rim highlights so face-up tiles read closer to physical tiles.
 - Face-up 3D Mahjong tiles now reuse the selected tile-face atlas as a subtle bump map so the markings read more like shallow ink grooves.
@@ -106,6 +107,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Hands, discards, melds, and wall tiles now render posture-aware soft contact shadows so tiles feel seated on the table.
 - Discarded tiles now use deterministic micro-offsets and tiny yaw variation so public rivers look hand-placed while staying compact.
 - The visual wall now renders as compact double-layer two-tile stacks, matching the common real-table wall structure.
+- The visual wall now depletes as a continuous draw wall with a visible wall-break marker instead of four-side average shrinking.
 - Wall stacks now sit on length-aware recessed trays with trim rails, end-stop blocks, and soft shadow bases.
 - The 3D table now includes felt guide lines for wall lanes, center discard boundaries, and corner alignment ticks.
 - The 3D table now includes shallow table-matched discard mats with low rails and internal slot grooves under each player's river.

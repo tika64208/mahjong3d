@@ -1598,9 +1598,26 @@ function CameraControls() {
 }
 
 const WALL_STACKS_PER_SIDE = 18;
+const WALL_TILES_PER_SIDE = WALL_STACKS_PER_SIDE * 2;
+const WALL_TOTAL_TILES = WALL_TILES_PER_SIDE * 4;
 const WALL_TILE_SCALE = 0.78;
 const WALL_STACK_STEP = TILE_WIDTH * WALL_TILE_SCALE + 0.012;
 const WALL_LAYER_Y = TILE_HEIGHT * WALL_TILE_SCALE + 0.006;
+const WALL_CONSUME_ORDER: Seat[] = ["west", "north", "east", "south"];
+
+function visualWallTileCountForSide(side: Seat, wallCount: number) {
+  const clampedWallCount = Math.max(0, Math.min(WALL_TOTAL_TILES, wallCount));
+  const consumedTiles = WALL_TOTAL_TILES - clampedWallCount;
+  const sideIndex = WALL_CONSUME_ORDER.indexOf(side);
+  const consumedBeforeSide = sideIndex * WALL_TILES_PER_SIDE;
+  const consumedOnSide = Math.max(0, Math.min(WALL_TILES_PER_SIDE, consumedTiles - consumedBeforeSide));
+  return WALL_TILES_PER_SIDE - consumedOnSide;
+}
+
+function consumedWallStackCountForSide(side: Seat, wallCount: number) {
+  const consumedTilesOnSide = WALL_TILES_PER_SIDE - visualWallTileCountForSide(side, wallCount);
+  return Math.floor(consumedTilesOnSide / 2);
+}
 
 function WallTray({ start, step, stackCount, isHorizontal }: { start: Vec3; step: Vec3; stackCount: number; isHorizontal: boolean }) {
   const skin = useSceneSkin();
@@ -1680,9 +1697,34 @@ function WallTray({ start, step, stackCount, isHorizontal }: { start: Vec3; step
   );
 }
 
+function WallBreakMarker({ position, isHorizontal }: { position: Vec3; isHorizontal: boolean }) {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  const markerArgs: [number, number, number] = isHorizontal ? [0.05, 0.11, TILE_DEPTH * WALL_TILE_SCALE + 0.44] : [TILE_DEPTH * WALL_TILE_SCALE + 0.44, 0.11, 0.05];
+  const highlightArgs: [number, number, number] = isHorizontal ? [0.018, 0.018, TILE_DEPTH * WALL_TILE_SCALE + 0.36] : [TILE_DEPTH * WALL_TILE_SCALE + 0.36, 0.018, 0.018];
+
+  return (
+    <group position={position}>
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={markerArgs} />
+        <meshStandardMaterial color={isRealTableSkin ? "#dbc46f" : "#d6a63b"} roughness={0.38} metalness={isRealTableSkin ? 0.16 : 0.42} transparent opacity={0.78} />
+      </mesh>
+      <mesh position={[0, 0.064, 0]} castShadow receiveShadow>
+        <boxGeometry args={highlightArgs} />
+        <meshStandardMaterial color={isRealTableSkin ? "#fff3bb" : "#ffe08a"} roughness={0.28} metalness={isRealTableSkin ? 0.08 : 0.28} transparent opacity={0.58} />
+      </mesh>
+      <mesh position={[0, -0.064, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.22, 40]} />
+        <meshBasicMaterial color="#03120d" transparent opacity={0.26} depthWrite={false} side={DoubleSide} />
+      </mesh>
+    </group>
+  );
+}
+
 function WallSegment({ side, wallCount }: { side: Seat; wallCount: number }) {
-  const perSide = Math.max(0, Math.ceil(wallCount / 4));
-  const stackCount = Math.min(WALL_STACKS_PER_SIDE, Math.ceil(perSide / 2));
+  const sideTileCount = visualWallTileCountForSide(side, wallCount);
+  const stackCount = Math.min(WALL_STACKS_PER_SIDE, Math.ceil(sideTileCount / 2));
+  const consumedStacks = consumedWallStackCountForSide(side, wallCount);
   const isHorizontal = side === "east" || side === "west";
   const rotationY = isHorizontal ? (side === "east" ? 0 : Math.PI) : side === "south" ? Math.PI / 2 : -Math.PI / 2;
   const start: Vec3 =
@@ -1701,15 +1743,19 @@ function WallSegment({ side, wallCount }: { side: Seat; wallCount: number }) {
         : side === "south"
           ? [0, 0, WALL_STACK_STEP]
           : [0, 0, -WALL_STACK_STEP];
+  const visibleStart = addVec(start, step, consumedStacks);
+  const showBreakMarker = sideTileCount > 0 && sideTileCount < WALL_TILES_PER_SIDE;
+  const breakMarkerPosition = addVec(start, step, Math.max(0, consumedStacks) - 0.5);
 
   return (
     <>
-      <WallTray start={start} step={step} stackCount={stackCount} isHorizontal={isHorizontal} />
+      <WallTray start={visibleStart} step={step} stackCount={stackCount} isHorizontal={isHorizontal} />
+      {showBreakMarker && <WallBreakMarker position={[breakMarkerPosition[0], 0.18, breakMarkerPosition[2]]} isHorizontal={isHorizontal} />}
       {Array.from({ length: stackCount }, (_, stackIndex) => {
-        const base = addVec(start, step, stackIndex);
+        const base = addVec(visibleStart, step, stackIndex);
         const bottomTile = { id: `${side}-wall-${stackIndex}-bottom`, label: "背", kind: "normal" as const };
         const topTile = { id: `${side}-wall-${stackIndex}-top`, label: "背", kind: "normal" as const };
-        const hasTopTile = stackIndex * 2 + 1 < perSide;
+        const hasTopTile = stackIndex * 2 + 1 < sideTileCount;
 
         return (
           <group key={`${side}-wall-stack-${stackIndex}`}>

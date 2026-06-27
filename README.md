@@ -104,7 +104,7 @@ The current implementation supports:
 - Basic 3D tile drop-in and position-smoothing animation when tile zones change
 - Debug reveal toggle for robot private hands and concealed Kongs
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
-- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, target-style bullseye dots, stacked bamboo capsules, and heavier brush-style Wan engravings
+- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, target-style bullseye dots, reference-style 2/3/7/9 Tong layouts, stacked bamboo capsules, and heavier brush-style Wan engravings
 - Enlarged face-up tile texture coverage plus atlas-driven bump mapping so markings read as shallow engraved ink instead of a small flat label panel
 - Rounded 3D Mahjong tile bodies with ivory side faces, separate face panels, subtle inset face-rim highlights, bump-driven ink grooves, and light glaze / scratch overlays on visible faces
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
@@ -112,6 +112,7 @@ The current implementation supports:
 - Soft per-tile contact shadows under hands, discards, melds, and wall tiles so pieces feel seated on the table
 - Stable micro-offsets and tiny yaw variation for discarded tiles so the river reads hand-placed rather than mechanically perfect
 - Real-table-style double-layer Mahjong wall layout using compact two-tile stacks
+- Continuous draw-wall depletion instead of four-side average shrinking, with a small wall-break marker at the current draw head
 - Wall trays with dark recessed bases, trim rails, end-stop blocks, and soft shadows under each remaining wall segment
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style table felt, wood grain, brushed gold trim, hidden tile-back maps, and focused table lighting
@@ -438,7 +439,7 @@ Completed:
 - Animated current-player table focus ring
 - Animated 3D action cue for major game actions
 - Basic 3D tile drop-in and position-smoothing animation
-- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, target-style bullseye dots, stacked bamboo capsules, and heavier brush-style Wan engravings
+- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, target-style bullseye dots, reference-style 2/3/7/9 Tong layouts, stacked bamboo capsules, and heavier brush-style Wan engravings
 - Enlarged face-up tile texture coverage plus atlas-driven bump mapping so markings read as shallow engraved ink instead of a small flat label panel
 - Rounded 3D Mahjong tile bodies with ivory side faces, separate face panels, subtle inset face-rim highlights, bump-driven ink grooves, and light glaze / scratch overlays on visible faces
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
@@ -446,6 +447,7 @@ Completed:
 - Soft per-tile contact shadows under hands, discards, melds, and wall tiles so pieces feel seated on the table
 - Stable micro-offsets and tiny yaw variation for discarded tiles so the river reads hand-placed rather than mechanically perfect
 - Real-table-style double-layer Mahjong wall layout using compact two-tile stacks
+- Continuous draw-wall depletion with a visible wall-break marker at the current draw head
 - Wall trays with dark recessed bases, trim rails, end-stop blocks, and soft shadows under each remaining wall segment
 - Static GLB table model and GLB hidden tile-back relief model with raised gold accents
 - Static PBR-style texture maps for table felt, wood, brushed gold trim, and hidden tile backs

@@ -24,7 +24,7 @@ import { SEAT_ORDER } from "../../game/tiles";
 import { DEFAULT_MAHJONG_SKIN_ID, getMahjongSkin, type MahjongSkin, type MahjongSkinId } from "../../mahjongSkins";
 import { useSceneModelAssets, type SceneModelAssets } from "./modelAssets";
 import { useScenePbrAssets, type ScenePbrAssets } from "./pbrAssets";
-import { useTileFaceTexture } from "./tileFaceAtlas";
+import { useTileFaceTexture, useTileFaceTextures } from "./tileFaceAtlas";
 
 function addVec(base: Vec3, step: Vec3, index: number): Vec3 {
   return [base[0] + step[0] * index, base[1] + step[1] * index, base[2] + step[2] * index];
@@ -737,7 +737,7 @@ const TileMesh = memo(function TileMesh({
   const targetPositionRef = useRef(new Vector3(position[0], initialY, position[2]));
   const animatedScaleRef = useRef(scale * 0.92);
   const [hovered, setHovered] = useState(false);
-  const texture = useTileFaceTexture(faceUp ? tile.label : undefined, tile.kind, skin.id);
+  const { texture, bumpTexture } = useTileFaceTextures(faceUp ? tile.label : undefined, tile.kind, skin.id);
   const isStanding = posture === "standing";
   const facePanelColor = tile.kind === "gold" ? skin.colors.tileGoldFace : tile.kind === "flower" ? skin.colors.tileFlowerFace : skin.colors.tileFace;
   const bodyGeometry = isStanding ? STANDING_TILE_GEOMETRY : FLAT_TILE_GEOMETRY;
@@ -748,7 +748,7 @@ const TileMesh = memo(function TileMesh({
   const facePanelPosition: Vec3 = isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.003] : [0, TILE_HEIGHT / 2 + 0.003, 0];
   const faceTexturePosition: Vec3 = isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.007] : [0, TILE_HEIGHT / 2 + 0.007, 0];
   const faceRotation: [number, number, number] = isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0];
-  const faceBumpScale = skin.id === "real-blue" ? 0.012 : 0.009;
+  const faceBumpScale = skin.id === "real-blue" ? 0.018 : 0.014;
 
   useFrame(({ clock }, delta) => {
     const positionEase = Math.min(1, delta * 9);
@@ -834,7 +834,7 @@ const TileMesh = memo(function TileMesh({
             <planeGeometry args={facePlaneSize} />
             <meshStandardMaterial
               map={texture}
-              bumpMap={texture}
+              bumpMap={bumpTexture}
               bumpScale={faceBumpScale}
               color="#fffaf0"
               roughness={skin.id === "real-blue" ? 0.78 : 0.72}

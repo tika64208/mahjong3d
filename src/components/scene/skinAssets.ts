@@ -21,10 +21,11 @@ import realBlueTileBackNormalUrl from "../../assets/skins/real-blue/tile-back-no
 import realBlueTileBackRoughnessUrl from "../../assets/skins/real-blue/tile-back-roughness.svg";
 import realBlueTrimBaseUrl from "../../assets/skins/real-blue/trim-base.svg";
 import realBlueTrimRoughnessUrl from "../../assets/skins/real-blue/trim-roughness.svg";
-import { tileFaceAtlasUrls } from "../../tileFaceAtlasAssets";
+import { tileFaceAtlasUrls, tileFaceBumpAtlasUrls } from "../../tileFaceAtlasAssets";
 
 export type SceneSkinAssetSet = {
   faceAtlasUrl: string;
+  faceBumpAtlasUrl: string;
   felt: {
     baseUrl: string;
     normalUrl: string;
@@ -47,8 +48,32 @@ export type SceneSkinAssetSet = {
 };
 
 export const sceneSkinAssets: Record<MahjongSkinId, SceneSkinAssetSet> = {
+  "photo-reference": {
+    faceAtlasUrl: tileFaceAtlasUrls["photo-reference"],
+    faceBumpAtlasUrl: tileFaceBumpAtlasUrls["photo-reference"],
+    felt: {
+      baseUrl: realBlueFeltBaseUrl,
+      normalUrl: realBlueFeltNormalUrl,
+      roughnessUrl: realBlueFeltRoughnessUrl,
+    },
+    wood: {
+      baseUrl: woodBaseUrl,
+      normalUrl: woodNormalUrl,
+      roughnessUrl: woodRoughnessUrl,
+    },
+    gold: {
+      baseUrl: goldBaseUrl,
+      roughnessUrl: goldRoughnessUrl,
+    },
+    tileBack: {
+      baseUrl: realBlueTileBackBaseUrl,
+      normalUrl: realBlueTileBackNormalUrl,
+      roughnessUrl: realBlueTileBackRoughnessUrl,
+    },
+  },
   "jade-gold": {
     faceAtlasUrl: tileFaceAtlasUrls["jade-gold"],
+    faceBumpAtlasUrl: tileFaceBumpAtlasUrls["jade-gold"],
     felt: {
       baseUrl: feltBaseUrl,
       normalUrl: feltNormalUrl,
@@ -71,6 +96,7 @@ export const sceneSkinAssets: Record<MahjongSkinId, SceneSkinAssetSet> = {
   },
   "real-blue": {
     faceAtlasUrl: tileFaceAtlasUrls["real-blue"],
+    faceBumpAtlasUrl: tileFaceBumpAtlasUrls["real-blue"],
     felt: {
       baseUrl: realBlueFeltBaseUrl,
       normalUrl: realBlueFeltNormalUrl,

@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const outputPath = resolve(__dirname, "../src/assets/tiles/tile-face-atlas.svg");
 const realBlueOutputPath = resolve(__dirname, "../src/assets/skins/real-blue/tile-face-atlas.svg");
+const bumpOutputPath = resolve(__dirname, "../src/assets/tiles/tile-face-bump-atlas.svg");
+const realBlueBumpOutputPath = resolve(__dirname, "../src/assets/skins/real-blue/tile-face-bump-atlas.svg");
 const cols = 7;
 const rows = 6;
 const cellWidth = 180;
@@ -188,9 +190,9 @@ function glyph(cx, cy, scale, paths, color, width = 10) {
     "g",
     { transform: `translate(${cx} ${cy}) scale(${scale})` },
     [
-      ...paths.map((d) => strokePath(d, "#7a6249", width + 8, { opacity: 0.16, transform: "translate(2.2 2.8)" })),
-      ...paths.map((d) => strokePath(d, "#fff7e7", width + 5, { opacity: 0.86, transform: "translate(-0.8 -0.8)" })),
-      ...paths.map((d) => strokePath(d, "#b49f81", width + 2, { opacity: 0.2, transform: "translate(0.8 1)" })),
+      ...paths.map((d) => strokePath(d, "#6b5139", width + 9.5, { opacity: 0.18, transform: "translate(2.3 2.9)" })),
+      ...paths.map((d) => strokePath(d, "#fff8e8", width + 5.7, { opacity: 0.88, transform: "translate(-0.9 -0.9)" })),
+      ...paths.map((d) => strokePath(d, "#b39b76", width + 2.8, { opacity: 0.21, transform: "translate(0.9 1.1)" })),
       ...paths.map((d) => strokePath(d, color, width, { filter: "url(#carved-ink)" })),
     ].join(""),
   );
@@ -223,12 +225,12 @@ const wanGlyph = [
 ];
 
 function wanTile(slot) {
-  const numeralScale = slot.rank <= 3 ? 1.16 : 1.04;
-  const numeralWidth = slot.rank <= 3 ? 17.4 : 15.8;
+  const numeralScale = slot.rank <= 3 ? 1.24 : 1.1;
+  const numeralWidth = slot.rank <= 3 ? 19.4 : 17.6;
   return [
     roundedFrame(0, 0, "#ddd3c0", "#fbf7ec"),
-    glyph(90, 59, numeralScale, numeralGlyphs[slot.rank], "#171716", numeralWidth),
-    glyph(90, 163, 1.24, wanGlyph, "url(#ink-red)", 16.8),
+    glyph(90, 57, numeralScale, numeralGlyphs[slot.rank], "#151514", numeralWidth),
+    glyph(90, 164, 1.31, wanGlyph, "url(#ink-red)", 18.5),
     tag("path", {
       d: "M 35 206 C 70 197, 111 198, 145 206",
       fill: "none",
@@ -262,19 +264,20 @@ function tongSymbol(cx, cy, scale = 1, palette = { outer: "#126240", middle: "#1
     "g",
     { transform: `translate(${cx} ${cy}) scale(${scale})`, filter: "url(#printed-ink)" },
     [
-      tag("circle", { cx: 2.4, cy: 3, r: 29.2, fill: "none", stroke: "#5e4932", "stroke-width": 7.4, opacity: 0.2 }),
-      tag("circle", { cx: -0.7, cy: -0.8, r: 29.2, fill: "none", stroke: "#fffaf0", "stroke-width": 6.8, opacity: 0.94 }),
-      tag("circle", { cx: 0, cy: 0, r: 28.2, fill: "#fffaf0", opacity: 0.2 }),
-      tag("circle", { cx: 0, cy: 0, r: 25.8, fill: "none", stroke: palette.outer, "stroke-width": 6.1 }),
-      tag("circle", { cx: 0, cy: 0, r: 20.4, fill: "none", stroke: "#111614", "stroke-width": 2.2, opacity: 0.62 }),
-      tag("circle", { cx: 0, cy: 0, r: 16.5, fill: "none", stroke: palette.middle, "stroke-width": 5.7 }),
-      tag("circle", { cx: 0, cy: 0, r: 11, fill: "none", stroke: "#fff8e7", "stroke-width": 3.1, opacity: 0.94 }),
-      tag("circle", { cx: 0, cy: 0, r: 7.4, fill: "none", stroke: palette.outer, "stroke-width": 4.2 }),
-      tag("circle", { cx: 0, cy: 0, r: 3.6, fill: palette.inner }),
-      tag("path", { d: "M -17 -19 C -4 -27, 12 -26, 20 -13", fill: "none", stroke: "#ffffff", "stroke-width": 2.4, opacity: 0.48, "stroke-linecap": "round" }),
-      tag("path", { d: "M -20 18 C -7 26, 11 25, 21 15", fill: "none", stroke: "#7f674e", "stroke-width": 2.1, opacity: 0.22, "stroke-linecap": "round" }),
-      tag("circle", { cx: -10.3, cy: -11.1, r: 1.8, fill: "#fffdf5", opacity: 0.5 }),
-      tag("circle", { cx: 10.4, cy: 12.3, r: 1.3, fill: "#3b2e21", opacity: 0.13 }),
+      tag("circle", { cx: 2.2, cy: 2.6, r: 29.6, fill: "none", stroke: "#5b4630", "stroke-width": 8.2, opacity: 0.2 }),
+      tag("circle", { cx: -0.7, cy: -0.8, r: 29.8, fill: "none", stroke: "#fff8e8", "stroke-width": 7.4, opacity: 0.95 }),
+      tag("circle", { cx: 0, cy: 0, r: 28.8, fill: "#fffaf0", opacity: 0.18 }),
+      tag("circle", { cx: 0, cy: 0, r: 26.4, fill: "none", stroke: palette.outer, "stroke-width": 6.8 }),
+      tag("circle", { cx: 0, cy: 0, r: 21.2, fill: "none", stroke: "#0d1110", "stroke-width": 2.8, opacity: 0.76 }),
+      tag("circle", { cx: 0, cy: 0, r: 16.6, fill: "none", stroke: palette.middle, "stroke-width": 6.4 }),
+      tag("circle", { cx: 0, cy: 0, r: 11, fill: "none", stroke: "#fff6e4", "stroke-width": 3.3, opacity: 0.95 }),
+      tag("circle", { cx: 0, cy: 0, r: 7.1, fill: "none", stroke: palette.outer, "stroke-width": 4.8 }),
+      tag("circle", { cx: 0, cy: 0, r: 3.1, fill: palette.inner }),
+      tag("circle", { cx: 0, cy: 0, r: 2.05, fill: "#f8f0dd", opacity: 0.22 }),
+      tag("path", { d: "M -19 -19 C -4 -28, 12 -27, 21 -13", fill: "none", stroke: "#ffffff", "stroke-width": 2.25, opacity: 0.42, "stroke-linecap": "round" }),
+      tag("path", { d: "M -21 18 C -7 26, 12 26, 22 15", fill: "none", stroke: "#715a42", "stroke-width": 2.2, opacity: 0.2, "stroke-linecap": "round" }),
+      tag("circle", { cx: -10.6, cy: -11.2, r: 1.7, fill: "#fffdf5", opacity: 0.46 }),
+      tag("circle", { cx: 10.4, cy: 12.3, r: 1.25, fill: "#3b2e21", opacity: 0.13 }),
     ].join(""),
   );
 }
@@ -284,12 +287,13 @@ function oneTiaoSymbol() {
     "g",
     { transform: "translate(90 124)", filter: "url(#ink-emboss)" },
     [
-      tag("path", { d: "M 4 -74 C 38 -48, 43 4, 7 73 C -33 8, -34 -49, 4 -74 Z", fill: "#064b31", opacity: 0.28, transform: "translate(2 3)" }),
-      tag("path", { d: "M 2 -77 C 38 -49, 42 4, 6 76 C -33 8, -35 -51, 2 -77 Z", fill: "url(#ink-green)" }),
-      tag("path", { d: "M 1 -57 C -6 -27, -6 33, 7 61", fill: "none", stroke: "#8fd27a", "stroke-width": 7, "stroke-linecap": "round", opacity: 0.86 }),
-      tag("path", { d: "M -24 -13 C -42 -26, -38 -54, -9 -37 C 16 -57, 39 -33, 13 -13 C 18 13, -17 14, -24 -13 Z", fill: "#e5f0de", opacity: 0.82 }),
-      tag("path", { d: "M -16 -10 C 2 -19, 17 -20, 31 -13", fill: "none", stroke: "#bd1f2d", "stroke-width": 8, "stroke-linecap": "round" }),
-      tag("circle", { cx: 18, cy: -25, r: 5.5, fill: "#141817" }),
+      tag("path", { d: "M 4 -78 C 37 -56, 49 -13, 26 37 C 18 55, 9 70, 1 81 C -12 57, -25 26, -28 -4 C -31 -37, -19 -63, 4 -78 Z", fill: "#064b31", opacity: 0.28, transform: "translate(2 3)" }),
+      tag("path", { d: "M 2 -81 C 37 -58, 47 -14, 24 37 C 16 55, 7 71, -1 82 C -14 58, -27 27, -30 -4 C -33 -39, -20 -65, 2 -81 Z", fill: "url(#ink-green)" }),
+      tag("path", { d: "M 1 -60 C -6 -31, -6 33, 8 65", fill: "none", stroke: "#8fd27a", "stroke-width": 7.3, "stroke-linecap": "round", opacity: 0.84 }),
+      tag("path", { d: "M -30 -12 C -50 -29, -43 -59, -10 -39 C 19 -63, 46 -33, 15 -11 C 24 17, -19 18, -30 -12 Z", fill: "#e7f0dd", opacity: 0.86 }),
+      tag("path", { d: "M -19 -9 C 0 -20, 20 -21, 35 -13", fill: "none", stroke: "#bd1f2d", "stroke-width": 8.4, "stroke-linecap": "round" }),
+      tag("circle", { cx: 20, cy: -27, r: 5.7, fill: "#111413" }),
+      tag("path", { d: "M -21 20 C -10 10, 6 9, 18 18 M -17 34 C -4 24, 12 24, 24 32", fill: "none", stroke: "#fff5df", "stroke-width": 3.2, "stroke-linecap": "round", opacity: 0.48 }),
     ].join(""),
   );
 }
@@ -298,15 +302,16 @@ function tiaoSymbol(cx, cy, scale = 1, color = "#087843") {
   const highlight = color === "#bd1f2d" ? "#ff8587" : "#89cf74";
   const shade = color === "#bd1f2d" ? "#73121d" : "#073d2c";
   const fill = color === "#bd1f2d" ? "url(#ink-red)" : "url(#ink-green)";
-  const segmentCenters = [-30, 0, 30];
+  const segmentCenters = [-32, 0, 32];
   const segments = segmentCenters
     .map((y) =>
       [
-        tag("rect", { x: -13.2, y: y - 16.3, width: 26.4, height: 32.6, rx: 12.6, fill: shade, opacity: 0.22, transform: "translate(2.3 2.6)" }),
-        tag("rect", { x: -13.8, y: y - 16.8, width: 27.6, height: 33.6, rx: 13.4, fill }),
-        tag("path", { d: `M -6.4 ${y - 10.8} C -9.3 ${y - 2.5}, -9.3 ${y + 7.4}, -4.2 ${y + 12.2}`, fill: "none", stroke: highlight, "stroke-width": 4.1, "stroke-linecap": "round", opacity: 0.86 }),
-        tag("path", { d: `M 6.3 ${y - 11.4} C 9.6 ${y - 2.6}, 9.4 ${y + 7.2}, 4.9 ${y + 12.2}`, fill: "none", stroke: "#062b20", "stroke-width": 2.15, "stroke-linecap": "round", opacity: 0.24 }),
-        tag("ellipse", { cx: -4.8, cy: y - 10.2, rx: 8, ry: 3.6, fill: "#fff9e9", opacity: 0.34 }),
+        tag("rect", { x: -14.2, y: y - 17.4, width: 28.4, height: 34.8, rx: 13.8, fill: shade, opacity: 0.22, transform: "translate(2.2 2.5)" }),
+        tag("rect", { x: -14.8, y: y - 17.8, width: 29.6, height: 35.6, rx: 14.4, fill }),
+        tag("path", { d: `M -6.8 ${y - 11.6} C -9.8 ${y - 2.8}, -9.5 ${y + 8.1}, -4.3 ${y + 13.1}`, fill: "none", stroke: highlight, "stroke-width": 4.4, "stroke-linecap": "round", opacity: 0.86 }),
+        tag("path", { d: `M 6.6 ${y - 12.1} C 9.9 ${y - 2.8}, 9.8 ${y + 7.8}, 5 ${y + 13}`, fill: "none", stroke: "#062b20", "stroke-width": 2.35, "stroke-linecap": "round", opacity: 0.24 }),
+        tag("path", { d: `M -8.2 ${y - 5.8} C -2.5 ${y - 8.5}, 4.3 ${y - 8.5}, 9.2 ${y - 5.5}`, fill: "none", stroke: "#fff4da", "stroke-width": 2.9, "stroke-linecap": "round", opacity: 0.46 }),
+        tag("ellipse", { cx: -5.1, cy: y - 10.8, rx: 8.2, ry: 3.7, fill: "#fff9e9", opacity: 0.32 }),
       ].join(""),
     )
     .join("");
@@ -314,11 +319,11 @@ function tiaoSymbol(cx, cy, scale = 1, color = "#087843") {
     "g",
     { transform: `translate(${cx} ${cy}) scale(${scale})`, filter: "url(#printed-ink)" },
     [
-      tag("path", { d: "M -1 -47 C -4 -22, -4 22, -1 47", fill: "none", stroke: shade, "stroke-width": 8.2, "stroke-linecap": "round", opacity: 0.14, transform: "translate(2.1 2.4)" }),
-      tag("path", { d: "M 0 -46 C -3 -22, -3 22, 0 46", fill: "none", stroke: "#fff5df", "stroke-width": 4.4, "stroke-linecap": "round", opacity: 0.46 }),
+      tag("path", { d: "M -1 -50 C -4 -24, -4 24, -1 50", fill: "none", stroke: shade, "stroke-width": 8.8, "stroke-linecap": "round", opacity: 0.14, transform: "translate(2.1 2.4)" }),
+      tag("path", { d: "M 0 -49 C -3 -24, -3 24, 0 49", fill: "none", stroke: "#fff5df", "stroke-width": 4.6, "stroke-linecap": "round", opacity: 0.43 }),
       segments,
-      tag("path", { d: "M -12 -15 C -4 -11, 5 -11, 13 -15 M -12 15 C -4 19, 5 19, 13 15", fill: "none", stroke: "#fff3d8", "stroke-width": 3, "stroke-linecap": "round", opacity: 0.72 }),
-      tag("path", { d: "M -10 -34 C -2 -37, 7 -37, 13 -33 M -11 34 C -2 38, 7 38, 13 34", fill: "none", stroke: "#173f2d", "stroke-width": 2.1, "stroke-linecap": "round", opacity: 0.16 }),
+      tag("path", { d: "M -13 -16 C -4 -12, 5 -12, 14 -16 M -13 16 C -4 20, 5 20, 14 16", fill: "none", stroke: "#fff3d8", "stroke-width": 3.2, "stroke-linecap": "round", opacity: 0.72 }),
+      tag("path", { d: "M -11 -36 C -2 -39, 7 -39, 14 -35 M -12 36 C -2 40, 7 40, 14 36", fill: "none", stroke: "#173f2d", "stroke-width": 2.2, "stroke-linecap": "round", opacity: 0.16 }),
     ].join(""),
   );
 }
@@ -339,21 +344,40 @@ function suitTile(slot) {
 }
 
 function windTile(slot) {
-  const angles = { east: 0, south: 90, west: 180, north: 270 };
-  const compass = tag(
-    "g",
-    { transform: "translate(90 124)" },
-    [
-      tag("circle", { cx: 0, cy: 0, r: 58, fill: "#f5efe0", stroke: "#263238", "stroke-width": 6 }),
-      tag("path", { d: "M 0 -65 L 11 -25 L 0 -32 L -11 -25 Z", fill: "#263238" }),
-      tag("path", { d: "M 65 0 L 25 11 L 32 0 L 25 -11 Z", fill: "#263238" }),
-      tag("path", { d: "M 0 65 L -11 25 L 0 32 L 11 25 Z", fill: "#263238" }),
-      tag("path", { d: "M -65 0 L -25 -11 L -32 0 L -25 11 Z", fill: "#263238" }),
-      tag("path", { d: "M 0 -70 L 18 -2 L 0 12 L -18 -2 Z", fill: "#d1a83f", transform: `rotate(${angles[slot.wind]})` }),
-      tag("circle", { cx: 0, cy: 0, r: 15, fill: "#16221f" }),
-    ].join(""),
-  );
-  return `${roundedFrame(0, 0, "#6f7371", "#f5eddf")}${compass}`;
+  const windGlyphs = {
+    east: [
+      "M -38 -44 C -10 -50, 18 -50, 40 -43",
+      "M 0 -48 C -5 -18, -5 17, 0 47",
+      "M -32 -18 C -8 -25, 18 -25, 39 -18",
+      "M -43 9 C -13 1, 18 2, 43 10",
+      "M -34 42 C -8 32, 18 33, 39 42",
+    ],
+    south: [
+      "M -37 -42 C -10 -49, 20 -48, 43 -40",
+      "M -39 -18 C -10 -25, 19 -24, 40 -17",
+      "M -30 -14 C -36 11, -38 32, -32 51",
+      "M 31 -15 C 38 10, 36 33, 26 52",
+      "M -25 17 C -1 9, 23 10, 39 18",
+      "M -6 -14 C -8 10, -8 31, -11 52",
+    ],
+    west: [
+      "M -39 -43 C -11 -51, 19 -50, 42 -42",
+      "M -35 -36 C -39 -9, -38 20, -32 46",
+      "M 34 -36 C 39 -8, 38 21, 29 47",
+      "M -34 -10 C -9 -17, 20 -17, 41 -10",
+      "M -39 20 C -10 12, 18 13, 39 21",
+      "M -26 45 C -4 36, 20 37, 39 46",
+    ],
+    north: [
+      "M -41 -29 C -13 -38, 18 -37, 43 -27",
+      "M -32 -20 C -37 7, -38 31, -33 51",
+      "M 33 -20 C 39 8, 36 32, 27 52",
+      "M -33 4 C -6 -4, 21 -4, 42 5",
+      "M -12 -25 C -15 1, -15 28, -18 52",
+      "M -34 42 C -7 34, 19 35, 39 44",
+    ],
+  };
+  return `${roundedFrame(0, 0, "#6f7371", "#f5eddf")}${glyph(90, 124, 1.27, windGlyphs[slot.wind], "url(#ink-black)", 17.2)}`;
 }
 
 function dragonTile(slot) {
@@ -442,9 +466,58 @@ function makeRealBlueFaceAtlas(source) {
     .replaceAll("#3a4640", "#202724");
 }
 
+function hexToRgb(hex) {
+  const normalized = hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex;
+  return {
+    r: parseInt(normalized.slice(1, 3), 16),
+    g: parseInt(normalized.slice(3, 5), 16),
+    b: parseInt(normalized.slice(5, 7), 16),
+  };
+}
+
+function bumpGray(hex, stronger = false) {
+  const { r, g, b } = hexToRgb(hex);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const saturation = max - min;
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+  if (luminance > 245) return "#f2f2f2";
+  if (luminance > 218 && saturation < 32) return "#dedede";
+  if (luminance > 190 && saturation < 56) return "#d0d0d0";
+  if (saturation > 48) return stronger ? "#3f3f3f" : "#4d4d4d";
+  if (luminance < 72) return stronger ? "#292929" : "#333333";
+  if (luminance < 125) return stronger ? "#555555" : "#666666";
+  return stronger ? "#8a8a8a" : "#9a9a9a";
+}
+
+function makeTileFaceBumpAtlas(source, stronger = false) {
+  return source
+    .replaceAll('filter="url(#printed-ink)"', "")
+    .replaceAll('filter="url(#carved-ink)"', "")
+    .replaceAll('filter="url(#ink-emboss)"', "")
+    .replaceAll('filter="url(#face-porcelain)"', "")
+    .replace(/(fill|stroke|flood-color)="(#[0-9a-fA-F]{3,6})"/g, (_match, attr, color) => `${attr}="${bumpGray(color, stronger)}"`)
+    .replace(/stop-color="(#[0-9a-fA-F]{3,6})"/g, (_match, color) => `stop-color="${bumpGray(color, stronger)}"`)
+    .replace(/fill="url\(#ink-red\)"/g, `fill="${stronger ? "#3f3f3f" : "#4d4d4d"}"`)
+    .replace(/fill="url\(#ink-green\)"/g, `fill="${stronger ? "#3f3f3f" : "#4d4d4d"}"`)
+    .replace(/fill="url\(#ink-black\)"/g, `fill="${stronger ? "#292929" : "#333333"}"`)
+    .replace(/stroke="url\(#ink-red\)"/g, `stroke="${stronger ? "#3f3f3f" : "#4d4d4d"}"`)
+    .replace(/stroke="url\(#ink-green\)"/g, `stroke="${stronger ? "#3f3f3f" : "#4d4d4d"}"`)
+    .replace(/stroke="url\(#ink-black\)"/g, `stroke="${stronger ? "#292929" : "#333333"}"`)
+    .replace(/fill="url\(#ivory-face\)"/g, 'fill="#dddddd"')
+    .replace(/fill="url\(#ivory-polish\)"/g, 'fill="#eeeeee"');
+}
+
 await mkdir(dirname(outputPath), { recursive: true });
 await mkdir(dirname(realBlueOutputPath), { recursive: true });
+await mkdir(dirname(bumpOutputPath), { recursive: true });
+await mkdir(dirname(realBlueBumpOutputPath), { recursive: true });
 await writeFile(outputPath, svg);
 await writeFile(realBlueOutputPath, makeRealBlueFaceAtlas(svg));
+await writeFile(bumpOutputPath, makeTileFaceBumpAtlas(svg));
+await writeFile(realBlueBumpOutputPath, makeTileFaceBumpAtlas(makeRealBlueFaceAtlas(svg), true));
 console.log(`wrote ${outputPath}`);
 console.log(`wrote ${realBlueOutputPath}`);
+console.log(`wrote ${bumpOutputPath}`);
+console.log(`wrote ${realBlueBumpOutputPath}`);

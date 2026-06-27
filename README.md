@@ -105,8 +105,9 @@ The current implementation supports:
 - Basic 3D tile drop-in and position-smoothing animation when tile zones change
 - Debug reveal toggle for robot private hands and concealed Kongs
 - 3D table, wall, hands, flowers, meld/discard zones, and visibility rules
-- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, tighter real-tile bullseye dots, reference-style 2/3/7/9 Tong layouts, segmented bamboo capsules, and heavier brush-style Wan engravings
-- Enlarged face-up tile texture coverage plus atlas-driven bump mapping so markings read as shallow engraved ink instead of a small flat label panel
+- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with real-reference porcelain faces, target-ring Tong dots, capsule Tiao bars, bird-style 1 Tiao, engraved wind paths, and heavier brush-style Wan markings
+- Enlarged face-up tile texture coverage plus a dedicated monochrome bump atlas so markings read as shallow engraved ink instead of a small flat label panel
+- HUD tile-texture previewer for switching between skin face atlases, viewing the full color / bump atlas, and checking single-tile samples while tuning realistic tile art
 - Rounded 3D Mahjong tile bodies with ivory side faces, separate face panels, subtle inset face-rim highlights, bump-driven ink grooves, and light glaze / scratch overlays on visible faces
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
 - Main-player drawn tile now has a separate right-side rack dock / empty slot, matching the real-table habit of keeping the just-drawn tile apart from the main hand
@@ -130,8 +131,8 @@ The current implementation supports:
 - Central automatic-table control disk with raised buttons, rounded 3D dice pips, dealer wind-position lights, transparent dice well cover, blue LED glow, and screw heads
 - Four edge-mounted wind-position plaques with lit wind pips and a raised dealer badge, so seat wind and dealer state read as physical table hardware
 - Lower table-side default camera for the real-table skin, with tighter orbit limits so the first view feels closer to sitting at a Mahjong table
-- `蓝背实战` is now the default skin, so opening the app without URL parameters starts in the most realistic table style
-- Mahjong skin manager with selectable texture collections, currently including `翡翠金边` and a real-table-inspired `蓝背实战` set
+- `照片牌面` is now the default skin, so opening the app without URL parameters starts with the image-cropped real-tile face atlas
+- Mahjong skin manager with selectable texture collections, currently including `照片牌面`, `翡翠金边`, and a real-table-inspired `蓝背实战` set
 - `蓝背实战` skin now swaps the whole table look: dedicated real-table face atlas, light automatic-table frame, silver-gray trim, brighter room lighting, green felt, molded blue-plastic tile backs, and a central automatic Mahjong console
 
 Full Longyan scoring and some rule-preset edge cases are still in progress.
@@ -302,7 +303,7 @@ To open a deterministic wall-draw settlement demo:
 http://localhost:5173/?scenario=wall-draw
 ```
 
-The right-side HUD also includes a `麻将皮肤` selector. `蓝背实战` is the default, so no `skin` parameter is needed for the realistic table. The selected skin is stored in the URL when using an alternate visual reference:
+The right-side HUD also includes a `麻将皮肤` selector. `照片牌面` is the default, so no `skin` parameter is needed for the image-cropped real-tile atlas. The selected skin is stored in the URL when using an alternate visual reference:
 
 ```text
 http://localhost:5173/?scenario=east-self-hu&skin=jade-gold
@@ -318,8 +319,11 @@ Regenerate committed demo assets after changing the scripted model source:
 
 ```bash
 npm run assets:faces
+npm run assets:photo-faces
 npm run assets:glb
 ```
+
+`npm run assets:photo-faces` reads `src/assets/source/photo-tile-reference.png` by default and regenerates the `照片牌面` color and bump atlases. Pass another image path as the first argument to recrop a replacement reference sheet.
 
 The static build is emitted to `dist/`.
 
@@ -444,8 +448,9 @@ Completed:
 - Animated current-player table focus ring
 - Animated 3D action cue for major game actions
 - Basic 3D tile drop-in and position-smoothing animation
-- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with photo-reference porcelain faces, tighter real-tile bullseye dots, reference-style 2/3/7/9 Tong layouts, segmented bamboo capsules, and heavier brush-style Wan engravings
-- Enlarged face-up tile texture coverage plus atlas-driven bump mapping so markings read as shallow engraved ink instead of a small flat label panel
+- Traditional-style non-text Mahjong tile-face atlas for suits, winds, dragons, and flowers, with real-reference porcelain faces, target-ring Tong dots, capsule Tiao bars, bird-style 1 Tiao, engraved wind paths, and heavier brush-style Wan markings
+- Enlarged face-up tile texture coverage plus a dedicated monochrome bump atlas so markings read as shallow engraved ink instead of a small flat label panel
+- HUD tile-texture previewer for switching between skin face atlases, viewing the full color / bump atlas, and checking single-tile samples while tuning realistic tile art
 - Rounded 3D Mahjong tile bodies with ivory side faces, separate face panels, subtle inset face-rim highlights, bump-driven ink grooves, and light glaze / scratch overlays on visible faces
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
 - Main-player drawn tile now has a separate right-side rack dock / empty slot, matching the real-table habit of keeping the just-drawn tile apart from the main hand
@@ -467,12 +472,13 @@ Completed:
 - Recessed rail cup holders / small storage wells on the table frame corners
 - Central automatic-table control disk with raised buttons, rounded 3D dice pips, dealer wind-position lights, transparent dice well cover, blue LED glow, and screw heads
 - Four edge-mounted wind-position plaques with lit wind pips and a raised dealer badge, so seat wind and dealer state read as physical table hardware
-- Selectable Mahjong skin sets for switching tile-face atlas, table felt, tile-back texture, and tile material colors from the HUD
+- Selectable Mahjong skin sets for switching tile-face atlas, tile-face bump atlas, table felt, tile-back texture, and tile material colors from the HUD
+- Photo-cropped `照片牌面` skin generated from `src/assets/source/photo-tile-reference.png`, with self-contained color and bump SVG atlases for static hosting
 - Real-table skin package with a dedicated real-table face atlas, light machine-table frame textures, silver trim textures, molded blue-plastic tile-back base / normal / roughness maps, brighter lighting, and a central control/dice console
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table
 - Visible room floor, table pedestal shadow, side walls, baseboards, and warm background light so the table feels placed in a room
 - Lower real-table default camera and constrained orbit range for a more table-side first view
-- Real-table `蓝背实战` skin is now the default first-open experience
+- Photo-cropped `照片牌面` skin is now the default first-open experience
 - Debug reveal toggle for robot private hands and concealed Kongs
 - README
 - Screenshot

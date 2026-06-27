@@ -20,7 +20,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
   - Tile wall accessories
 - Add Blender-based asset workflow.
 - Replace the current generated GLB placeholders and static PBR-style texture maps with Blender-authored GLB/PBR assets.
-- Upgrade the new non-text tile-face atlas to production PBR / normal / height-map face assets.
+- Replace the generated tile-face bump atlas with production-authored normal / height-map face assets.
 - Refine the new GLB tile-back relief into a carved or embossed production asset.
 - Further refine wood, gold trim, and fabric materials from authored assets.
 - Retune focused table lighting after final GLB assets are in place.
@@ -100,9 +100,13 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The tile-face atlas now applies the latest physical-tile reference pass: larger target-style bullseye dots, stacked bamboo capsule bars, and heavier Wan / numeral brush engraving paths.
 - The tile-face atlas now follows the provided physical tile reference for diagonal 2/3 Tong, top-three/bottom-four 7 Tong, 3-by-3 9 Tong, heavier bullseye rings, and larger bamboo segment relief.
 - The tile-face atlas now incorporates the latest real-tile reference image with tighter bullseye circles, thicker carved Wan strokes, cleaner ivory faces, segmented bamboo capsule bars, and larger 3D face texture coverage.
+- The tile-face atlas now incorporates the latest real-tile reference images with target-ring Tong dots, capsule Tiao bars, bird-style 1 Tiao, engraved wind paths, and heavier Wan brush markings.
+- The app now includes a photo-cropped tile-face pipeline that turns `src/assets/source/photo-tile-reference.png` into a self-contained color atlas and grayscale bump atlas.
+- The app now exposes a `照片牌面` skin that uses the photo-cropped atlas while reusing the real-table blue-back table materials.
 - The real-table skin now uses a dedicated tile-face atlas variant with warmer cream faces and darker, more saturated ink markings.
 - 3D Mahjong tiles now use rounded bodies, ivory side material, separate face panels, and subtle inset face-rim highlights so face-up tiles read closer to physical tiles.
-- Face-up 3D Mahjong tiles now reuse the selected tile-face atlas as a subtle bump map so the markings read more like shallow ink grooves.
+- Face-up 3D Mahjong tiles now use a dedicated monochrome tile-face bump atlas so the markings read more like shallow ink grooves.
+- The HUD now includes a tile-face texture previewer for switching skin atlases, viewing the full color / bump atlas, and checking representative single-tile samples.
 - Face-up 3D Mahjong tiles now include subtle glaze highlights and fine scratch overlays so the face reads more like worn porcelain than a flat printed label.
 - The main-player hand now stands upright on a physical rack, and all private-hand rows sit on table-matched hand rails with per-tile slot grooves.
 - The main-player drawn tile now has a separate right-side rack dock / empty slot so the just-drawn tile reads as intentionally separated from the main hand.
@@ -130,7 +134,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The real-table skin now includes molded blue-plastic tile-back base / normal / roughness maps with grain, inset borders, scuffs, and diagonal sheen.
 - The 3D renderer now uses ACES tone mapping, PCF soft shadows, and tuned table lights.
 - The real-table skin now opens from a lower table-side camera with constrained orbit limits, closer to a seated-player tabletop view.
-- The app now defaults to the real-table `蓝背实战` skin, so a bare playable URL opens with the most realistic table style.
+- The app now defaults to the photo-cropped `照片牌面` skin, so a bare playable URL opens with the most realistic tile-face style.
 - The in-HUD scenario switcher includes a deterministic Peng flow demo.
 - The in-HUD scenario switcher includes a deterministic open-Kong scoring demo.
 - The in-HUD scenario switcher includes a deterministic seven-pairs Hu settlement demo.

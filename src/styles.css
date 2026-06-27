@@ -596,7 +596,10 @@ h1 {
 .table-console-panel .transport-button,
 .table-console-panel .action-button,
 .table-console-panel .scenario-grid button,
-.table-console-panel .skin-grid button {
+.table-console-panel .skin-grid button,
+.table-console-panel .atlas-preview-tabs button,
+.table-console-panel .texture-layer-tabs button,
+.table-console-panel .atlas-apply-button {
   border-color: rgba(210, 198, 162, 0.26);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(0, 0, 0, 0.12)),
@@ -614,7 +617,9 @@ h1 {
 .table-console-panel .transport-button.primary,
 .table-console-panel .action-button.selected,
 .table-console-panel .scenario-grid button.selected,
-.table-console-panel .skin-grid button.selected {
+.table-console-panel .skin-grid button.selected,
+.table-console-panel .atlas-preview-tabs button.selected,
+.table-console-panel .texture-layer-tabs button.selected {
   border-color: rgba(232, 198, 106, 0.78);
   background:
     linear-gradient(180deg, rgba(255, 235, 162, 0.2), rgba(129, 94, 22, 0.16)),
@@ -718,6 +723,87 @@ h1 {
   height: 12px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 3px;
+}
+
+.texture-preview-section {
+  display: grid;
+  gap: 8px;
+}
+
+.atlas-preview-tabs,
+.texture-layer-tabs {
+  display: grid;
+  gap: 5px;
+}
+
+.atlas-preview-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.texture-layer-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.atlas-preview-tabs button,
+.texture-layer-tabs button,
+.atlas-apply-button {
+  min-height: 30px;
+  border: 1px solid rgba(238, 213, 151, 0.22);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.atlas-preview-tabs button.selected,
+.texture-layer-tabs button.selected {
+  border-color: rgba(232, 198, 106, 0.74);
+  background: rgba(232, 198, 106, 0.16);
+  color: #ffe49a;
+}
+
+.atlas-sheet-preview {
+  display: block;
+  height: 148px;
+  overflow: hidden;
+  border: 1px solid rgba(238, 213, 151, 0.2);
+  border-radius: 7px;
+  background-color: rgba(245, 238, 221, 0.1);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.atlas-sheet-preview.bump {
+  background-color: rgba(214, 214, 214, 0.14);
+}
+
+.tile-texture-samples {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.tile-texture-sample {
+  display: block;
+  aspect-ratio: 0.72;
+  border: 1px solid rgba(238, 213, 151, 0.28);
+  border-radius: 5px;
+  background-color: #f3e7d0;
+  background-repeat: no-repeat;
+  box-shadow:
+    inset 0 -2px 0 rgba(0, 0, 0, 0.14),
+    0 8px 14px rgba(0, 0, 0, 0.18);
+}
+
+.atlas-apply-button {
+  width: 100%;
+  color: #ffe49a;
 }
 
 .scenario-grid {

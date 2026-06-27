@@ -13,28 +13,34 @@ import {
   Sparkles,
   StepForward,
 } from "lucide-react";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import type { GameView, PlayerView } from "../../game/presentation";
 import { TILE_FACE_ATLAS_COLUMNS, TILE_FACE_ATLAS_ROWS, tileFaceAtlasCell } from "../../game/tileFaceAtlasIndex";
 import type { Seat } from "../../game/types";
 import { SEAT_ORDER } from "../../game/tiles";
 import type { MahjongSkin, MahjongSkinId } from "../../mahjongSkins";
-import { tileFaceAtlasUrls } from "../../tileFaceAtlasAssets";
+import { tileFaceAtlasUrls, tileFaceBumpAtlasUrls } from "../../tileFaceAtlasAssets";
 
 const actionLabels = ["摸牌", "翻金", "出牌", "碰", "公杠", "暗杠", "补杠", "游金", "双游", "三游", "胡", "过", "下一局"];
 const hostedSpeedLabels = ["慢", "中", "快"] as const;
+const texturePreviewLabels = ["一万", "五筒", "九筒", "一条", "发财", "白"] as const;
 type HostedSpeedLabel = (typeof hostedSpeedLabels)[number];
+type AtlasPreviewLayer = "face" | "bump";
 
-function tileFacePreviewStyle(label: string | undefined, skinId: MahjongSkinId): CSSProperties {
+function tileFaceBackgroundStyle(label: string | undefined, atlasUrl: string): CSSProperties {
   if (!label) return {};
   const { col, row } = tileFaceAtlasCell(label);
   const x = (col / (TILE_FACE_ATLAS_COLUMNS - 1)) * 100;
   const y = (row / (TILE_FACE_ATLAS_ROWS - 1)) * 100;
   return {
-    backgroundImage: `url(${tileFaceAtlasUrls[skinId]})`,
+    backgroundImage: `url(${atlasUrl})`,
     backgroundPosition: `${x}% ${y}%`,
     backgroundSize: `${TILE_FACE_ATLAS_COLUMNS * 100}% ${TILE_FACE_ATLAS_ROWS * 100}%`,
   };
+}
+
+function tileFacePreviewStyle(label: string | undefined, skinId: MahjongSkinId): CSSProperties {
+  return tileFaceBackgroundStyle(label, tileFaceAtlasUrls[skinId]);
 }
 
 function logChip(log: string): { label: string; kind: string } {
@@ -157,6 +163,10 @@ export function GameHud({
   const allHosted = SEAT_ORDER.every((seat) => view.players[seat].hosted);
   const privateHandsVisible = revealRobots || view.revealHands;
   const revealButtonLabel = view.revealHands ? "结算明牌" : revealRobots ? "隐藏" : "明牌";
+  const [previewSkinId, setPreviewSkinId] = useState<MahjongSkinId>(selectedSkinId);
+  const [previewLayer, setPreviewLayer] = useState<AtlasPreviewLayer>("face");
+  const previewAtlasUrl = previewLayer === "face" ? tileFaceAtlasUrls[previewSkinId] : tileFaceBumpAtlasUrls[previewSkinId];
+  const previewSkinLabel = skinOptions.find((skin) => skin.id === previewSkinId)?.label ?? previewSkinId;
 
   return (
     <>
@@ -279,6 +289,48 @@ export function GameHud({
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="panel-section compact-section texture-preview-section">
+          <div className="section-title skin-title">
+            <span>牌面纹理</span>
+            <Palette size={15} />
+          </div>
+          <div className="atlas-preview-tabs" role="group" aria-label="牌面纹理图集">
+            {skinOptions.map((skin) => (
+              <button key={skin.id} className={previewSkinId === skin.id ? "selected" : ""} onClick={() => setPreviewSkinId(skin.id)}>
+                {skin.label}
+              </button>
+            ))}
+          </div>
+          <div className="texture-layer-tabs" role="group" aria-label="图集类型">
+            <button className={previewLayer === "face" ? "selected" : ""} onClick={() => setPreviewLayer("face")}>
+              颜色图
+            </button>
+            <button className={previewLayer === "bump" ? "selected" : ""} onClick={() => setPreviewLayer("bump")}>
+              凹凸图
+            </button>
+          </div>
+          <a
+            className={`atlas-sheet-preview ${previewLayer}`}
+            href={previewAtlasUrl}
+            target="_blank"
+            rel="noreferrer"
+            style={{ backgroundImage: `url(${previewAtlasUrl})` }}
+            aria-label={`${previewSkinLabel}${previewLayer === "face" ? "颜色" : "凹凸"}牌面图集`}
+          />
+          <div className="tile-texture-samples" aria-label="牌面样张">
+            {texturePreviewLabels.map((label) => (
+              <span key={label} className="tile-texture-sample" title={label} style={tileFaceBackgroundStyle(label, previewAtlasUrl)}>
+                <span className="sr-only">{label}</span>
+              </span>
+            ))}
+          </div>
+          {previewSkinId !== selectedSkinId && (
+            <button className="atlas-apply-button" onClick={() => onSkin(previewSkinId)}>
+              应用到桌面
+            </button>
+          )}
         </div>
 
         <div className="panel-section compact-section">

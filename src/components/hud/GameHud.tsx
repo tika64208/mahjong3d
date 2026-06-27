@@ -13,14 +13,29 @@ import {
   Sparkles,
   StepForward,
 } from "lucide-react";
+import type { CSSProperties } from "react";
 import type { GameView, PlayerView } from "../../game/presentation";
+import { TILE_FACE_ATLAS_COLUMNS, TILE_FACE_ATLAS_ROWS, tileFaceAtlasCell } from "../../game/tileFaceAtlasIndex";
 import type { Seat } from "../../game/types";
 import { SEAT_ORDER } from "../../game/tiles";
 import type { MahjongSkin, MahjongSkinId } from "../../mahjongSkins";
+import { tileFaceAtlasUrls } from "../../tileFaceAtlasAssets";
 
 const actionLabels = ["摸牌", "翻金", "出牌", "碰", "公杠", "暗杠", "补杠", "游金", "双游", "三游", "胡", "过", "下一局"];
 const hostedSpeedLabels = ["慢", "中", "快"] as const;
 type HostedSpeedLabel = (typeof hostedSpeedLabels)[number];
+
+function tileFacePreviewStyle(label: string | undefined, skinId: MahjongSkinId): CSSProperties {
+  if (!label) return {};
+  const { col, row } = tileFaceAtlasCell(label);
+  const x = (col / (TILE_FACE_ATLAS_COLUMNS - 1)) * 100;
+  const y = (row / (TILE_FACE_ATLAS_ROWS - 1)) * 100;
+  return {
+    backgroundImage: `url(${tileFaceAtlasUrls[skinId]})`,
+    backgroundPosition: `${x}% ${y}%`,
+    backgroundSize: `${TILE_FACE_ATLAS_COLUMNS * 100}% ${TILE_FACE_ATLAS_ROWS * 100}%`,
+  };
+}
 
 function logChip(log: string): { label: string; kind: string } {
   if (log.startsWith("系统：计分")) return { label: "分", kind: "score" };
@@ -178,7 +193,14 @@ export function GameHud({
               <span>金牌</span>
               <strong>{view.goldLabel}</strong>
             </div>
-            <div className={`gold-tile-face ${view.goldTile?.kind ?? "normal"}`}>{view.goldTile?.label ?? "?"}</div>
+            <div
+              className={`gold-tile-face ${view.goldTile?.kind ?? "normal"}`}
+              style={tileFacePreviewStyle(view.goldTile?.label, selectedSkinId)}
+              aria-label={`金牌 ${view.goldLabel}`}
+              role="img"
+            >
+              <span className="sr-only">{view.goldTile?.label ?? "未翻金"}</span>
+            </div>
           </div>
         </div>
 

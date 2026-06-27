@@ -221,7 +221,7 @@ Completed:
 - Per-seat hosting badges and toggles in the HUD seat cards.
 - Compact action history chips in the HUD log.
 - Rules engine loop for deal, flower replacement, flower Kong scoring, gold reveal with flower-indicator reroll, White dragon replacement in win checks, gold wildcard edge waits and gold-completed seven pairs, draw, discard, Hu / open-Kong / Peng response priority arbitration, engine-level response action ownership checks, pattern-tagged Hu, Peng, Kong, added-Kong lockout after passed open Kong, MVP Kong scoring, Longyan base win scoring, three-gold instant Hu, opening Qiang Jin, You Jin / Double You / Triple You MVP state and table restrictions, Kong-replacement draw-source tracking, rob-kong response, settlement, and next round.
-- HUD support for a visible gold tile indicator and adjustable hosted robot speed.
+- HUD support for a visible gold tile indicator, atlas-backed gold tile preview, and adjustable hosted robot speed.
 - Human discard flow uses 3D hand-tile selection as the source of truth, with the HUD discard action acting as confirmation instead of choosing a default tile.
 - HUD scenario switcher for deterministic response, Peng, Kong, self-Hu, seven-pairs, gold-completed seven-pairs, You Jin, Double You, Triple You, Double You Hu, Triple You Hu, flower Kong, gold-flower reroll, three-gold, Qiang Jin, rob-kong, and wall-draw demos while preserving shareable URL parameters.
 - Replay import/export helpers for seed-based deterministic action traces.

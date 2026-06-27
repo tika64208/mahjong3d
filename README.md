@@ -98,6 +98,7 @@ The current implementation supports:
 - Compact action history chips
 - Right-side HUD styled as a compact automatic-table control console with light bars and pressed controls
 - Visible gold tile indicator
+- HUD gold tile preview uses the selected Mahjong face atlas instead of drawing text inside a mini tile
 - Dedicated 3D gold-reveal cue when the gold tile is flipped
 - Animated current-player table focus ring
 - Animated 3D action cue for draw, discard, Peng, Kong, Hu, and Pass feedback
@@ -431,6 +432,7 @@ Completed:
 - Settlement panel with per-seat score deltas and scoring reasons
 - Immediate score-delta log entries for Kong and flower-Kong scoring
 - Visible gold tile indicator
+- HUD gold tile preview uses the selected Mahjong face atlas instead of drawing text inside a mini tile
 - Dedicated 3D gold-reveal cue when the gold tile is flipped
 - Hosted robot speed controls
 - Conservative robot Peng/open-Kong heuristic that can pass low-value sequence-supporting claims

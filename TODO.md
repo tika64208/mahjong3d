@@ -85,6 +85,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The right-side HUD now uses a compact automatic-table control-console skin with light bars, inset transport controls, and pressed-state buttons.
 - The HUD shows a contextual discard hint for selectable 3D hand tiles.
 - The human HUD discard action confirms the selected 3D hand tile instead of defaulting to the first tile.
+- The HUD gold tile preview now uses the selected Mahjong face atlas instead of rendering text inside a mini tile.
 - Playable 3D hand tiles show idle gold cues, hover lift, and selected lift.
 - The 3D scene shows a latest-action source trail from the acting seat toward the table center.
 - The 3D scene shows a persistent response cue for discard, rob-kong, and opening special-win response windows.

@@ -101,7 +101,9 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The tile-face atlas now follows the provided physical tile reference for diagonal 2/3 Tong, top-three/bottom-four 7 Tong, 3-by-3 9 Tong, heavier bullseye rings, and larger bamboo segment relief.
 - The tile-face atlas now incorporates the latest real-tile reference image with tighter bullseye circles, thicker carved Wan strokes, cleaner ivory faces, segmented bamboo capsule bars, and larger 3D face texture coverage.
 - The tile-face atlas now incorporates the latest real-tile reference images with target-ring Tong dots, capsule Tiao bars, bird-style 1 Tiao, engraved wind paths, and heavier Wan brush markings.
-- The app now includes a photo-cropped tile-face pipeline that turns `src/assets/source/photo-tile-reference.png` into a self-contained color atlas and grayscale bump atlas.
+- The app now includes a photo-cropped tile-face pipeline that turns `src/assets/source/photo-tile-reference.jpeg` into a self-contained color atlas and grayscale bump atlas.
+- The photo-cropped atlas now uses equal-size 9-by-4 source blocks calibrated from visible tile-corner intersections, then maps repeated source faces to the clearest representative tile for each Mahjong label.
+- The photo-cropped atlas now embeds individually cropped per-tile images instead of relying on browser-side SVG clipping of one large reference sheet, avoiding blank tile faces in WebGL/browser previews.
 - The app now exposes a `照片牌面` skin that uses the photo-cropped atlas while reusing the real-table blue-back table materials.
 - The real-table skin now uses a dedicated tile-face atlas variant with warmer cream faces and darker, more saturated ink markings.
 - 3D Mahjong tiles now use rounded bodies, ivory side material, separate face panels, and subtle inset face-rim highlights so face-up tiles read closer to physical tiles.
@@ -110,7 +112,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Face-up 3D Mahjong tiles now include subtle glaze highlights and fine scratch overlays so the face reads more like worn porcelain than a flat printed label.
 - The main-player hand now stands upright on a physical rack, and all private-hand rows sit on table-matched hand rails with per-tile slot grooves.
 - The main-player drawn tile now has a separate right-side rack dock / empty slot so the just-drawn tile reads as intentionally separated from the main hand.
-- Hidden tiles, wall stacks, and real-blue face-up tile sides now include colored tile-back side bands and thin ivory/blue side layer seams, making blue-backed skins read closer to real layered Mahjong tiles.
+- Hidden tiles, wall stacks, and real-table face-up tile sides now include colored tile-back side bands and thin ivory/blue side layer seams, making blue-backed skins read closer to real layered Mahjong tiles.
 - Hands, discards, melds, and wall tiles now render posture-aware soft contact shadows so tiles feel seated on the table.
 - Public melds and concealed Kongs now render as physical 3-/4-tile groups with small gaps and low table-matched trays instead of continuous rows.
 - Discarded tiles now use deterministic micro-offsets and tiny yaw variation so public rivers look hand-placed while staying compact.
@@ -134,6 +136,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The real-table skin now includes molded blue-plastic tile-back base / normal / roughness maps with grain, inset borders, scuffs, and diagonal sheen.
 - The 3D renderer now uses ACES tone mapping, PCF soft shadows, and tuned table lights.
 - The real-table skin now opens from a lower table-side camera with constrained orbit limits, closer to a seated-player tabletop view.
+- The photo-cropped `照片牌面` skin now inherits the real-table camera, lighting, table hardware, blue-backed tile side layers, and material tuning instead of falling back to the older table branch.
 - The app now defaults to the photo-cropped `照片牌面` skin, so a bare playable URL opens with the most realistic tile-face style.
 - The in-HUD scenario switcher includes a deterministic Peng flow demo.
 - The in-HUD scenario switcher includes a deterministic open-Kong scoring demo.

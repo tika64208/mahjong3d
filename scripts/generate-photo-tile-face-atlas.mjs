@@ -1,17 +1,21 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, extname, resolve } from "node:path";
+import { execFile } from "node:child_process";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, resolve } from "node:path";
+import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 
+const execFileAsync = promisify(execFile);
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const defaultSourcePath = resolve(__dirname, "../src/assets/source/photo-tile-reference.png");
+const defaultSourcePath = resolve(__dirname, "../src/assets/source/photo-tile-reference.jpeg");
 const outputPath = resolve(__dirname, "../src/assets/skins/photo-reference/tile-face-atlas.svg");
 const bumpOutputPath = resolve(__dirname, "../src/assets/skins/photo-reference/tile-face-bump-atlas.svg");
 const cols = 7;
 const rows = 6;
 const cellWidth = 180;
 const cellHeight = 248;
-const referenceWidth = 1398;
-const referenceHeight = 836;
+const referenceWidth = 2000;
+const referenceHeight = 2000;
 
 const tileSlots = [
   ...Array.from({ length: 9 }, (_, index) => ({ kind: "wan", rank: index + 1 })),
@@ -25,56 +29,56 @@ const tileSlots = [
 const sourcePath = resolve(process.cwd(), process.argv.slice(2).find((arg) => !arg.startsWith("--")) ?? process.env.PHOTO_ATLAS_SOURCE ?? defaultSourcePath);
 
 const grids = {
-  wan: { x: 13, y: 14, stepX: 74.6, stepY: 98.8, w: 72.8, h: 94.5 },
-  tiao: { x: 699, y: 14, stepX: 73.2, stepY: 98.8, w: 71.8, h: 94.5 },
-  honor: { x: 14, y: 423, stepX: 74.2, stepY: 99.8, w: 72.6, h: 95.8 },
-  tong: { x: 699, y: 423, stepX: 74.2, stepY: 99.8, w: 72.6, h: 95.8 },
+  wan: { x: 35, y: 414, w: 945, h: 572, cols: 9, rows: 4, marginX: 4, marginY: 4 },
+  tiao: { x: 1001, y: 414, w: 945, h: 572, cols: 9, rows: 4, marginX: 4, marginY: 4 },
+  honor: { x: 35, y: 1014, w: 955, h: 572, cols: 9, rows: 4, marginX: 4, marginY: 4 },
+  tong: { x: 1013, y: 1014, w: 954, h: 572, cols: 9, rows: 4, marginX: 6, marginY: 6 },
 };
 
 const cropMap = {
   wan: {
-    1: gridCrop("wan", 5, 0),
-    2: gridCrop("wan", 5, 1),
-    3: gridCrop("wan", 5, 2),
-    4: gridCrop("wan", 5, 3),
-    5: gridCrop("wan", 4, 0),
-    6: gridCrop("wan", 0, 0),
-    7: gridCrop("wan", 0, 1),
-    8: gridCrop("wan", 0, 2),
-    9: gridCrop("wan", 0, 3),
+    1: gridCrop("wan", 6, 0),
+    2: gridCrop("wan", 6, 1),
+    3: gridCrop("wan", 6, 2),
+    4: gridCrop("wan", 6, 3),
+    5: gridCrop("wan", 4, 1),
+    6: gridCrop("wan", 1, 0),
+    7: gridCrop("wan", 1, 1),
+    8: gridCrop("wan", 1, 2),
+    9: gridCrop("wan", 1, 3),
   },
   tong: {
-    1: gridCrop("tong", 0, 3),
-    2: gridCrop("tong", 0, 2),
-    3: gridCrop("tong", 0, 1),
-    4: gridCrop("tong", 0, 0),
+    1: gridCrop("tong", 1, 3),
+    2: gridCrop("tong", 1, 2),
+    3: gridCrop("tong", 1, 1),
+    4: gridCrop("tong", 1, 0),
     5: gridCrop("tong", 4, 0),
-    6: gridCrop("tong", 5, 0),
-    7: gridCrop("tong", 5, 2),
-    8: gridCrop("tong", 5, 1),
-    9: gridCrop("tong", 5, 3),
+    6: gridCrop("tong", 6, 3),
+    7: gridCrop("tong", 6, 2),
+    8: gridCrop("tong", 6, 1),
+    9: gridCrop("tong", 6, 0),
   },
   tiao: {
-    1: gridCrop("tiao", 5, 0),
-    2: gridCrop("tiao", 0, 2),
-    3: gridCrop("tiao", 5, 2),
-    4: gridCrop("tiao", 5, 3),
-    5: gridCrop("tiao", 4, 0),
-    6: gridCrop("tiao", 0, 1),
-    7: gridCrop("tiao", 0, 3),
-    8: gridCrop("tiao", 0, 0),
+    1: gridCrop("tiao", 6, 0),
+    2: gridCrop("tiao", 6, 1),
+    3: gridCrop("tiao", 6, 2),
+    4: gridCrop("tiao", 6, 3),
+    5: gridCrop("tiao", 4, 1),
+    6: gridCrop("tiao", 1, 0),
+    7: gridCrop("tiao", 1, 1),
+    8: gridCrop("tiao", 1, 2),
     9: gridCrop("tiao", 1, 3),
   },
   wind: {
-    east: gridCrop("honor", 0, 0),
-    south: gridCrop("honor", 0, 1),
-    west: gridCrop("honor", 0, 2),
-    north: gridCrop("honor", 0, 3),
+    east: gridCrop("honor", 1, 0),
+    south: gridCrop("honor", 1, 1),
+    west: gridCrop("honor", 1, 2),
+    north: gridCrop("honor", 1, 3),
   },
   dragon: {
-    red: gridCrop("honor", 4, 0),
-    green: gridCrop("honor", 5, 0),
-    white: gridCrop("honor", 5, 1),
+    red: gridCrop("honor", 4, 1),
+    green: gridCrop("honor", 6, 0),
+    white: gridCrop("honor", 6, 1),
   },
   flower: {
     spring: gridCrop("honor", 5, 2),
@@ -90,11 +94,13 @@ const cropMap = {
 
 function gridCrop(gridName, col, row) {
   const grid = grids[gridName];
+  const cellWidth = grid.w / grid.cols;
+  const cellHeight = grid.h / grid.rows;
   return {
-    x: grid.x + col * grid.stepX,
-    y: grid.y + row * grid.stepY,
-    w: grid.w,
-    h: grid.h,
+    x: grid.x + col * cellWidth + grid.marginX,
+    y: grid.y + row * cellHeight + grid.marginY,
+    w: cellWidth - grid.marginX * 2,
+    h: cellHeight - grid.marginY * 2,
   };
 }
 
@@ -105,13 +111,6 @@ function tag(name, attrs = {}, body = "") {
     .join(" ");
   const openTag = attrText ? `<${name} ${attrText}>` : `<${name}>`;
   return body ? `${openTag}${body}</${name}>` : attrText ? `<${name} ${attrText}/>` : `<${name}/>`;
-}
-
-function imageMime(path) {
-  const ext = extname(path).toLowerCase();
-  if (ext === ".jpg" || ext === ".jpeg") return "image/jpeg";
-  if (ext === ".webp") return "image/webp";
-  return "image/png";
 }
 
 function pngSize(buffer) {
@@ -156,38 +155,54 @@ function scaledCrop(crop, sourceSize) {
   };
 }
 
-function renderCell(slot, index, sourceSize, bump = false) {
+async function cropTileImage(slot, index, sourceSize, tempDir) {
+  const crop = scaledCrop(cropForSlot(slot), sourceSize);
+  const cropPath = resolve(tempDir, `tile-${String(index).padStart(2, "0")}.png`);
+  await execFileAsync("sips", [
+    "-c",
+    String(Math.round(crop.h)),
+    String(Math.round(crop.w)),
+    "--cropOffset",
+    String(Math.round(crop.y)),
+    String(Math.round(crop.x)),
+    sourcePath,
+    "--out",
+    cropPath,
+  ]);
+  const buffer = await readFile(cropPath);
+  return `data:image/png;base64,${buffer.toString("base64")}`;
+}
+
+function renderCell(tileDataUrl, index, bump = false) {
   const col = index % cols;
   const row = Math.floor(index / cols);
   const cellX = col * cellWidth;
   const cellY = row * cellHeight;
-  const crop = scaledCrop(cropForSlot(slot), sourceSize);
-  const scaleX = cellWidth / crop.w;
-  const scaleY = cellHeight / crop.h;
-  const translateX = cellX - crop.x * scaleX;
-  const translateY = cellY - crop.y * scaleY;
   const clipId = `clip-${index}`;
   return [
     tag("clipPath", { id: clipId }, tag("rect", { x: cellX + 3, y: cellY + 3, width: cellWidth - 6, height: cellHeight - 6, rx: 18 })),
     tag("rect", { x: cellX, y: cellY, width: cellWidth, height: cellHeight, rx: 20, fill: bump ? "#dddddd" : "#f7f2e7" }),
-    tag("use", {
-      href: "#source-photo",
-      transform: `matrix(${scaleX.toFixed(6)} 0 0 ${scaleY.toFixed(6)} ${translateX.toFixed(3)} ${translateY.toFixed(3)})`,
+    tag("image", {
+      href: tileDataUrl,
+      x: cellX + 4,
+      y: cellY + 4,
+      width: cellWidth - 8,
+      height: cellHeight - 8,
+      preserveAspectRatio: "none",
       "clip-path": `url(#${clipId})`,
       filter: bump ? "url(#photo-bump)" : undefined,
     }),
   ].join("");
 }
 
-function renderAtlas(sourceDataUrl, sourceSize, bump = false) {
-  const cells = tileSlots.map((slot, index) => renderCell(slot, index, sourceSize, bump)).join("\n");
+function renderAtlas(tileDataUrls, bump = false) {
+  const cells = tileDataUrls.map((tileDataUrl, index) => renderCell(tileDataUrl, index, bump)).join("\n");
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${cols * cellWidth}" height="${rows * cellHeight}" viewBox="0 0 ${cols * cellWidth} ${rows * cellHeight}">`,
     tag(
       "defs",
       {},
       [
-        tag("image", { id: "source-photo", href: sourceDataUrl, x: 0, y: 0, width: sourceSize.width, height: sourceSize.height, preserveAspectRatio: "none" }),
         tag(
           "filter",
           { id: "photo-bump", "color-interpolation-filters": "sRGB" },
@@ -215,10 +230,19 @@ function renderAtlas(sourceDataUrl, sourceSize, bump = false) {
 
 const sourceBuffer = await readFile(sourcePath);
 const sourceSize = imageSize(sourceBuffer);
-const sourceDataUrl = `data:${imageMime(sourcePath)};base64,${sourceBuffer.toString("base64")}`;
+const tempDir = await mkdtemp(resolve(tmpdir(), "longyan-photo-atlas-"));
 
-await mkdir(dirname(outputPath), { recursive: true });
-await writeFile(outputPath, renderAtlas(sourceDataUrl, sourceSize, false));
-await writeFile(bumpOutputPath, renderAtlas(sourceDataUrl, sourceSize, true));
-console.log(`wrote ${outputPath}`);
-console.log(`wrote ${bumpOutputPath}`);
+try {
+  const tileDataUrls = [];
+  for (const [index, slot] of tileSlots.entries()) {
+    tileDataUrls.push(await cropTileImage(slot, index, sourceSize, tempDir));
+  }
+
+  await mkdir(dirname(outputPath), { recursive: true });
+  await writeFile(outputPath, renderAtlas(tileDataUrls, false));
+  await writeFile(bumpOutputPath, renderAtlas(tileDataUrls, true));
+  console.log(`wrote ${outputPath}`);
+  console.log(`wrote ${bumpOutputPath}`);
+} finally {
+  await rm(tempDir, { recursive: true, force: true });
+}

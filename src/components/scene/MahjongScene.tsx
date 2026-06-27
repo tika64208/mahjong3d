@@ -85,6 +85,10 @@ const ScenePbrContext = createContext<ScenePbrAssets | undefined>(undefined);
 const SceneModelContext = createContext<SceneModelAssets | undefined>(undefined);
 const SceneSkinContext = createContext<MahjongSkin>(getMahjongSkin(DEFAULT_MAHJONG_SKIN_ID));
 
+function isRealTableSkinId(skinId: MahjongSkinId) {
+  return skinId === "real-blue" || skinId === "photo-reference";
+}
+
 function usePbrAssets() {
   const assets = useContext(ScenePbrContext);
   if (!assets) throw new Error("Scene PBR assets are not loaded.");
@@ -269,11 +273,11 @@ function TileSideLayers({ faceUp, isStanding, dimmed }: { faceUp: boolean; isSta
   const skin = useSceneSkin();
   const opacity = dimmed ? 0.58 : 1;
   const edgeOpacity = dimmed ? 0.42 : 0.7;
-  const layerLineOpacity = dimmed ? 0.42 : skin.id === "real-blue" ? 0.86 : 0.66;
-  const shadowLineOpacity = dimmed ? 0.18 : skin.id === "real-blue" ? 0.34 : 0.24;
-  const layerLineColor = skin.id === "real-blue" ? "#f1ead9" : skin.colors.tileFace;
-  const shadowLineColor = skin.id === "real-blue" ? "#427bb8" : skin.colors.tileEdge;
-  const showBackSideLayers = !faceUp || skin.id === "real-blue";
+  const layerLineOpacity = dimmed ? 0.42 : isRealTableSkinId(skin.id) ? 0.86 : 0.66;
+  const shadowLineOpacity = dimmed ? 0.18 : isRealTableSkinId(skin.id) ? 0.34 : 0.24;
+  const layerLineColor = isRealTableSkinId(skin.id) ? "#f1ead9" : skin.colors.tileFace;
+  const shadowLineColor = isRealTableSkinId(skin.id) ? "#427bb8" : skin.colors.tileEdge;
+  const showBackSideLayers = !faceUp || isRealTableSkinId(skin.id);
   const backSideOpacity = faceUp ? opacity * 0.42 : opacity;
   const backLineOpacityFactor = faceUp ? 0.5 : 1;
 
@@ -643,7 +647,7 @@ function TileContactShadow({
   const shadowDepth = (isStanding ? TILE_HEIGHT * 1.35 : TILE_DEPTH * 1.02) + lifted * 0.34;
   const baseOpacity = isStanding ? 0.18 : 0.2;
   const opacity = Math.max(0.06, (baseOpacity + (hovered ? 0.04 : 0) - lifted * 0.24) * (dimmed ? 0.62 : 1));
-  const color = skin.id === "real-blue" ? "#061a12" : "#020d09";
+  const color = isRealTableSkinId(skin.id) ? "#061a12" : "#020d09";
 
   return (
     <mesh position={[0, shadowY, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[shadowWidth, shadowDepth, 1]}>
@@ -655,8 +659,8 @@ function TileContactShadow({
 
 function TileFaceInsetRim({ dimmed }: { dimmed: boolean }) {
   const skin = useSceneSkin();
-  const highlightColor = skin.id === "real-blue" ? "#fffaf0" : "#fff3dc";
-  const shadowColor = skin.id === "real-blue" ? "#c6bea8" : "#b8a282";
+  const highlightColor = isRealTableSkinId(skin.id) ? "#fffaf0" : "#fff3dc";
+  const shadowColor = isRealTableSkinId(skin.id) ? "#c6bea8" : "#b8a282";
   const opacity = dimmed ? 0.2 : 0.32;
   const width = TILE_WIDTH * 0.84;
   const depth = TILE_DEPTH * 0.86;
@@ -678,10 +682,10 @@ function TileFaceInsetRim({ dimmed }: { dimmed: boolean }) {
 
 function TileFaceGlazeOverlay({ dimmed }: { dimmed: boolean }) {
   const skin = useSceneSkin();
-  const shineOpacity = dimmed ? 0.08 : skin.id === "real-blue" ? 0.18 : 0.14;
-  const scratchOpacity = dimmed ? 0.06 : skin.id === "real-blue" ? 0.14 : 0.1;
+  const shineOpacity = dimmed ? 0.08 : isRealTableSkinId(skin.id) ? 0.18 : 0.14;
+  const scratchOpacity = dimmed ? 0.06 : isRealTableSkinId(skin.id) ? 0.14 : 0.1;
   const shadowOpacity = dimmed ? 0.04 : 0.08;
-  const scratchColor = skin.id === "real-blue" ? "#cfc8b6" : "#d0bfa3";
+  const scratchColor = isRealTableSkinId(skin.id) ? "#cfc8b6" : "#d0bfa3";
 
   return (
     <group>
@@ -748,7 +752,7 @@ const TileMesh = memo(function TileMesh({
   const facePanelPosition: Vec3 = isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.003] : [0, TILE_HEIGHT / 2 + 0.003, 0];
   const faceTexturePosition: Vec3 = isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.007] : [0, TILE_HEIGHT / 2 + 0.007, 0];
   const faceRotation: [number, number, number] = isStanding ? [0, 0, 0] : [-Math.PI / 2, 0, 0];
-  const faceBumpScale = skin.id === "real-blue" ? 0.018 : 0.014;
+  const faceBumpScale = isRealTableSkinId(skin.id) ? 0.018 : 0.014;
 
   useFrame(({ clock }, delta) => {
     const positionEase = Math.min(1, delta * 9);
@@ -837,7 +841,7 @@ const TileMesh = memo(function TileMesh({
               bumpMap={bumpTexture}
               bumpScale={faceBumpScale}
               color="#fffaf0"
-              roughness={skin.id === "real-blue" ? 0.78 : 0.72}
+              roughness={isRealTableSkinId(skin.id) ? 0.78 : 0.72}
               metalness={0.015}
               transparent
               opacity={dimmed ? 0.78 : 1}
@@ -941,7 +945,7 @@ function offsetAlongLine(position: Vec3, direction: Vec3, distance: number): Vec
 
 function MeldGroupTray({ start, step, tileCount, scale = 1 }: { start: Vec3; step: Vec3; tileCount: number; scale?: number }) {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   const lastIndex = Math.max(0, tileCount - 1);
   const end = addVec(start, step, lastIndex);
   const center: Vec3 = [(start[0] + end[0]) / 2, 0.095, (start[2] + end[2]) / 2];
@@ -1113,7 +1117,7 @@ function DiscardZoneMat({
   rowStep: Vec3;
 }) {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   const center: Vec3 = [
     origin[0] + colStep[0] * ((DISCARD_GRID_COLUMNS - 1) / 2) + rowStep[0] * ((DISCARD_MAT_ROWS - 1) / 2),
     0.066,
@@ -1210,7 +1214,7 @@ function HandRack({ seat, start, step, tileCount, scale = 1 }: { seat: Seat; sta
   const stepLength = Math.hypot(step[0], step[2]);
   const length = Math.max(0.85, stepLength * lastIndex + TILE_WIDTH * scale + 0.24);
   const outward = HAND_RACK_OUTWARD[seat];
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   const baseArgs: [number, number, number] = isHorizontal ? [length, 0.07, 0.31] : [0.31, 0.07, length];
   const rearLipArgs: [number, number, number] = isHorizontal ? [length + 0.1, 0.1, 0.045] : [0.045, 0.1, length + 0.1];
   const frontLipArgs: [number, number, number] = isHorizontal ? [length + 0.02, 0.035, 0.032] : [0.032, 0.035, length + 0.02];
@@ -1265,7 +1269,7 @@ function HandRack({ seat, start, step, tileCount, scale = 1 }: { seat: Seat; sta
 
 function DrawnTileDock({ seat, position, occupied }: { seat: Seat; position: Vec3; occupied: boolean }) {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   const outward = HAND_RACK_OUTWARD[seat];
   const isHorizontal = seat === "east" || seat === "west";
   const lateral: Vec3 = isHorizontal ? [1, 0, 0] : [0, 0, 1];
@@ -1402,7 +1406,7 @@ function SeatWindPlaqueLight({ seat, plaqueSeat, dealer }: { seat: Seat; plaqueS
 
 function SeatWindPlaque({ seat, dealer }: { seat: Seat; dealer: Seat }) {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   const config = SEAT_WIND_PLAQUES[seat];
   const isDealer = dealer === seat;
   const baseColor = isRealTableSkin ? "#d6d2c4" : "#3d2414";
@@ -1608,7 +1612,7 @@ function ConsoleScrew({ position, rotationY }: { position: Vec3; rotationY: numb
 
 function DiceWellDetails() {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   return (
     <group>
       <mesh position={[0, 0.071, 0]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -1697,7 +1701,7 @@ function FeltGuideLine({
   accent?: boolean;
 }) {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   const color = accent ? (isRealTableSkin ? "#f3eee0" : "#f2cf69") : isRealTableSkin ? "#d7d8c5" : skin.colors.tableTrim;
 
   return (
@@ -1719,18 +1723,18 @@ function FeltGuideLine({
 
 function FeltGuideArc({ rotationZ = 0 }: { rotationZ?: number }) {
   const skin = useSceneSkin();
-  const color = skin.id === "real-blue" ? "#edf0dc" : skin.colors.tableTrim;
+  const color = isRealTableSkinId(skin.id) ? "#edf0dc" : skin.colors.tableTrim;
   return (
     <mesh position={[0, 0.052, 0]} rotation={[-Math.PI / 2, 0, rotationZ]}>
       <ringGeometry args={[1.52, 1.535, 96, 1, 0.15, 1.0]} />
-      <meshBasicMaterial color={color} transparent opacity={skin.id === "real-blue" ? 0.22 : 0.2} depthWrite={false} side={DoubleSide} />
+      <meshBasicMaterial color={color} transparent opacity={isRealTableSkinId(skin.id) ? 0.22 : 0.2} depthWrite={false} side={DoubleSide} />
     </mesh>
   );
 }
 
 function FeltWearLine({ position, size, rotationZ = 0, light = false }: { position: Vec3; size: [number, number]; rotationZ?: number; light?: boolean }) {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   const color = light ? (isRealTableSkin ? "#b9d7b1" : "#6fa88b") : isRealTableSkin ? "#063a28" : "#021a14";
 
   return (
@@ -1752,7 +1756,7 @@ function FeltWearLine({ position, size, rotationZ = 0, light = false }: { positi
 
 function FeltWearPatch({ position, scale, rotationZ = 0 }: { position: Vec3; scale: [number, number]; rotationZ?: number }) {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   return (
     <mesh position={position} rotation={[-Math.PI / 2, 0, rotationZ]} scale={[scale[0], scale[1], 1]}>
       <circleGeometry args={[0.5, 64]} />
@@ -1857,7 +1861,7 @@ function CameraControls() {
   const skin = useSceneSkin();
 
   useEffect(() => {
-    const isRealTableSkin = skin.id === "real-blue";
+    const isRealTableSkin = isRealTableSkinId(skin.id);
     const controls = new OrbitControlsImpl(camera, gl.domElement);
     camera.position.set(...(isRealTableSkin ? ([0.18, 4.45, 6.05] as Vec3) : ([0, 6.8, 7.3] as Vec3)));
     controls.enablePan = false;
@@ -1905,7 +1909,7 @@ function WallTray({ start, step, stackCount, isHorizontal }: { start: Vec3; step
   const skin = useSceneSkin();
   if (stackCount <= 0) return null;
 
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   const last = addVec(start, step, stackCount - 1);
   const center: Vec3 = [(start[0] + last[0]) / 2, 0.066, (start[2] + last[2]) / 2];
   const span = WALL_STACK_STEP * Math.max(0, stackCount - 1) + TILE_WIDTH * WALL_TILE_SCALE;
@@ -1981,7 +1985,7 @@ function WallTray({ start, step, stackCount, isHorizontal }: { start: Vec3; step
 
 function WallBreakMarker({ position, isHorizontal }: { position: Vec3; isHorizontal: boolean }) {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   const markerArgs: [number, number, number] = isHorizontal ? [0.05, 0.11, TILE_DEPTH * WALL_TILE_SCALE + 0.44] : [TILE_DEPTH * WALL_TILE_SCALE + 0.44, 0.11, 0.05];
   const highlightArgs: [number, number, number] = isHorizontal ? [0.018, 0.018, TILE_DEPTH * WALL_TILE_SCALE + 0.36] : [TILE_DEPTH * WALL_TILE_SCALE + 0.36, 0.018, 0.018];
 
@@ -2069,7 +2073,7 @@ function TexturedTable() {
         normalMap: pbr.wood.normalMap,
         roughnessMap: pbr.wood.roughnessMap,
         color: skin.colors.tableFrame,
-        roughness: skin.id === "real-blue" ? 0.64 : 0.48,
+        roughness: isRealTableSkinId(skin.id) ? 0.64 : 0.48,
         metalness: 0.03,
         normalScale: TABLE_WOOD_NORMAL_SCALE,
       }),
@@ -2096,7 +2100,7 @@ function TexturedTable() {
         roughness: skin.colors.tableTrimRoughness,
         metalness: skin.colors.tableTrimMetalness,
         transparent: true,
-        opacity: skin.id === "real-blue" ? 0.62 : 0.46,
+        opacity: isRealTableSkinId(skin.id) ? 0.62 : 0.46,
         depthWrite: false,
       }),
     }),
@@ -2145,7 +2149,7 @@ function TexturedTable() {
 function RoomEnvironment() {
   const pbr = usePbrAssets();
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   const floorColor = isRealTableSkin ? "#6b5544" : "#271811";
   const wallColor = isRealTableSkin ? "#1b2b24" : "#0f1712";
   const baseboardColor = isRealTableSkin ? "#b8b0a0" : "#5a341a";
@@ -2204,7 +2208,7 @@ function RoomEnvironment() {
 
 function TableSidePanel({ position, rotationY }: { position: Vec3; rotationY: number }) {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   const panelColor = isRealTableSkin ? "#d7d1be" : "#533017";
   const insetColor = isRealTableSkin ? "#202a2f" : "#160c06";
   const buttonColors = isRealTableSkin ? ["#e94d4d", "#f1f3df", "#77aee0"] : ["#b82020", "#f1d17a", "#1f6654"];
@@ -2263,7 +2267,7 @@ function TableSidePanel({ position, rotationY }: { position: Vec3; rotationY: nu
 
 function CornerServiceCap({ position }: { position: Vec3 }) {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   return (
     <group position={position}>
       <mesh castShadow receiveShadow>
@@ -2284,7 +2288,7 @@ function CornerServiceCap({ position }: { position: Vec3 }) {
 
 function RailCupHolder({ position }: { position: Vec3 }) {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   return (
     <group position={position}>
       <mesh castShadow receiveShadow>
@@ -2312,14 +2316,14 @@ function RailSeam({ position, size }: { position: Vec3; size: [number, number, n
   return (
     <mesh position={position} castShadow receiveShadow>
       <boxGeometry args={size} />
-      <meshStandardMaterial color={skin.id === "real-blue" ? "#9f9b8f" : "#2a170b"} roughness={0.7} metalness={0.02} transparent opacity={0.52} />
+      <meshStandardMaterial color={isRealTableSkinId(skin.id) ? "#9f9b8f" : "#2a170b"} roughness={0.7} metalness={0.02} transparent opacity={0.52} />
     </mesh>
   );
 }
 
 function OuterRailBevelStrip({ position, geometry, highlight = false }: { position: Vec3; geometry: BufferGeometry; highlight?: boolean }) {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   const color = highlight ? (isRealTableSkin ? "#f5f1df" : "#f0bd4e") : isRealTableSkin ? "#8f8b82" : "#2b170b";
 
   return (
@@ -2332,7 +2336,7 @@ function OuterRailBevelStrip({ position, geometry, highlight = false }: { positi
 
 function PlayerArmRestPanel({ position, rotationY }: { position: Vec3; rotationY: number }) {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   const panelColor = isRealTableSkin ? "#ded8c7" : "#5a3219";
   const panelHighlight = isRealTableSkin ? "#fff8e8" : "#d8a942";
   const recessColor = isRealTableSkin ? "#70756f" : "#1b0e07";
@@ -2383,7 +2387,7 @@ function RealTableOuterRimDetails() {
 
 function InnerRailCushions() {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   const cushionColor = isRealTableSkin ? "#373a35" : "#25150c";
   const outerTrimColor = isRealTableSkin ? "#b7b2a5" : "#a97924";
   const highlightColor = isRealTableSkin ? "#f4f0df" : "#f1d17a";
@@ -2442,7 +2446,7 @@ function RailGrooveLine({
   highlight?: boolean;
 }) {
   const skin = useSceneSkin();
-  const isRealTableSkin = skin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(skin.id);
   const color = highlight ? (isRealTableSkin ? "#f1eedf" : "#d7a63a") : isRealTableSkin ? "#8e8a80" : "#25150c";
   return (
     <mesh position={position} rotation={[-Math.PI / 2, 0, rotationZ]}>
@@ -2665,7 +2669,7 @@ export function MahjongScene({
   onClearTileSelection?: () => void;
 }) {
   const sceneSkin = getMahjongSkin(skinId);
-  const isRealTableSkin = sceneSkin.id === "real-blue";
+  const isRealTableSkin = isRealTableSkinId(sceneSkin.id);
 
   return (
     <Canvas

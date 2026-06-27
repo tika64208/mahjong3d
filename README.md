@@ -111,7 +111,7 @@ The current implementation supports:
 - Rounded 3D Mahjong tile bodies with ivory side faces, separate face panels, subtle inset face-rim highlights, bump-driven ink grooves, and light glaze / scratch overlays on visible faces
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
 - Main-player drawn tile now has a separate right-side rack dock / empty slot, matching the real-table habit of keeping the just-drawn tile apart from the main hand
-- Hidden tiles, walls, and real-blue face-up tile sides include colored back-wrap bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
+- Hidden tiles, walls, and real-table face-up tile sides include colored back-wrap bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
 - Soft per-tile contact shadows under hands, discards, melds, and wall tiles so pieces feel seated on the table
 - Public melds and concealed Kongs render as physical 3-/4-tile groups with small gaps and low table-matched trays instead of one continuous mechanical row
 - Stable micro-offsets and tiny yaw variation for discarded tiles so the river reads hand-placed rather than mechanically perfect
@@ -133,6 +133,7 @@ The current implementation supports:
 - Lower table-side default camera for the real-table skin, with tighter orbit limits so the first view feels closer to sitting at a Mahjong table
 - `照片牌面` is now the default skin, so opening the app without URL parameters starts with the image-cropped real-tile face atlas
 - Mahjong skin manager with selectable texture collections, currently including `照片牌面`, `翡翠金边`, and a real-table-inspired `蓝背实战` set
+- `照片牌面` now inherits the same real-table camera, lighting, table hardware, blue-backed tile side layers, and material tuning as `蓝背实战`
 - `蓝背实战` skin now swaps the whole table look: dedicated real-table face atlas, light automatic-table frame, silver-gray trim, brighter room lighting, green felt, molded blue-plastic tile backs, and a central automatic Mahjong console
 
 Full Longyan scoring and some rule-preset edge cases are still in progress.
@@ -323,7 +324,7 @@ npm run assets:photo-faces
 npm run assets:glb
 ```
 
-`npm run assets:photo-faces` reads `src/assets/source/photo-tile-reference.png` by default and regenerates the `照片牌面` color and bump atlases. Pass another image path as the first argument to recrop a replacement reference sheet.
+`npm run assets:photo-faces` reads `src/assets/source/photo-tile-reference.jpeg` by default and regenerates the `照片牌面` color and bump atlases. The crop script uses equal-size 9-by-4 source blocks calibrated from the tile corner intersections visible in the reference sheet, then maps repeated source tiles to the clearest representative face for each Mahjong label. Pass another image path as the first argument to recrop a replacement reference sheet.
 
 The static build is emitted to `dist/`.
 
@@ -454,7 +455,7 @@ Completed:
 - Rounded 3D Mahjong tile bodies with ivory side faces, separate face panels, subtle inset face-rim highlights, bump-driven ink grooves, and light glaze / scratch overlays on visible faces
 - Main-player hand now stands upright on a physical rack, and all four private-hand areas sit in table-matched hand rails with per-tile slot grooves
 - Main-player drawn tile now has a separate right-side rack dock / empty slot, matching the real-table habit of keeping the just-drawn tile apart from the main hand
-- Hidden tiles, walls, and real-blue face-up tile sides include colored back-wrap bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
+- Hidden tiles, walls, and real-table face-up tile sides include colored back-wrap bands plus ivory/blue side layer seams, so blue-backed sets read as layered physical Mahjong tiles
 - Soft per-tile contact shadows under hands, discards, melds, and wall tiles so pieces feel seated on the table
 - Public melds and concealed Kongs render as physical 3-/4-tile groups with small gaps and low table-matched trays instead of one continuous mechanical row
 - Stable micro-offsets and tiny yaw variation for discarded tiles so the river reads hand-placed rather than mechanically perfect
@@ -473,7 +474,7 @@ Completed:
 - Central automatic-table control disk with raised buttons, rounded 3D dice pips, dealer wind-position lights, transparent dice well cover, blue LED glow, and screw heads
 - Four edge-mounted wind-position plaques with lit wind pips and a raised dealer badge, so seat wind and dealer state read as physical table hardware
 - Selectable Mahjong skin sets for switching tile-face atlas, tile-face bump atlas, table felt, tile-back texture, and tile material colors from the HUD
-- Photo-cropped `照片牌面` skin generated from `src/assets/source/photo-tile-reference.png`, with self-contained color and bump SVG atlases for static hosting
+- Photo-cropped `照片牌面` skin generated from `src/assets/source/photo-tile-reference.jpeg`, with self-contained color and bump SVG atlases for static hosting
 - Real-table skin package with a dedicated real-table face atlas, light machine-table frame textures, silver trim textures, molded blue-plastic tile-back base / normal / roughness maps, brighter lighting, and a central control/dice console
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table
 - Visible room floor, table pedestal shadow, side walls, baseboards, and warm background light so the table feels placed in a room

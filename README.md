@@ -124,6 +124,7 @@ The current implementation supports:
 - Recessed rail cup holders / small storage wells on the table frame corners
 - Central automatic-table control disk with raised buttons, rounded 3D dice pips, dealer wind-position lights, transparent dice well cover, blue LED glow, and screw heads
 - Lower table-side default camera for the real-table skin, with tighter orbit limits so the first view feels closer to sitting at a Mahjong table
+- `蓝背实战` is now the default skin, so opening the app without URL parameters starts in the most realistic table style
 - Mahjong skin manager with selectable texture collections, currently including `翡翠金边` and a real-table-inspired `蓝背实战` set
 - `蓝背实战` skin now swaps the whole table look: dedicated real-table face atlas, light automatic-table frame, silver-gray trim, brighter room lighting, green felt, molded blue-plastic tile backs, and a central automatic Mahjong console
 
@@ -295,10 +296,10 @@ To open a deterministic wall-draw settlement demo:
 http://localhost:5173/?scenario=wall-draw
 ```
 
-The right-side HUD also includes a `麻将皮肤` selector. The selected skin is stored in the URL so visual references can be shared with a scenario:
+The right-side HUD also includes a `麻将皮肤` selector. `蓝背实战` is the default, so no `skin` parameter is needed for the realistic table. The selected skin is stored in the URL when using an alternate visual reference:
 
 ```text
-http://localhost:5173/?scenario=east-self-hu&skin=real-blue
+http://localhost:5173/?scenario=east-self-hu&skin=jade-gold
 ```
 
 ## Build
@@ -459,6 +460,7 @@ Completed:
 - Real-table skin package with a dedicated real-table face atlas, light machine-table frame textures, silver trim textures, molded blue-plastic tile-back base / normal / roughness maps, brighter lighting, and a central control/dice console
 - ACES tone mapping and PCF soft-shadow tuning for the 3D table
 - Lower real-table default camera and constrained orbit range for a more table-side first view
+- Real-table `蓝背实战` skin is now the default first-open experience
 - Debug reveal toggle for robot private hands and concealed Kongs
 - README
 - Screenshot

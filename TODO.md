@@ -122,6 +122,7 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The real-table skin now includes molded blue-plastic tile-back base / normal / roughness maps with grain, inset borders, scuffs, and diagonal sheen.
 - The 3D renderer now uses ACES tone mapping, PCF soft shadows, and tuned table lights.
 - The real-table skin now opens from a lower table-side camera with constrained orbit limits, closer to a seated-player tabletop view.
+- The app now defaults to the real-table `蓝背实战` skin, so a bare playable URL opens with the most realistic table style.
 - The in-HUD scenario switcher includes a deterministic Peng flow demo.
 - The in-HUD scenario switcher includes a deterministic open-Kong scoring demo.
 - The in-HUD scenario switcher includes a deterministic seven-pairs Hu settlement demo.

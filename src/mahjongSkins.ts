@@ -56,12 +56,12 @@ export const mahjongSkins = [
 export type MahjongSkin = (typeof mahjongSkins)[number];
 export type MahjongSkinId = MahjongSkin["id"];
 
-export const DEFAULT_MAHJONG_SKIN_ID: MahjongSkinId = "jade-gold";
+export const DEFAULT_MAHJONG_SKIN_ID: MahjongSkinId = "real-blue";
 
 export function isMahjongSkinId(value: string | null | undefined): value is MahjongSkinId {
   return mahjongSkins.some((skin) => skin.id === value);
 }
 
 export function getMahjongSkin(id: MahjongSkinId): MahjongSkin {
-  return mahjongSkins.find((skin) => skin.id === id) ?? mahjongSkins[0];
+  return mahjongSkins.find((skin) => skin.id === id) ?? mahjongSkins.find((skin) => skin.id === DEFAULT_MAHJONG_SKIN_ID) ?? mahjongSkins[0];
 }

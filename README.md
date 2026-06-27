@@ -120,6 +120,7 @@ The current implementation supports:
 - Shallow table-matched discard mats under each player's river, with low rails and subtle internal slot grooves around the 6-by-3 discard grid
 - Automatic-table hardware details: side control panels with display windows, status lights, screw heads, button recesses, corner service caps, molded rail grooves, and rail seam marks
 - Raised inner rubber rail / cushion ring around the felt so the table edge reads like a real automatic Mahjong table
+- Real-table outer rim details with molded bevel strips, player arm-rest panels, dark recessed hand slots, and screw heads
 - Recessed rail cup holders / small storage wells on the table frame corners
 - Central automatic-table control disk with raised buttons, rounded 3D dice pips, dealer wind-position lights, transparent dice well cover, blue LED glow, and screw heads
 - Lower table-side default camera for the real-table skin, with tighter orbit limits so the first view feels closer to sitting at a Mahjong table
@@ -451,6 +452,7 @@ Completed:
 - Shallow table-matched discard mats under each player's river, with low rails and subtle internal slot grooves around the 6-by-3 discard grid
 - Automatic-table hardware details: side control panels with display windows, status lights, screw heads, button recesses, corner service caps, molded rail grooves, and rail seam marks
 - Raised inner rubber rail / cushion ring around the felt so the table edge reads like a real automatic Mahjong table
+- Real-table outer rim bevel strips and player arm-rest panels with recessed hand slots and screw heads
 - Recessed rail cup holders / small storage wells on the table frame corners
 - Central automatic-table control disk with raised buttons, rounded 3D dice pips, dealer wind-position lights, transparent dice well cover, blue LED glow, and screw heads
 - Selectable Mahjong skin sets for switching tile-face atlas, table felt, tile-back texture, and tile material colors from the HUD

@@ -9,6 +9,7 @@ import {
   SRGBColorSpace,
   Vector2,
   Vector3,
+  type BufferGeometry,
   type Group,
   type Mesh,
   type MeshBasicMaterial,
@@ -122,6 +123,9 @@ const TABLE_DICE_SIZE = 0.13;
 const TABLE_DICE_GEOMETRY = new RoundedBoxGeometry(TABLE_DICE_SIZE, TABLE_DICE_SIZE, TABLE_DICE_SIZE, 4, 0.018);
 const INNER_RAIL_LONG_GEOMETRY = new RoundedBoxGeometry(8.42, 0.07, 0.2, 4, 0.035);
 const INNER_RAIL_SHORT_GEOMETRY = new RoundedBoxGeometry(0.2, 0.07, 6.16, 4, 0.035);
+const OUTER_RAIL_LONG_BEVEL_GEOMETRY = new RoundedBoxGeometry(8.92, 0.044, 0.07, 4, 0.024);
+const OUTER_RAIL_SHORT_BEVEL_GEOMETRY = new RoundedBoxGeometry(0.07, 0.044, 6.62, 4, 0.024);
+const PLAYER_ARM_REST_GEOMETRY = new RoundedBoxGeometry(2.12, 0.038, 0.36, 5, 0.085);
 const CENTER_SEAT_LIGHTS: Record<Seat, { position: Vec3; rotationZ: number }> = {
   east: { position: [0, 0.096, 0.34], rotationZ: 0 },
   south: { position: [0.34, 0.096, 0], rotationZ: Math.PI / 2 },
@@ -1925,6 +1929,70 @@ function RailSeam({ position, size }: { position: Vec3; size: [number, number, n
   );
 }
 
+function OuterRailBevelStrip({ position, geometry, highlight = false }: { position: Vec3; geometry: BufferGeometry; highlight?: boolean }) {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  const color = highlight ? (isRealTableSkin ? "#f5f1df" : "#f0bd4e") : isRealTableSkin ? "#8f8b82" : "#2b170b";
+
+  return (
+    <mesh position={position} castShadow receiveShadow>
+      <primitive object={geometry} attach="geometry" />
+      <meshStandardMaterial color={color} roughness={isRealTableSkin ? 0.5 : 0.36} metalness={isRealTableSkin ? 0.08 : 0.28} transparent opacity={highlight ? 0.48 : 0.55} />
+    </mesh>
+  );
+}
+
+function PlayerArmRestPanel({ position, rotationY }: { position: Vec3; rotationY: number }) {
+  const skin = useSceneSkin();
+  const isRealTableSkin = skin.id === "real-blue";
+  const panelColor = isRealTableSkin ? "#ded8c7" : "#5a3219";
+  const panelHighlight = isRealTableSkin ? "#fff8e8" : "#d8a942";
+  const recessColor = isRealTableSkin ? "#70756f" : "#1b0e07";
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh castShadow receiveShadow>
+        <primitive object={PLAYER_ARM_REST_GEOMETRY} attach="geometry" />
+        <meshStandardMaterial color={panelColor} roughness={isRealTableSkin ? 0.62 : 0.42} metalness={isRealTableSkin ? 0.04 : 0.12} />
+      </mesh>
+      <mesh position={[0, 0.024, -0.018]} castShadow receiveShadow>
+        <boxGeometry args={[1.42, 0.01, 0.06]} />
+        <meshStandardMaterial color={recessColor} roughness={0.76} metalness={0.03} transparent opacity={isRealTableSkin ? 0.42 : 0.62} />
+      </mesh>
+      <mesh position={[0, 0.031, 0.13]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[1.82, 0.016]} />
+        <meshBasicMaterial color={panelHighlight} transparent opacity={isRealTableSkin ? 0.4 : 0.28} depthWrite={false} />
+      </mesh>
+      <mesh position={[0, 0.032, -0.132]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[1.68, 0.012]} />
+        <meshBasicMaterial color={isRealTableSkin ? "#9f9b90" : "#25150c"} transparent opacity={isRealTableSkin ? 0.34 : 0.42} depthWrite={false} />
+      </mesh>
+      {[-0.86, 0.86].map((x) => (
+        <ConsoleScrew key={x} position={[x, 0.034, 0.12]} rotationY={x * 1.2} />
+      ))}
+    </group>
+  );
+}
+
+function RealTableOuterRimDetails() {
+  return (
+    <group>
+      <OuterRailBevelStrip position={[0, 0.394, 4.13]} geometry={OUTER_RAIL_LONG_BEVEL_GEOMETRY} highlight />
+      <OuterRailBevelStrip position={[0, 0.394, -4.13]} geometry={OUTER_RAIL_LONG_BEVEL_GEOMETRY} highlight />
+      <OuterRailBevelStrip position={[5.08, 0.394, 0]} geometry={OUTER_RAIL_SHORT_BEVEL_GEOMETRY} highlight />
+      <OuterRailBevelStrip position={[-5.08, 0.394, 0]} geometry={OUTER_RAIL_SHORT_BEVEL_GEOMETRY} highlight />
+      <OuterRailBevelStrip position={[0, 0.342, 3.48]} geometry={OUTER_RAIL_LONG_BEVEL_GEOMETRY} />
+      <OuterRailBevelStrip position={[0, 0.342, -3.48]} geometry={OUTER_RAIL_LONG_BEVEL_GEOMETRY} />
+      <OuterRailBevelStrip position={[4.44, 0.342, 0]} geometry={OUTER_RAIL_SHORT_BEVEL_GEOMETRY} />
+      <OuterRailBevelStrip position={[-4.44, 0.342, 0]} geometry={OUTER_RAIL_SHORT_BEVEL_GEOMETRY} />
+      <PlayerArmRestPanel position={[0, 0.396, 4.0]} rotationY={0} />
+      <PlayerArmRestPanel position={[0, 0.396, -4.0]} rotationY={Math.PI} />
+      <PlayerArmRestPanel position={[4.94, 0.396, 0]} rotationY={Math.PI / 2} />
+      <PlayerArmRestPanel position={[-4.94, 0.396, 0]} rotationY={-Math.PI / 2} />
+    </group>
+  );
+}
+
 function InnerRailCushions() {
   const skin = useSceneSkin();
   const isRealTableSkin = skin.id === "real-blue";
@@ -2048,6 +2116,7 @@ function TableHardwareDetails() {
   return (
     <group>
       <RailMoldedGrooves />
+      <RealTableOuterRimDetails />
       <InnerRailCushions />
       <TableSidePanel position={[0, 0.336, 3.77]} rotationY={0} />
       <TableSidePanel position={[0, 0.336, -3.77]} rotationY={Math.PI} />

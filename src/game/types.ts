@@ -99,6 +99,11 @@ export type LastDraw = {
   kongType?: KongDrawType;
 };
 
+export type GoldReveal = {
+  tile: Tile;
+  wallIndex: number;
+};
+
 export type GameAction =
   | { type: "startRound" }
   | { type: "replaceFlower"; seat: Seat }
@@ -144,6 +149,8 @@ export type GameState = {
   phase: GamePhase;
   wall: Tile[];
   reservedTiles: Tile[];
+  wallHeadIndex: number;
+  wallTailIndex: number;
   lastDiscard?: {
     tile: Tile;
     fromSeat: Seat;
@@ -154,6 +161,7 @@ export type GameState = {
   youJin?: YouJinState;
   pendingDraw?: PendingDraw;
   lastDraw?: LastDraw;
+  goldReveal?: GoldReveal;
   goldIndicator?: Tile;
   goldTile?: Tile;
   winner?: Seat;

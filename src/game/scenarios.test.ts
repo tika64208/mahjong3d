@@ -176,14 +176,15 @@ describe("deterministic demo scenarios", () => {
     expect(afterKong.logs[0].text).toContain("补杠 五万");
   });
 
-  it("creates an East three-gold scenario with a legal Hu choice", () => {
+  it("creates an East three-gold scenario without a standalone Hu choice", () => {
     const state = createEastThreeGoldDemoGame();
     const labels = getLegalActions(state).map((action) => action.label);
 
     expect(state.phase).toBe("dealerDiscard");
     expect(state.currentSeat).toBe("east");
     expect(state.goldTile?.honor).toBe("red");
-    expect(labels).toContain("胡");
+    expect(labels).not.toContain("胡");
+    expect(labels).toContain("出牌");
   });
 
   it("creates an East You Jin scenario with a legal You Jin choice", () => {
@@ -306,17 +307,17 @@ describe("deterministic demo scenarios", () => {
     expect(afterReveal.logs.some((entry) => entry.text.includes("翻金为 红中"))).toBe(true);
   });
 
-  it("creates an East rob-kong scenario with a legal Hu choice", () => {
+  it("creates an East rob-kong scenario without a legal Hu choice", () => {
     const state = createEastRobKongDemoGame();
     const labels = getLegalActions(state).map((action) => action.label);
 
     expect(state.phase).toBe("discardResponse");
     expect(state.currentSeat).toBe("east");
     expect(state.pendingAddedKong?.seat).toBe("south");
-    expect(labels).toEqual(["胡", "过"]);
+    expect(labels).toEqual(["过"]);
   });
 
-  it("creates an East Qiang Jin scenario with a legal Hu choice", () => {
+  it("creates an East Qiang Jin scenario without a legal Hu choice", () => {
     const state = createEastQiangJinDemoGame();
     const labels = getLegalActions(state).map((action) => action.label);
 
@@ -324,7 +325,7 @@ describe("deterministic demo scenarios", () => {
     expect(state.currentSeat).toBe("east");
     expect(state.pendingSpecialWins).toEqual([{ seat: "east", winType: "qiangJin" }]);
     expect(state.goldTile?.honor).toBe("red");
-    expect(labels).toEqual(["胡", "过"]);
+    expect(labels).toEqual(["过"]);
   });
 
   it("creates a wall-draw settlement scenario with a next-round choice", () => {

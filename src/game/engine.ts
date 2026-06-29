@@ -7,7 +7,6 @@ import type {
   LegalAction,
   Meld,
   PendingResponse,
-  PendingSpecialWin,
   PlayerState,
   ResponseActionType,
   RoundSettlement,
@@ -18,9 +17,9 @@ import type {
   WinType,
   YouJinLevel,
 } from "./types";
-import { createLongyanDeck, isFlower, nextSeat, sameTileType, SEAT_ORDER, sortTiles, tileLabel } from "./tiles";
+import { createLongyanDeck, isFlower, isWhiteReplacementForGold, nextSeat, sameTileType, SEAT_ORDER, sortTiles, tileLabel } from "./tiles";
 import { buildWinDeltas, getLongyanWinBasePoints } from "./scoring";
-import { analyzeWin, canWin, canWinWithGoldPair, hasThreeGold } from "./win";
+import { analyzeWin, canWin, canWinWithGoldPair } from "./win";
 
 const STARTING_SCORES: Record<Seat, number> = {
   east: 120,
@@ -36,11 +35,14 @@ const PLAYER_NAMES: Record<Seat, string> = {
   north: "机器人 C",
 };
 
+const WALL_TOTAL_TILES = 144;
+
 type NewRoundOptions = {
   dealer?: Seat;
   round?: number;
   scores?: Record<Seat, number>;
   seed?: number;
+  wallOffset?: number;
 };
 
 function seededRandom(seed: number) {
@@ -60,6 +62,13 @@ function shuffle<T>(items: T[], seed: number): T[] {
     [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
   }
   return result;
+}
+
+function rotateWall(wall: Tile[], offset = 0): Tile[] {
+  if (wall.length === 0) return wall;
+  const normalizedOffset = ((Math.trunc(offset) % wall.length) + wall.length) % wall.length;
+  if (normalizedOffset === 0) return wall;
+  return [...wall.slice(normalizedOffset), ...wall.slice(0, normalizedOffset)];
 }
 
 function createPlayers(hosted: Record<Seat, boolean>, scores: Record<Seat, number> = STARTING_SCORES): Record<Seat, PlayerState> {
@@ -101,8 +110,16 @@ function updatePlayer(state: GameState, seat: Seat, updater: (player: PlayerStat
 }
 
 function drawFromWall(state: GameState): [GameState, Tile | undefined] {
+  if (state.wall.length === 0) return [state, undefined];
   const [tile, ...wall] = state.wall;
-  return [{ ...state, wall }, tile];
+  return [{ ...state, wall, wallHeadIndex: Math.min(state.wallHeadIndex + 1, WALL_TOTAL_TILES) }, tile];
+}
+
+function drawFromWallTail(state: GameState): [GameState, Tile | undefined, number | undefined] {
+  if (state.wall.length === 0) return [state, undefined, undefined];
+  const tile = state.wall[state.wall.length - 1];
+  const wall = state.wall.slice(0, -1);
+  return [{ ...state, wall }, tile, state.wallTailIndex];
 }
 
 function removeTile(tiles: Tile[], tileId: string): [Tile[], Tile | undefined] {
@@ -115,6 +132,11 @@ function removeTile(tiles: Tile[], tileId: string): [Tile[], Tile | undefined] {
 
 function normalizeHand(player: PlayerState): PlayerState {
   return { ...player, hand: sortTiles(player.hand) };
+}
+
+function mergeDrawnTileIntoHand(player: PlayerState): PlayerState {
+  if (!player.drawnTile) return normalizeHand(player);
+  return normalizeHand({ ...player, hand: [...player.hand, player.drawnTile], drawnTile: undefined });
 }
 
 function seatHasFlower(player: PlayerState): boolean {
@@ -136,7 +158,13 @@ function flowerKongLabel(set: FlowerKongSet): string {
 }
 
 function nextSeatWithFlower(state: GameState): Seat | undefined {
-  return SEAT_ORDER.find((seat) => seatHasFlower(state.players[seat]));
+  const order = state.phase === "openingFlowerReplacement" ? turnOrderFrom(state.dealer) : SEAT_ORDER;
+  return order.find((seat) => seatHasFlower(state.players[seat]));
+}
+
+function turnOrderFrom(seat: Seat): Seat[] {
+  const startIndex = SEAT_ORDER.indexOf(seat);
+  return Array.from({ length: SEAT_ORDER.length }, (_, offset) => SEAT_ORDER[(startIndex + offset) % SEAT_ORDER.length]);
 }
 
 function createInitialState(hosted: Record<Seat, boolean>, options: NewRoundOptions = {}): GameState {
@@ -144,13 +172,16 @@ function createInitialState(hosted: Record<Seat, boolean>, options: NewRoundOpti
 }
 
 function createInitialStateFromWall(hosted: Record<Seat, boolean>, wall: Tile[], options: NewRoundOptions = {}): GameState {
+  const rotatedWall = rotateWall(wall, options.wallOffset);
   return {
     round: options.round ?? 1,
     dealer: options.dealer ?? "east",
     currentSeat: options.dealer ?? "east",
     phase: "setup",
-    wall,
+    wall: rotatedWall,
     reservedTiles: [],
+    wallHeadIndex: 0,
+    wallTailIndex: Math.max(0, rotatedWall.length - 1),
     pendingResponses: [],
     players: createPlayers(hosted, options.scores),
     logs: [],
@@ -160,14 +191,23 @@ function createInitialStateFromWall(hosted: Record<Seat, boolean>, wall: Tile[],
 
 function dealTiles(state: GameState): GameState {
   let next = state;
-  for (let drawIndex = 0; drawIndex < 13; drawIndex += 1) {
-    for (const seat of SEAT_ORDER) {
-      const [drawnState, tile] = drawFromWall(next);
-      next = drawnState;
-      if (tile) {
-        next = updatePlayer(next, seat, (player) => normalizeHand({ ...player, hand: [...player.hand, tile] }));
-      }
+  const dealOrder = turnOrderFrom(state.dealer);
+  const drawToHand = (seat: Seat) => {
+    const [drawnState, tile] = drawFromWall(next);
+    next = drawnState;
+    if (tile) {
+      next = updatePlayer(next, seat, (player) => normalizeHand({ ...player, hand: [...player.hand, tile] }));
     }
+  };
+
+  for (let batch = 0; batch < 3; batch += 1) {
+    for (const seat of dealOrder) {
+      for (let count = 0; count < 4; count += 1) drawToHand(seat);
+    }
+  }
+
+  for (const seat of dealOrder) {
+    drawToHand(seat);
   }
 
   const [drawnState, dealerTile] = drawFromWall(next);
@@ -177,7 +217,7 @@ function dealTiles(state: GameState): GameState {
   }
 
   next = { ...next, phase: "openingFlowerReplacement", currentSeat: next.dealer };
-  return log(next, "系统：洗牌发牌完成，庄家 14 张，闲家 13 张。");
+  return log(next, `系统：从牌头按${seatLabelForLog(next.dealer)}起抓牌，三轮每家各抓 4 张，再各抓 1 张，庄家补抓 1 张。`);
 }
 
 function replaceOneFlower(state: GameState, seat: Seat): GameState {
@@ -223,25 +263,40 @@ function replaceOneFlower(state: GameState, seat: Seat): GameState {
 function revealGold(state: GameState): GameState {
   let next = state;
   let indicator: Tile | undefined;
+  let revealWallIndex: number | undefined;
 
   while (!indicator && next.wall.length > 0) {
-    const [drawnState, tile] = drawFromWall(next);
+    const [drawnState, tile, wallIndex] = drawFromWallTail(next);
     next = drawnState;
     if (!tile) break;
     if (isFlower(tile)) {
+      next = { ...next, wallTailIndex: Math.max(next.wallHeadIndex, next.wallTailIndex - 1) };
       next = updatePlayer(next, next.dealer, (player) => ({ ...player, flowers: [...player.flowers, tile] }));
-      next = log(next, `系统：翻到花牌 ${tileLabel(tile)}，归庄家后重新翻金。`);
+      next = log(next, `系统：墙尾翻到花牌 ${tileLabel(tile)}，归庄家后继续从墙尾翻金。`);
       next = applyNewFlowerKongScores(next, next.dealer);
     } else {
       indicator = tile;
+      revealWallIndex = wallIndex;
+      next = {
+        ...next,
+        reservedTiles: [...next.reservedTiles, tile],
+        wallTailIndex: wallIndex ?? next.wallTailIndex,
+      };
     }
   }
 
   const currentSeat = next.dealer;
   const phase = "dealerDiscard";
-  next = { ...next, goldIndicator: indicator, goldTile: indicator, phase, currentSeat };
-  const logged = log(next, indicator ? `系统：翻金为 ${tileLabel(indicator)}。` : "系统：牌墙为空，无法翻金。");
-  return collectOpeningSpecialWins(logged);
+  next = {
+    ...next,
+    goldReveal: indicator && revealWallIndex !== undefined ? { tile: indicator, wallIndex: revealWallIndex } : undefined,
+    goldIndicator: indicator,
+    goldTile: indicator,
+    phase,
+    currentSeat,
+  };
+  const logged = log(next, indicator ? `系统：墙尾翻金为 ${tileLabel(indicator)}，作为金牌固定不再抓取。` : "系统：牌墙为空，无法翻金。");
+  return logged;
 }
 
 function drawTileForSeat(state: GameState, seat: Seat): GameState {
@@ -251,7 +306,7 @@ function drawTileForSeat(state: GameState, seat: Seat): GameState {
     return settleDraw(next);
   }
 
-  next = updatePlayer(next, seat, (player) => ({ ...player, drawnTile: tile }));
+  next = updatePlayer(next, seat, (player) => ({ ...mergeDrawnTileIntoHand(player), drawnTile: tile }));
   const drawSource = state.pendingDraw?.seat === seat ? state.pendingDraw : undefined;
   next = {
     ...next,
@@ -280,7 +335,7 @@ function discardTile(state: GameState, seat: Seat, tileId: string): GameState {
   } else {
     const [hand, tile] = removeTile(player.hand, tileId);
     discarded = tile;
-    if (tile) nextPlayer = normalizeHand({ ...player, hand });
+    if (tile) nextPlayer = mergeDrawnTileIntoHand({ ...player, hand });
   }
 
   if (!discarded) return log(state, `${seatLabelForLog(seat)}：出牌失败，未找到牌。`);
@@ -307,16 +362,36 @@ function seatLabelForLog(seat: Seat): string {
   return { east: "东家", south: "南家", west: "西家", north: "北家" }[seat];
 }
 
-export function createGame(hosted: Record<Seat, boolean>, seed?: number): GameState {
-  return dealTiles(createInitialState(hosted, { seed }));
+export function createReadyGame(hosted: Record<Seat, boolean>, options: NewRoundOptions = {}): GameState {
+  return createInitialState(hosted, options);
+}
+
+export function createGame(hosted: Record<Seat, boolean>, seedOrOptions?: number | NewRoundOptions): GameState {
+  const options = typeof seedOrOptions === "number" ? { seed: seedOrOptions } : (seedOrOptions ?? {});
+  return dealTiles(createInitialState(hosted, options));
 }
 
 export function createGameFromWall(hosted: Record<Seat, boolean>, wall: Tile[], options?: NewRoundOptions): GameState {
   return dealTiles(createInitialStateFromWall(hosted, wall, options));
 }
 
+export function createNextReadyRound(state: GameState): GameState {
+  const nextDealer = state.settlement?.nextDealer ?? state.dealer;
+  const next = createInitialState(hostedMapFromState(state), {
+    dealer: nextDealer,
+    round: state.round + 1,
+    scores: scoreMapFromState(state),
+    seed: state.step + 20260715,
+  });
+  return log(next, `系统：第 ${next.round} 局开始，${seatLabelForLog(nextDealer)}坐庄。`);
+}
+
 export function setHosted(state: GameState, seat: Seat, hosted: boolean): GameState {
   return updatePlayer(state, seat, (player) => ({ ...player, hosted }));
+}
+
+function setHostedMap(state: GameState, hosted: Record<Seat, boolean>): GameState {
+  return SEAT_ORDER.reduce((next, seat) => setHosted(next, seat, hosted[seat]), state);
 }
 
 export function getLegalActions(state: GameState): LegalAction[] {
@@ -337,16 +412,14 @@ export function getLegalActions(state: GameState): LegalAction[] {
     const specialWin = state.pendingSpecialWins?.[0];
     if (specialWin) {
       if (specialWin.seat !== seat) return [];
-      return [
-        { type: "hu" as const, seat, label: "胡" },
-        { type: "pass" as const, seat, label: "过" },
-      ];
+      return [{ type: "pass" as const, seat, label: "过" }];
     }
 
     const response = state.pendingResponses[0];
     if (!response || response.seat !== seat) return [];
+    const allowedResponseActions = response.actions.filter((action) => action !== "hu");
     return [
-      ...response.actions.map((action) => responseActionToLegalAction(action, seat)),
+      ...allowedResponseActions.map((action) => responseActionToLegalAction(action, seat)),
       { type: "pass" as const, seat, label: "过" },
     ];
   }
@@ -356,7 +429,6 @@ export function getLegalActions(state: GameState): LegalAction[] {
     const actions: LegalAction[] = [];
     const canSelfHu =
       canClaimYouJinHu(state, seat) ||
-      hasThreeGold(concealedTiles(player), state.goldTile) ||
       (!blocksOtherSelfHuByYouJin(state, seat) && canWin(concealedTiles(player), player.melds, state.goldTile));
     if (canSelfHu) {
       actions.push({ type: "hu", seat, label: "胡" });
@@ -417,6 +489,20 @@ export function advanceMandatory(state: GameState): GameState {
   if (state.phase === "goldReveal") return reduceGame(state, { type: "revealGold" });
 
   return state;
+}
+
+export function advanceOpeningToGoldReveal(state: GameState): GameState {
+  let next = state;
+  for (let guard = 0; guard < 80; guard += 1) {
+    if (next.phase !== "openingFlowerReplacement") return next;
+    const seat = nextSeatWithFlower(next);
+    if (seat) {
+      next = reduceGame({ ...next, currentSeat: seat }, { type: "replaceFlower", seat });
+    } else {
+      return { ...next, phase: "goldReveal", currentSeat: next.dealer };
+    }
+  }
+  return log(next, "系统：开局补花超过保护步数，已暂停。");
 }
 
 export function advanceSystemUntilDecision(state: GameState): GameState {
@@ -493,6 +579,25 @@ export function stepHosted(state: GameState): GameState {
   return advanceSystemUntilDecision(reduceGame(systemAdvanced, action));
 }
 
+export function completeRoundByHostedRobots(state: GameState, maxSteps = 600): GameState {
+  const originalHosted = hostedMapFromState(state);
+  const allHosted = Object.fromEntries(SEAT_ORDER.map((seat) => [seat, true])) as Record<Seat, boolean>;
+  let next = advanceSystemUntilDecision(setHostedMap(state, allHosted));
+
+  if (next.phase === "roundEnded") return setHostedMap(next, originalHosted);
+
+  next = log(next, "系统：本局进入快速托管，自动推进至结算。");
+  for (let guard = 0; guard < maxSteps && next.phase !== "roundEnded"; guard += 1) {
+    next = stepHosted(next);
+  }
+
+  if (next.phase !== "roundEnded") {
+    next = log(next, "系统：完成本局超过保护步数，已暂停。");
+  }
+
+  return setHostedMap(next, originalHosted);
+}
+
 export function hostedMapFromState(state: GameState): Record<Seat, boolean> {
   return {
     east: state.players.east.hosted,
@@ -512,16 +617,9 @@ function scoreMapFromState(state: GameState): Record<Seat, number> {
 }
 
 function startNextRound(state: GameState): GameState {
-  const nextDealer = state.settlement?.nextDealer ?? state.dealer;
-  const next = dealTiles(
-    createInitialState(hostedMapFromState(state), {
-      dealer: nextDealer,
-      round: state.round + 1,
-      scores: scoreMapFromState(state),
-      seed: state.step + 20260715,
-    }),
-  );
-  return log(next, `系统：第 ${next.round} 局开始，${seatLabelForLog(nextDealer)}坐庄。`);
+  const ready = createNextReadyRound(state);
+  const next = dealTiles({ ...ready, logs: ready.logs.slice(1) });
+  return log(next, ready.logs[0]?.text ?? `系统：第 ${next.round} 局开始，${seatLabelForLog(next.dealer)}坐庄。`);
 }
 
 function applyScoreDeltas(state: GameState, deltas: ScoreDelta[]): GameState {
@@ -544,7 +642,7 @@ function logScoreDeltas(state: GameState, deltas: ScoreDelta[]): GameState {
 
 function settleWin(state: GameState, winner: Seat, winType: WinType, discarder?: Seat, winPattern?: WinPattern): GameState {
   const dealerContinues = winner === state.dealer;
-  const nextDealer = dealerContinues ? state.dealer : nextSeat(state.dealer);
+  const nextDealer = winner;
   const basePoints = getLongyanWinBasePoints(winType);
   const scoreDeltas = buildWinDeltas({ winner, dealer: state.dealer, winType, discarder });
   const patternPrefix = winPatternLabel(winPattern);
@@ -784,10 +882,6 @@ function isNumberedTile(tile: Tile): boolean {
   return tile.suit === "wan" || tile.suit === "tong" || tile.suit === "tiao";
 }
 
-function isWhiteReplacementForGold(tile: Tile, goldTile?: Tile): boolean {
-  return Boolean(goldTile) && tile.suit === "dragon" && tile.honor === "white" && !(goldTile?.suit === "dragon" && goldTile.honor === "white");
-}
-
 function hasNumberedTile(tiles: Tile[], suit: Tile["suit"], rank: number): boolean {
   return rank >= 1 && rank <= 9 && tiles.some((tile) => tile.suit === suit && tile.rank === rank);
 }
@@ -862,14 +956,6 @@ function blocksOtherAddedKongByYouJin(state: GameState, seat: Seat): boolean {
   return blocksOtherOpenKongByYouJin(state, seat);
 }
 
-function blocksOtherDiscardHuByYouJin(state: GameState, seat: Seat): boolean {
-  return isRestrictedByOtherYouJin(state, seat);
-}
-
-function blocksOtherRobKongByYouJin(state: GameState, seat: Seat): boolean {
-  return isRestrictedByOtherYouJin(state, seat);
-}
-
 function removeTilesFromConcealed(player: PlayerState, tileIds: string[]): [PlayerState, Tile[]] {
   const remainingIds = new Set(tileIds);
   const removed: Tile[] = [];
@@ -900,63 +986,13 @@ function responseActionToLegalAction(action: ResponseActionType, seat: Seat): Le
   return { type: "peng", seat, label: "碰" };
 }
 
-function collectOpeningSpecialWins(state: GameState): GameState {
-  if (!state.goldTile) return state;
-
-  const threeGoldWins = SEAT_ORDER.filter((seat) => hasThreeGold(concealedTiles(state.players[seat]), state.goldTile)).map(
-    (seat): PendingSpecialWin => ({ seat, winType: "threeGold" }),
-  );
-  if (threeGoldWins.length > 0) return openSpecialWinWindow(state, threeGoldWins, "系统：三金倒优先，等待开局胡牌响应。");
-
-  const qiangJinWins = SEAT_ORDER.filter((seat) => canQiangJin(state, seat)).map((seat): PendingSpecialWin => ({ seat, winType: "qiangJin" }));
-  if (qiangJinWins.length > 0) return openSpecialWinWindow(state, qiangJinWins, "系统：出现抢金机会，等待胡牌响应。");
-
-  return state;
-}
-
-function openSpecialWinWindow(state: GameState, wins: PendingSpecialWin[], message: string): GameState {
-  return log(
-    {
-      ...state,
-      phase: "discardResponse",
-      currentSeat: wins[0].seat,
-      pendingResponses: [],
-      pendingSpecialWins: wins,
-      lastDiscard: undefined,
-      pendingAddedKong: undefined,
-    },
-    message,
-  );
-}
-
-function canQiangJin(state: GameState, seat: Seat): boolean {
-  const goldTile = state.goldTile;
-  if (!goldTile) return false;
-
-  const player = state.players[seat];
-  const concealed = concealedTiles(player);
-  if (seat !== state.dealer) return canWin([...concealed, goldTile], player.melds, goldTile);
-
-  return concealed.some((candidate) => {
-    const remaining = concealed.filter((tile) => tile.id !== candidate.id);
-    return canWin([...remaining, goldTile], player.melds, goldTile);
-  });
-}
-
 function collectDiscardResponses(state: GameState, fromSeat: Seat, discarded: Tile): PendingResponse[] {
-  const huResponses: PendingResponse[] = [];
   const kongResponses: PendingResponse[] = [];
   const pengResponses: PendingResponse[] = [];
   let seat = nextSeat(fromSeat);
   for (let offset = 0; offset < 3; offset += 1) {
     const player = state.players[seat];
     const actions: ResponseActionType[] = [];
-
-    if (!blocksOtherDiscardHuByYouJin(state, seat) && canWin(concealedTiles(player, discarded), player.melds, state.goldTile)) {
-      huResponses.push({ seat, actions: ["hu"] });
-      seat = nextSeat(seat);
-      continue;
-    }
 
     if (!isFlower(discarded) && !sameTileType(discarded, state.goldTile)) {
       const matchingCount = player.hand.filter((tile) => sameTileType(tile, discarded)).length;
@@ -971,20 +1007,14 @@ function collectDiscardResponses(state: GameState, fromSeat: Seat, discarded: Ti
     }
     seat = nextSeat(seat);
   }
-  return huResponses.length > 0 ? huResponses : [...kongResponses, ...pengResponses];
+  return [...kongResponses, ...pengResponses];
 }
 
 function collectRobKongResponses(state: GameState, fromSeat: Seat, addedTile: Tile): PendingResponse[] {
-  const responses: PendingResponse[] = [];
-  let seat = nextSeat(fromSeat);
-  for (let offset = 0; offset < 3; offset += 1) {
-    const player = state.players[seat];
-    if (!blocksOtherRobKongByYouJin(state, seat) && canWin(concealedTiles(player, addedTile), player.melds, state.goldTile)) {
-      responses.push({ seat, actions: ["hu"] });
-    }
-    seat = nextSeat(seat);
-  }
-  return responses;
+  void state;
+  void fromSeat;
+  void addedTile;
+  return [];
 }
 
 function commitLastDiscard(state: GameState): GameState {
@@ -1041,45 +1071,33 @@ function claimHu(state: GameState, seat: Seat): GameState {
   const specialWin = state.pendingSpecialWins?.[0];
   if (state.phase === "discardResponse" && specialWin) {
     if (specialWin.seat !== seat) return log(state, `${seatLabelForLog(seat)}：胡牌失败，当前不在响应窗口。`);
-    const actionLabel = specialWin.winType === "threeGold" ? "三金倒" : "抢金";
-    return log(settleWin({ ...state, pendingSpecialWins: [] }, seat, specialWin.winType), `${seatLabelForLog(seat)}：${actionLabel}。`);
+    return log(state, `${seatLabelForLog(seat)}：胡牌失败，半自磨规则下不能开局抢金胡。`);
   }
   if (state.phase === "discardResponse" && !currentResponseAllows(state, seat, "hu")) {
     return log(state, `${seatLabelForLog(seat)}：胡牌失败，当前不在胡牌响应窗口。`);
   }
-  if (state.pendingAddedKong && blocksOtherRobKongByYouJin(state, seat)) {
-    return log(state, `${seatLabelForLog(seat)}：胡牌失败，双游/三游限制下不能抢杠胡。`);
+  if (state.phase === "discardResponse") {
+    return log(state, `${seatLabelForLog(seat)}：胡牌失败，半自磨规则下不能胡别人打出的牌或抢杠胡。`);
+  }
+  if (state.phase !== "dealerDiscard" && state.phase !== "discard") {
+    return log(state, `${seatLabelForLog(seat)}：胡牌失败，当前不能胡牌。`);
   }
 
   const player = state.players[seat];
-  const winningTile = state.phase === "discardResponse" ? (state.pendingAddedKong?.tile ?? state.lastDiscard?.tile) : undefined;
-  const discarder = state.pendingAddedKong?.seat ?? (winningTile ? state.lastDiscard?.fromSeat : undefined);
-  if (winningTile && !state.pendingAddedKong && blocksOtherDiscardHuByYouJin(state, seat)) {
-    return log(state, `${seatLabelForLog(seat)}：胡牌失败，双游/三游限制下不能点炮胡。`);
-  }
-  const youJinWin = !winningTile && state.youJin?.seat === seat ? state.youJin : undefined;
-  const selfHuBlocked = !winningTile && blocksOtherSelfHuByYouJin(state, seat);
-  const winAnalysis = analyzeWin(concealedTiles(player, winningTile), player.melds, state.goldTile);
+  const youJinWin = state.youJin?.seat === seat ? state.youJin : undefined;
+  const selfHuBlocked = blocksOtherSelfHuByYouJin(state, seat);
+  const winAnalysis = analyzeWin(concealedTiles(player), player.melds, state.goldTile);
   const standardWin = winAnalysis.canWin;
-  const threeGoldWin = !winningTile && hasThreeGold(concealedTiles(player), state.goldTile);
-  if (selfHuBlocked && !threeGoldWin && !youJinWin) {
+  if (selfHuBlocked && !youJinWin) {
     return log(state, `${seatLabelForLog(seat)}：胡牌失败，双游/三游限制下不能普通自摸。`);
   }
-  if (!standardWin && !threeGoldWin && !youJinWin) {
+  if (!standardWin && !youJinWin) {
     return log(state, `${seatLabelForLog(seat)}：胡牌失败，牌型不成立。`);
   }
 
-  const winType: WinType = state.pendingAddedKong
-    ? "robKong"
-    : winningTile
-      ? "discard"
-      : youJinWin
-        ? winTypeFromYouJinLevel(youJinWin.level)
-        : threeGoldWin
-          ? "threeGold"
-          : "selfDraw";
-  const winPattern = standardWin && (winType === "selfDraw" || winType === "discard" || winType === "robKong") ? winAnalysis.pattern : undefined;
-  return log(settleWin(state, seat, winType, discarder, winPattern), `${seatLabelForLog(seat)}：胡牌。`);
+  const winType: WinType = youJinWin ? winTypeFromYouJinLevel(youJinWin.level) : "selfDraw";
+  const winPattern = standardWin && winType === "selfDraw" ? winAnalysis.pattern : undefined;
+  return log(settleWin(state, seat, winType, undefined, winPattern), `${seatLabelForLog(seat)}：胡牌。`);
 }
 
 function claimPeng(state: GameState, seat: Seat): GameState {
@@ -1166,7 +1184,8 @@ function claimConcealedKong(state: GameState, seat: Seat, tileIds: string[]): Ga
   }
 
   const player = state.players[seat];
-  const [nextPlayer, claimed] = removeTilesFromConcealed(player, tileIds);
+  const [updatedPlayer, claimed] = removeTilesFromConcealed(player, tileIds);
+  const nextPlayer = mergeDrawnTileIntoHand(updatedPlayer);
   const baseTile = claimed[0];
   const isValid =
     claimed.length === 4 &&
@@ -1249,7 +1268,8 @@ function claimYouJin(state: GameState, seat: Seat, tileId: string, level: YouJin
   if (!option) return log(state, `${seatLabelForLog(seat)}：${youJinActionLabel(level)}失败。`);
 
   const player = state.players[seat];
-  const [nextPlayer, removed] = removeTilesFromConcealed(player, [tileId]);
+  const [updatedPlayer, removed] = removeTilesFromConcealed(player, [tileId]);
+  const nextPlayer = mergeDrawnTileIntoHand(updatedPlayer);
   const declaredTile = removed[0];
   if (!declaredTile) return log(state, `${seatLabelForLog(seat)}：${youJinActionLabel(level)}失败，未找到牌。`);
 
@@ -1282,7 +1302,8 @@ function finalizeAddedKong(state: GameState, seat: Seat, meldId: string, tileId:
     return log(state, `${seatLabelForLog(seat)}：补杠失败。`);
   }
 
-  const [nextPlayer] = removeTilesFromConcealed(player, [addedTile.id]);
+  const [updatedPlayer] = removeTilesFromConcealed(player, [addedTile.id]);
+  const nextPlayer = mergeDrawnTileIntoHand(updatedPlayer);
   const nextMelds = nextPlayer.melds.map((candidate) =>
     candidate.id === meld.id
       ? {

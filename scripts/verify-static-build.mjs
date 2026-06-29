@@ -15,9 +15,10 @@ const requiredScreenshotPaths = [
 
 const bundleBudgets = {
   mainEntryJsBytes: 75 * 1024,
+  i18nChunkJsBytes: 20 * 1024,
   sceneChunkJsBytes: 80 * 1024,
   singleJsChunkBytes: 750 * 1024,
-  totalJsBytes: 1150 * 1024,
+  totalJsBytes: 1175 * 1024,
 };
 
 async function exists(filePath) {
@@ -113,6 +114,14 @@ if (sceneChunk.size > bundleBudgets.sceneChunkJsBytes) {
   fail(`${sceneChunk.file} is ${formatKiB(sceneChunk.size)}, above the ${formatKiB(bundleBudgets.sceneChunkJsBytes)} scene chunk budget.`);
 }
 
+const i18nChunk = jsStats.find((entry) => /^i18n-.+\.js$/.test(entry.file));
+if (!i18nChunk) {
+  fail("i18n chunk i18n-*.js is missing.");
+}
+if (i18nChunk.size > bundleBudgets.i18nChunkJsBytes) {
+  fail(`${i18nChunk.file} is ${formatKiB(i18nChunk.size)}, above the ${formatKiB(bundleBudgets.i18nChunkJsBytes)} i18n chunk budget.`);
+}
+
 if (totalJsBytes > bundleBudgets.totalJsBytes) {
   fail(`total JavaScript is ${formatKiB(totalJsBytes)}, above the ${formatKiB(bundleBudgets.totalJsBytes)} total JS budget.`);
 }
@@ -131,5 +140,5 @@ for (const screenshotPath of requiredScreenshotPaths) {
 console.log(
   `Static build check passed: ${assetRefs.length} asset references verified; JS ${formatKiB(totalJsBytes)} total, ${formatKiB(
     mainEntry.size,
-  )} main entry, ${formatKiB(sceneChunk.size)} scene chunk.`,
+  )} main entry, ${formatKiB(i18nChunk.size)} i18n chunk, ${formatKiB(sceneChunk.size)} scene chunk.`,
 );

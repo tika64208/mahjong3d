@@ -1,5 +1,5 @@
 import type { Meld, Tile, WinPattern } from "./types";
-import { isFlower, sameTileType } from "./tiles";
+import { isFlower, isWhiteDragon, sameTileType } from "./tiles";
 
 type TilePattern = {
   suit: Tile["suit"];
@@ -152,7 +152,7 @@ function countTiles(tiles: Tile[], goldTile?: Tile): Map<string, number> {
 }
 
 function tilePatternForWin(tile: Tile, goldTile?: Tile): TilePattern {
-  if (isWhite(tile) && goldTile && !isWhite(goldTile)) {
+  if (isWhiteDragon(tile) && goldTile && !isWhiteDragon(goldTile)) {
     return {
       suit: goldTile.suit,
       rank: goldTile.rank,
@@ -161,10 +161,6 @@ function tilePatternForWin(tile: Tile, goldTile?: Tile): TilePattern {
     };
   }
   return tile;
-}
-
-function isWhite(tile: Tile): boolean {
-  return tile.suit === "dragon" && tile.honor === "white";
 }
 
 function firstNonEmptyKey(counts: Map<string, number>): string | undefined {

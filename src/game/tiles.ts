@@ -42,6 +42,18 @@ export function sameTileType(a?: Tile, b?: Tile): boolean {
   return a.suit === b.suit && a.rank === b.rank && a.honor === b.honor && a.flower === b.flower;
 }
 
+export function isWhiteDragon(tile: Tile): boolean {
+  return tile.suit === "dragon" && tile.honor === "white";
+}
+
+export function isWhiteReplacementForGold(tile: Tile, goldTile?: Tile): boolean {
+  return Boolean(goldTile) && isWhiteDragon(tile) && !isWhiteDragon(goldTile!);
+}
+
+export function isGoldOrWhiteReplacement(tile: Tile, goldTile?: Tile): boolean {
+  return Boolean(goldTile) && (sameTileType(tile, goldTile) || isWhiteReplacementForGold(tile, goldTile));
+}
+
 export function createLongyanDeck(): Tile[] {
   const tiles: Tile[] = [];
   const pushCopies = (base: Omit<Tile, "id">, count: number) => {
@@ -67,7 +79,7 @@ export function createLongyanDeck(): Tile[] {
   return tiles;
 }
 
-export function sortTiles(tiles: Tile[]): Tile[] {
+export function sortTiles(tiles: Tile[], goldTile?: Tile): Tile[] {
   const suitOrder: Record<Tile["suit"], number> = {
     wan: 1,
     tong: 2,
@@ -96,12 +108,17 @@ export function sortTiles(tiles: Tile[]): Tile[] {
     chrysanthemum: 8,
   };
 
+  const sortPattern = (tile: Tile) => (isWhiteReplacementForGold(tile, goldTile) ? goldTile! : tile);
+  const goldRelationOrder = (tile: Tile) => (goldTile && sameTileType(tile, goldTile) ? 0 : isWhiteReplacementForGold(tile, goldTile) ? 1 : 2);
+
   return [...tiles].sort((a, b) => {
-    const suitDiff = suitOrder[a.suit] - suitOrder[b.suit];
+    const aPattern = sortPattern(a);
+    const bPattern = sortPattern(b);
+    const suitDiff = suitOrder[aPattern.suit] - suitOrder[bPattern.suit];
     if (suitDiff !== 0) return suitDiff;
-    const aValue = a.rank ?? honorOrder[a.honor ?? ""] ?? flowerOrder[a.flower ?? ""] ?? 0;
-    const bValue = b.rank ?? honorOrder[b.honor ?? ""] ?? flowerOrder[b.flower ?? ""] ?? 0;
-    return aValue - bValue || a.id.localeCompare(b.id);
+    const aValue = aPattern.rank ?? honorOrder[aPattern.honor ?? ""] ?? flowerOrder[aPattern.flower ?? ""] ?? 0;
+    const bValue = bPattern.rank ?? honorOrder[bPattern.honor ?? ""] ?? flowerOrder[bPattern.flower ?? ""] ?? 0;
+    return aValue - bValue || goldRelationOrder(a) - goldRelationOrder(b) || a.id.localeCompare(b.id);
   });
 }
 

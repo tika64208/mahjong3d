@@ -9,6 +9,8 @@ import {
   createEastSevenPairsDemoGame,
   createWallDrawDemoGame,
 } from "./scenarios";
+import { createLongyanDeck } from "./tiles";
+import type { Tile } from "./types";
 
 describe("presentation view model", () => {
   it("keeps private robot hands hidden before settlement", () => {
@@ -67,30 +69,53 @@ describe("presentation view model", () => {
     expect(afterPassView.players.south.discards.map((tile) => tile.label)).toContain("五万");
   });
 
-  it("exposes opening special-win details for the 3D response cue", () => {
+  it("marks White replacement as gold and sorts it beside the gold tile type", () => {
+    const deck = createLongyanDeck();
+    const gold = takeTileByCode(deck, "8p");
+    const state = createEastSevenPairsDemoGame();
+    const view = toGameView({
+      ...state,
+      goldTile: gold,
+      goldIndicator: gold,
+      players: {
+        ...state.players,
+        east: {
+          ...state.players.east,
+          hand: ["9p", "white", "7p", "8p", "1m"].map((code) => takeTileByCode(deck, code)),
+          drawnTile: undefined,
+        },
+      },
+    });
+
+    expect(view.players.east.hand.map((tile) => tile.label)).toEqual(["一万", "七筒", "八筒", "白", "九筒"]);
+    expect(view.players.east.hand.filter((tile) => tile.kind === "gold").map((tile) => tile.label)).toEqual(["八筒", "白"]);
+  });
+
+  it("exposes disabled opening special-win details for the 3D response cue", () => {
     const view = toGameView(createEastQiangJinDemoGame());
 
     expect(view.responseCue).toMatchObject({
       responder: "east",
       responderLabel: "东家",
-      title: "抢金响应",
-      detail: "东家 可胡 / 过",
-      accent: "special",
+      title: "抢金已禁用",
+      detail: "东家 半自磨规则只能过",
+      accent: "pass",
     });
     expect(view.responseCue?.tile).toBeUndefined();
   });
 
-  it("exposes rob-kong response details for the 3D response cue", () => {
+  it("exposes disabled rob-kong response details for the 3D response cue", () => {
     const view = toGameView(createEastRobKongDemoGame());
 
     expect(view.responseCue).toMatchObject({
       responder: "east",
       title: "东家响应",
-      accent: "win",
+      accent: "pass",
       tile: { label: "五万" },
     });
     expect(view.responseCue?.detail).toContain("南家补杠 五万");
-    expect(view.responseCue?.detail).toContain("胡 / 过");
+    expect(view.responseCue?.detail).toContain("过");
+    expect(view.responseCue?.detail).not.toContain("胡");
   });
 
   it("exposes structured latest-action details for the 3D action cue", () => {
@@ -104,3 +129,16 @@ describe("presentation view model", () => {
     expect(afterPass.actionCue).toMatchObject({ kind: "pass", seat: "east", seatLabel: "东家", label: "过" });
   });
 });
+
+function takeTileByCode(deck: Tile[], code: string): Tile {
+  const index = deck.findIndex((tile) => {
+    if (code.endsWith("m")) return tile.suit === "wan" && tile.rank === Number(code[0]);
+    if (code.endsWith("p")) return tile.suit === "tong" && tile.rank === Number(code[0]);
+    if (code.endsWith("s")) return tile.suit === "tiao" && tile.rank === Number(code[0]);
+    if (code === "white") return tile.suit === "dragon" && tile.honor === "white";
+    return false;
+  });
+  if (index < 0) throw new Error(`Missing tile ${code}`);
+  const [tile] = deck.splice(index, 1);
+  return tile;
+}

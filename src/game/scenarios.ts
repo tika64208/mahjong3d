@@ -626,7 +626,11 @@ export function createGoldFlowerRerollDemoGame(): GameState {
     pendingSpecialWins: [],
     pendingAddedKong: undefined,
     lastDiscard: undefined,
-    wall: [flowerIndicator, goldTile, ...deck],
+    goldReveal: undefined,
+    reservedTiles: [],
+    wall: [...deck, goldTile, flowerIndicator],
+    wallHeadIndex: 0,
+    wallTailIndex: deck.length + 1,
     logs: [{ id: state.step + 1, text: "系统：翻金花牌重翻演示，先翻春，归庄家后继续翻金。" }],
     players: {
       ...state.players,

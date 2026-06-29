@@ -24,21 +24,21 @@ describe("Longyan scoring table", () => {
     ]);
   });
 
-  it("settles discard Hu with every non-winner paying and the discarder paying extra", () => {
-    expect(buildWinDeltas({ winner: "south", dealer: "east", winType: "discard", discarder: "east" })).toEqual([
-      { seat: "east", delta: -3, reason: "点炮支付" },
-      { seat: "south", delta: 5, reason: "点炮胡收入" },
-      { seat: "west", delta: -1, reason: "点炮连带支付" },
-      { seat: "north", delta: -1, reason: "点炮连带支付" },
+  it("settles You Jin with self-paid payments", () => {
+    expect(buildWinDeltas({ winner: "south", dealer: "east", winType: "youJin" })).toEqual([
+      { seat: "east", delta: -8, reason: "单游支付" },
+      { seat: "south", delta: 16, reason: "单游收入" },
+      { seat: "west", delta: -4, reason: "单游支付" },
+      { seat: "north", delta: -4, reason: "单游支付" },
     ]);
   });
 
-  it("settles rob-kong Hu as full payment by the robbed player", () => {
-    expect(buildWinDeltas({ winner: "west", dealer: "east", winType: "robKong", discarder: "south" })).toEqual([
-      { seat: "east", delta: 0, reason: "未结算" },
-      { seat: "south", delta: -8, reason: "抢杠全包支付" },
-      { seat: "west", delta: 8, reason: "抢杠收入" },
-      { seat: "north", delta: 0, reason: "未结算" },
+  it("settles Triple You with the highest self-paid base points", () => {
+    expect(buildWinDeltas({ winner: "west", dealer: "east", winType: "tripleYou" })).toEqual([
+      { seat: "east", delta: -32, reason: "三游支付" },
+      { seat: "south", delta: -16, reason: "三游支付" },
+      { seat: "west", delta: 64, reason: "三游收入" },
+      { seat: "north", delta: -16, reason: "三游支付" },
     ]);
   });
 });

@@ -1,5 +1,5 @@
 import type { GamePhase, GameState, PlayerState, Seat, Tile } from "./types";
-import { sameTileType, SEAT_ORDER, seatLabel, tileLabel } from "./tiles";
+import { isGoldOrWhiteReplacement, SEAT_ORDER, seatLabel, sortTiles, tileLabel } from "./tiles";
 
 export type ViewTile = {
   id: string;
@@ -32,7 +32,13 @@ export type GameView = {
   phaseLabel: string;
   goldLabel: string;
   goldTile?: ViewTile;
+  goldReveal?: {
+    tile: ViewTile;
+    wallIndex: number;
+  };
   wallCount: number;
+  wallHeadIndex: number;
+  wallTailIndex: number;
   revealHands: boolean;
   players: Record<Seat, PlayerView>;
   logs: string[];
@@ -63,7 +69,7 @@ export type ResponseCueView = {
   title: string;
   detail: string;
   tile?: ViewTile;
-  accent: "win" | "kong" | "peng" | "special";
+  accent: "win" | "kong" | "peng" | "special" | "pass";
 };
 
 export type ActionCueView = {
@@ -84,7 +90,16 @@ export function toGameView(state: GameState): GameView {
     phaseLabel: phaseLabel(state.phase, state.currentSeat),
     goldLabel: state.goldTile ? tileLabel(state.goldTile) : "未翻金",
     goldTile: state.goldTile ? toViewTile(state.goldTile, state.goldTile) : undefined,
+    goldReveal:
+      state.goldReveal && state.goldTile
+        ? {
+            tile: toViewTile(state.goldReveal.tile, state.goldTile),
+            wallIndex: state.goldReveal.wallIndex,
+          }
+        : undefined,
     wallCount: state.wall.length,
+    wallHeadIndex: state.wallHeadIndex,
+    wallTailIndex: state.wallTailIndex,
     revealHands: state.phase === "roundEnded" || Boolean(state.settlement),
     players,
     logs: state.logs.map((entry) => entry.text),
@@ -118,13 +133,13 @@ function toResponseCueView(state: GameState): ResponseCueView | undefined {
 
   const specialWin = state.pendingSpecialWins?.[0];
   if (specialWin) {
-    const title = specialWin.winType === "threeGold" ? "三金倒响应" : "抢金响应";
+    const title = specialWin.winType === "threeGold" ? "三金倒已禁用" : "抢金已禁用";
     return {
       responder: specialWin.seat,
       responderLabel: seatLabel(specialWin.seat),
       title,
-      detail: `${seatLabel(specialWin.seat)} 可胡 / 过`,
-      accent: "special",
+      detail: `${seatLabel(specialWin.seat)} 半自磨规则只能过`,
+      accent: "pass",
     };
   }
 
@@ -137,15 +152,16 @@ function toResponseCueView(state: GameState): ResponseCueView | undefined {
     : state.lastDiscard
       ? `${seatLabel(state.lastDiscard.fromSeat)}打出`
       : "等待响应";
-  const actions = response.actions.map(responseActionLabel).join(" / ");
+  const allowedActions = response.actions.filter((action) => action !== "hu");
+  const actions = allowedActions.map(responseActionLabel).join(" / ");
 
   return {
     responder: response.seat,
     responderLabel: seatLabel(response.seat),
     title: `${seatLabel(response.seat)}响应`,
-    detail: `${sourceLabel}${responseTile ? ` ${tileLabel(responseTile)}` : ""} · ${actions} / 过`,
+    detail: `${sourceLabel}${responseTile ? ` ${tileLabel(responseTile)}` : ""} · ${actions ? `${actions} / ` : ""}过`,
     tile: responseTile ? toViewTile(responseTile, state.goldTile) : undefined,
-    accent: response.actions.includes("hu") ? "win" : response.actions.includes("openKong") ? "kong" : "peng",
+    accent: allowedActions.includes("openKong") ? "kong" : allowedActions.includes("peng") ? "peng" : "pass",
   };
 }
 
@@ -191,7 +207,7 @@ function toPlayerView(player: PlayerState, state: GameState): PlayerView {
     name: player.name,
     seatLabel: seatLabel(player.seat),
     role: player.seat === state.dealer ? "庄" : "闲",
-    hand: player.hand.map((tile) => toViewTile(tile, state.goldTile)),
+    hand: sortTiles(player.hand, state.goldTile).map((tile) => toViewTile(tile, state.goldTile)),
     drawnTile: player.drawnTile ? toViewTile(player.drawnTile, state.goldTile) : undefined,
     flowers: player.flowers.map((tile) => toViewTile(tile, state.goldTile)),
     peng: peng.map((tile) => toViewTile(tile, state.goldTile)),
@@ -210,7 +226,7 @@ function toViewTile(tile: Tile, goldTile?: Tile): ViewTile {
   return {
     id: tile.id,
     label: tileLabel(tile),
-    kind: tile.suit === "flower" ? "flower" : goldTile && sameTileType(tile, goldTile) ? "gold" : "normal",
+    kind: tile.suit === "flower" ? "flower" : isGoldOrWhiteReplacement(tile, goldTile) ? "gold" : "normal",
   };
 }
 

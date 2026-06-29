@@ -10,6 +10,9 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes("/src/i18n/")) {
+            return "i18n";
+          }
           if (id.includes("node_modules/react") || id.includes("node_modules/react-dom") || id.includes("node_modules/scheduler")) {
             return "react-vendor";
           }

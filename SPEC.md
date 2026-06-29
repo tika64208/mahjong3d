@@ -25,6 +25,7 @@ The first playable version focuses on a complete single-table flow:
 - Four seats: East, South, West, North
 - One human-controllable seat
 - All four seats can also be controlled by robot hosting
+- Practice mode starts from a table-opening flow: build the wall, open the round, roll dice to decide dealer, let the dealer roll dice to reveal gold, then play with East controlled by the human and South/West/North robot-hosted
 - True 3D table, tiles, wall, discard areas, and player zones
 - Fully automated game loop when all seats are hosted by robots
 
@@ -62,7 +63,7 @@ The game uses 144 tiles:
 - The dealer starts with 14 tiles.
 - The other three players start with 13 tiles.
 - The first dealer may be selected randomly.
-- Later dealer rotation can follow: dealer wins or draw means dealer may continue; otherwise dealer passes to the next seat.
+- Later rounds follow winner-dealer flow: the winner becomes dealer; a wall draw keeps the current dealer.
 
 ### 4.3 Allowed Actions
 
@@ -71,6 +72,15 @@ The game uses 144 tiles:
 - Kong / Gang is allowed.
 - Flower replacement is required.
 - Gold tile reveal is required after opening flower replacement.
+- The active rule variant is semi-self-draw (`半自磨`):
+  - Players cannot win from another player's discard.
+  - Rob-kong Hu is not enabled.
+  - Opening Qiang Jin / Three-Gold instant-win windows are not enabled in the playable rule set.
+  - Winning the round is limited to normal self-draw Hu and You Jin / Double You / Triple You.
+- Kong actions still settle chips immediately:
+  - Open Kong and added Kong score as Ming Gang.
+  - Concealed Kong scores at the concealed Kong rate.
+  - Flower Kong scores when a complete flower group is collected.
 - Winning checks must support standard meld-and-pair hands and seven-pairs hands.
 - Win settlement should preserve the detected win pattern for later scoring-table expansion.
 
@@ -110,6 +120,7 @@ Confirmed implementation behavior:
 - White dragon behavior follows Longyan-style rules:
   - If the gold tile is not White, White can represent the original gold tile in relevant checks.
   - If White itself is gold, it is treated as direct gold.
+- UI behavior: when White represents the original gold tile, it should receive the same gold-style highlight and sort next to the current gold tile type in the player's hand.
 
 The exact scoring impact of White-as-gold behavior can be refined during implementation.
 
@@ -226,10 +237,12 @@ Player responsibilities:
 
 - Select a seat if human control is enabled.
 - Toggle hosting for one or more seats.
+- Start practice mode from the compact HUD when they want a real playable round instead of a deterministic demo.
 
 Robot responsibilities:
 
 - Wait for system state.
+- In practice mode, automatically play robot-hosted turns until the next human decision or settlement.
 
 ### 8.2 Shuffle, Wall, and Dealer
 
@@ -237,12 +250,15 @@ System responsibilities:
 
 - Shuffle all tiles.
 - Build the 3D wall.
-- Select or rotate dealer.
+- In practice mode, wait for the user to click `开牌`, then roll two dice from East to select the initial dealer.
+- After a win, set the next-round dealer to the winner; after a wall draw, keep the current dealer.
+- Let the dealer roll dice to determine the gold tile and draw position before play resumes.
 - Set the initial current player.
 
 Player and robot responsibilities:
 
-- No direct action.
+- In practice mode, the user starts the opening and triggers the dice roll for dealer selection.
+- Robots wait for system state.
 
 ### 8.3 Deal
 
@@ -285,7 +301,7 @@ Robot responsibilities:
 
 System responsibilities:
 
-- Reveal a gold indicator tile after flower replacement.
+- In practice mode, wait for the dealer-side gold-roll step before revealing the gold indicator tile after flower replacement.
 - Determine the gold tile.
 - Apply White dragon replacement behavior.
 - Display the gold indicator and gold type.
@@ -293,11 +309,12 @@ System responsibilities:
 
 Player responsibilities:
 
-- Re-evaluate hand.
+- Trigger the dealer gold-roll step when the opening prompt is shown, then re-evaluate hand.
 
 Robot responsibilities:
 
 - Recalculate hand value, win potential, and discard priorities.
+- If the selected dealer is hosted, the UI still presents the dealer gold-roll control as the table operation that starts gold reveal.
 
 ### 8.6 Opening Special Checks
 
@@ -433,7 +450,7 @@ Robot responsibilities:
 
 Other player responsibilities:
 
-- Evaluate possible Hu, Gang, or Peng response.
+- Evaluate possible Gang or Peng response.
 
 ### 8.12 Discard Response Window
 
@@ -441,11 +458,10 @@ System responsibilities:
 
 - Check the three other players for legal responses.
 - Action priority:
-  1. Hu
-  2. Gang
-  3. Peng
-- If at least one player can Hu, only Hu responses are offered for that discard.
-- If no player can Hu but at least one player can Gang, Gang-capable players respond before Peng-only players.
+  1. Gang
+  2. Peng
+- Hu is not offered for another player's discard under the active semi-self-draw rule.
+- If at least one player can Gang, Gang-capable players respond before Peng-only players.
 - Chi is never offered.
 - Resolve ties according to seat order and selected rule variant.
 - If no one responds, commit the discard to the discarding player's discard pile and advance turn.
@@ -506,29 +522,30 @@ System responsibilities:
 - Validate the winning hand.
 - Determine win type:
   - Self draw
-  - Discard win
-  - Rob-kong win
-  - Three-gold win
   - You Jin / Double You / Triple You
-  - Gold-related special win if implemented
 - Reveal all hands.
 - Calculate score.
 - Update totals.
 - Show settlement.
 - Provide next round control.
 
-Implemented base scoring table:
+Implemented round-winning scoring table:
 
 | Win type | Base points | Payment model |
 | --- | ---: | --- |
-| 点炮胡 / `discard` | 1 | All non-winners pay; the discarder pays one extra point. |
 | 自摸 / `selfDraw` | 2 | All non-winners pay. Dealer win or dealer payment doubles the payment. |
-| 抢杠胡 / `robKong` | 2 | The robbed Kong player pays the full self-draw equivalent. |
-| 抢金 / `qiangJin` | 4 | All non-winners pay. Dealer win or dealer payment doubles the payment. |
 | 游金 / `youJin` | 4 | All non-winners pay. Dealer win or dealer payment doubles the payment. |
-| 三金倒 / `threeGold` | 4 | All non-winners pay. Dealer win or dealer payment doubles the payment. |
 | 双游 / `doubleYou` | 8 | All non-winners pay. Dealer win or dealer payment doubles the payment. |
 | 三游 / `tripleYou` | 16 | All non-winners pay. Dealer win or dealer payment doubles the payment. |
+
+Inactive scoring variants retained only as historical rule references / future extension points:
+
+| Variant | Runtime behavior |
+| --- | --- |
+| 点炮胡 / `discard` | Not offered. The discard may still be claimed for Peng or Gang. |
+| 抢杠胡 / `robKong` | Not offered. Added Kong finalizes directly and scores Ming Gang chips. |
+| 抢金 / `qiangJin` | Not offered after gold reveal. |
+| 三金倒 / `threeGold` | Not offered as a standalone instant win. |
 
 Winning player responsibilities:
 
@@ -627,7 +644,15 @@ When all four seats are hosted:
   - Available actions
   - Action log
   - Pause/resume/step controls
+  - Finish-current-round control for quickly advancing a playable/demo round to settlement
+- The first-play UI must default to a compact game-status bar and necessary-action dock rather than always-open side panels.
+- Developer controls, skin selection, scenario switching, and texture previews should be grouped inside a collapsed developer console.
 - The UI must work for both manual play and full hosting demo mode.
+- Practice mode must be reachable from the compact HUD and via `?mode=play`.
+- In practice mode, the initial screen must show `开牌`, then `摇骰定庄`, then `庄家摇骰定金位` before normal play.
+- In practice mode after a win, clicking `下一局` must start the next round with the winner as dealer and pause at the dealer dice step for gold/draw-position selection.
+- In practice mode after gold reveal, the default action dock must expose only the human player's legal actions, while robot-hosted turns advance automatically.
+- In practice mode, when the human seat's only legal action is `摸牌`, the system must auto-draw and pause only after a decision action becomes available.
 
 ### 10.4 Deployment
 
@@ -647,10 +672,13 @@ The MVP is acceptable when:
 - A player can Peng.
 - A player can perform legal Kongs.
 - A player can discard.
-- Other players can respond to a discard.
-- Hu responses take priority over Peng and Gang claims on the same discard.
+- Other players can respond to a discard with Peng or Gang, but not Hu.
+- Gang responses take priority over Peng claims on the same discard.
 - The game can detect at least standard winning hands.
 - Four hosted robots can complete a round without human input.
+- A human can start practice mode, open the table, roll dice for dealer, roll for gold reveal, play East manually, receive automatic draws when no decision is required, and have the other three seats robot-hosted.
+- A user can trigger a finish-round control and reach settlement plus a ready next-round action.
+- The default browser view keeps the developer console collapsed while preserving access to settings and debug controls.
 - The 3D table visibly shows hands, wall, flowers, melds, and discards.
 - Hidden and public tile areas follow the visibility rules in this document.
 - The user can switch between available Mahjong texture collections without restarting the demo.

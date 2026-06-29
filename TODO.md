@@ -81,8 +81,13 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Current response-window tests cover engine-level rejection of out-of-turn and unoffered response actions.
 - Current win tests distinguish standard, seven-pairs, and gold-completed seven-pairs patterns for settlement.
 - Current response-window tests cover Hu priority over lower-priority claims and open-Kong priority over Peng-only claims.
-- Current presentation tests cover settlement reason propagation, response-cue metadata, latest-action metadata, temporary responding discards, showdown type metadata, and settlement auto-reveal flags in the UI view model.
+- Current engine tests cover full-round robot completion to settlement, including preserving manual/hosted seat settings after temporary finish-round hosting.
+- Current presentation tests cover settlement reason propagation, response-cue metadata, latest-action metadata, temporary responding discards, showdown type metadata, settlement auto-reveal flags, and White-as-gold highlighting/sorting in the UI view model.
 - The right-side HUD now uses a compact automatic-table control-console skin with light bars, inset transport controls, and pressed-state buttons.
+- The first-play HUD now defaults to a compact game-status bar plus necessary-action dock, while the developer console is collapsed by default and contains settings, scenario switching, texture previews, robot hosting toggles, logs, and debug controls.
+- Practice mode is available from `?mode=play` and the `进入实战` status-bar action; it starts with `开牌`, `摇骰定庄`, and `庄家摇骰定金位`, then keeps East manual, South/West/North hosted, and the default action dock filtered to human actions.
+- Next-round practice flow now assigns the winner as dealer after a win, then pauses for the dealer dice roll that determines gold and draw position before play resumes.
+- Human East auto-draws in practice mode when `摸牌` is the only legal action, so manual play stops at real decisions.
 - The HUD shows a contextual discard hint for selectable 3D hand tiles.
 - The human HUD discard action confirms the selected 3D hand tile instead of defaulting to the first tile.
 - The HUD gold tile preview now uses the selected Mahjong face atlas instead of rendering text inside a mini tile.

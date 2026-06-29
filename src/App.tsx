@@ -1,8 +1,12 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { GameHud } from "./components/hud/GameHud";
 import {
+  advanceOpeningToGoldReveal,
   advanceSystemUntilDecision,
+  completeRoundByHostedRobots,
   createGame,
+  createNextReadyRound,
+  createReadyGame,
   getLegalActions,
   reduceGame,
   setHosted,
@@ -11,7 +15,6 @@ import {
 import { toGameView } from "./game/presentation";
 import {
   createEastAddedKongDemoGame,
-  createEastQiangJinDemoGame,
   createEastConcealedKongDemoGame,
   createEastDoubleYouDemoGame,
   createEastDoubleYouHuDemoGame,
@@ -20,10 +23,8 @@ import {
   createEastOpenKongDemoGame,
   createEastPengDemoGame,
   createEastResponseDemoGame,
-  createEastRobKongDemoGame,
   createEastSevenPairsDemoGame,
   createEastSelfHuDemoGame,
-  createEastThreeGoldDemoGame,
   createEastTripleYouDemoGame,
   createEastTripleYouHuDemoGame,
   createEastYouJinDemoGame,
@@ -31,7 +32,9 @@ import {
   createWallDrawDemoGame,
 } from "./game/scenarios";
 import type { GameAction, GameState, LegalAction, Seat } from "./game/types";
-import { SEAT_ORDER, seatLabel, tileLabel } from "./game/tiles";
+import { SEAT_ORDER, tileLabel } from "./game/tiles";
+import { createTranslator, DEFAULT_LANGUAGE, isLanguage, type Language } from "./i18n";
+import { actionDisplayLabel, localizeGameView, seatDisplayLabel, tileDisplayLabel, translateChineseGameText } from "./i18n/gameText";
 import { DEFAULT_MAHJONG_SKIN_ID, isMahjongSkinId, mahjongSkins, type MahjongSkinId } from "./mahjongSkins";
 
 const MahjongScene = lazy(() => import("./components/scene/MahjongScene").then((module) => ({ default: module.MahjongScene })));
@@ -63,13 +66,22 @@ const demoScenarios = [
   { id: "east-triple-you-hu", label: "三胡" },
   { id: "east-flower-kong", label: "花杠" },
   { id: "gold-flower-reroll", label: "翻花" },
-  { id: "east-three-gold", label: "三金" },
-  { id: "east-qiang-jin", label: "抢金" },
-  { id: "east-rob-kong", label: "抢杠" },
   { id: "wall-draw", label: "流局" },
 ] as const;
 
 type DemoScenarioId = (typeof demoScenarios)[number]["id"];
+type PlayMode = "demo" | "practice";
+type OpeningStep = "ready" | "dealer" | "gold" | "playing";
+type DicePair = [number, number];
+
+type PracticeOpening = {
+  step: OpeningStep;
+  seed: number;
+  source?: "initial" | "nextRound";
+  dealer?: Seat;
+  dealerDice?: DicePair;
+  goldDice?: DicePair;
+};
 
 const initialHosted: Record<Seat, boolean> = {
   east: false,
@@ -83,9 +95,18 @@ function scenarioFromUrl(): DemoScenarioId {
   return demoScenarios.some((option) => option.id === scenario) ? (scenario as DemoScenarioId) : "default";
 }
 
+function modeFromUrl(): PlayMode {
+  return new URLSearchParams(window.location.search).get("mode") === "play" ? "practice" : "demo";
+}
+
 function skinFromUrl(): MahjongSkinId {
   const skin = new URLSearchParams(window.location.search).get("skin");
   return isMahjongSkinId(skin) ? skin : DEFAULT_MAHJONG_SKIN_ID;
+}
+
+function languageFromUrl(): Language {
+  const language = new URLSearchParams(window.location.search).get("lang");
+  return isLanguage(language) ? language : DEFAULT_LANGUAGE;
 }
 
 function createDemoGame(scenario: DemoScenarioId) {
@@ -113,9 +134,6 @@ function createDemoGame(scenario: DemoScenarioId) {
   if (scenario === "east-added-kong") {
     return createEastAddedKongDemoGame();
   }
-  if (scenario === "east-three-gold") {
-    return createEastThreeGoldDemoGame();
-  }
   if (scenario === "east-you-jin") {
     return createEastYouJinDemoGame();
   }
@@ -137,22 +155,67 @@ function createDemoGame(scenario: DemoScenarioId) {
   if (scenario === "gold-flower-reroll") {
     return createGoldFlowerRerollDemoGame();
   }
-  if (scenario === "east-qiang-jin") {
-    return createEastQiangJinDemoGame();
-  }
-  if (scenario === "east-rob-kong") {
-    return createEastRobKongDemoGame();
-  }
   if (scenario === "wall-draw") {
     return createWallDrawDemoGame();
   }
   return advanceSystemUntilDecision(createGame(initialHosted));
 }
 
+function newPracticeSeed() {
+  return Math.max(1, Date.now() % 2147483647);
+}
+
+function createPracticeOpening(seed = newPracticeSeed()): PracticeOpening {
+  return { step: "ready", seed, source: "initial" };
+}
+
+function rollDicePair(): DicePair {
+  return [(Math.floor(Math.random() * 6) + 1) as DicePair[0], (Math.floor(Math.random() * 6) + 1) as DicePair[1]];
+}
+
+function diceTotal(dice?: DicePair) {
+  return dice ? dice[0] + dice[1] : 0;
+}
+
+function dealerFromDice(dice: DicePair): Seat {
+  return SEAT_ORDER[(diceTotal(dice) - 1) % SEAT_ORDER.length];
+}
+
+function wallOffsetFromDice(dice: DicePair, dealer: Seat) {
+  const tilesPerWallSide = 36;
+  return SEAT_ORDER.indexOf(dealer) * tilesPerWallSide + diceTotal(dice) * 2;
+}
+
+function hostedMapFromGameState(state: GameState): Record<Seat, boolean> {
+  return {
+    east: state.players.east.hosted,
+    south: state.players.south.hosted,
+    west: state.players.west.hosted,
+    north: state.players.north.hosted,
+  };
+}
+
+function scoreMapFromGameState(state: GameState): Record<Seat, number> {
+  return {
+    east: state.players.east.score,
+    south: state.players.south.score,
+    west: state.players.west.score,
+    north: state.players.north.score,
+  };
+}
+
 function updateScenarioUrl(scenario: DemoScenarioId) {
   const url = new URL(window.location.href);
+  url.searchParams.delete("mode");
   if (scenario === "default") url.searchParams.delete("scenario");
   else url.searchParams.set("scenario", scenario);
+  window.history.replaceState(null, "", url);
+}
+
+function updatePracticeUrl() {
+  const url = new URL(window.location.href);
+  url.searchParams.set("mode", "play");
+  url.searchParams.delete("scenario");
   window.history.replaceState(null, "", url);
 }
 
@@ -160,6 +223,13 @@ function updateSkinUrl(skinId: MahjongSkinId) {
   const url = new URL(window.location.href);
   if (skinId === DEFAULT_MAHJONG_SKIN_ID) url.searchParams.delete("skin");
   else url.searchParams.set("skin", skinId);
+  window.history.replaceState(null, "", url);
+}
+
+function updateLanguageUrl(language: Language) {
+  const url = new URL(window.location.href);
+  if (language === DEFAULT_LANGUAGE) url.searchParams.delete("lang");
+  else url.searchParams.set("lang", language);
   window.history.replaceState(null, "", url);
 }
 
@@ -201,8 +271,13 @@ function toGameAction(state: GameState, action: LegalAction): GameAction | undef
 }
 
 export default function App() {
+  const initialPracticeOpening: PracticeOpening = modeFromUrl() === "practice" ? createPracticeOpening() : { step: "playing", seed: newPracticeSeed() };
+  const [playMode, setPlayMode] = useState<PlayMode>(() => modeFromUrl());
+  const [practiceOpening, setPracticeOpening] = useState<PracticeOpening>(() => initialPracticeOpening);
   const [demoScenario, setDemoScenario] = useState<DemoScenarioId>(() => scenarioFromUrl());
-  const [gameState, setGameState] = useState<GameState>(() => createDemoGame(scenarioFromUrl()));
+  const [gameState, setGameState] = useState<GameState>(() =>
+    modeFromUrl() === "practice" ? createReadyGame(initialHosted, { seed: initialPracticeOpening.seed }) : createDemoGame(scenarioFromUrl()),
+  );
   const [running, setRunning] = useState(false);
   const [revealRobots, setRevealRobots] = useState(false);
   const [selectedAction, setSelectedAction] = useState("出牌");
@@ -210,10 +285,19 @@ export default function App() {
   const [responseSeconds, setResponseSeconds] = useState(RESPONSE_SECONDS);
   const [hostedSpeed, setHostedSpeed] = useState<HostedSpeedLabel>("中");
   const [selectedSkinId, setSelectedSkinId] = useState<MahjongSkinId>(() => skinFromUrl());
+  const [language, setLanguage] = useState<Language>(() => languageFromUrl());
 
   const view = useMemo(() => toGameView(gameState), [gameState]);
+  const localizedView = useMemo(() => localizeGameView(view, language), [language, view]);
+  const t = useMemo(() => createTranslator(language), [language]);
   const legalActions = useMemo(() => getLegalActions(gameState), [gameState]);
   const legalLabels = useMemo(() => legalActionLabels(legalActions), [legalActions]);
+  const playLegalLabels = useMemo(() => {
+    if (playMode === "practice" && practiceOpening.step !== "playing") return [];
+    return legalActionLabels(
+      legalActions.filter((action) => action.type === "startRound" || ("seat" in action && action.seat === "east" && !gameState.players.east.hosted)),
+    );
+  }, [gameState.players.east.hosted, legalActions, playMode, practiceOpening.step]);
   const humanDiscardAction = useMemo(() => findDiscardAction(legalActions, "east"), [legalActions]);
   const playableTileIds = useMemo(() => humanDiscardAction?.tileIds ?? [], [humanDiscardAction]);
   const revealPrivateTiles = revealRobots || view.revealHands;
@@ -223,9 +307,9 @@ export default function App() {
     return [...eastView.hand, ...(eastView.drawnTile ? [eastView.drawnTile] : [])].find((tile) => tile.id === selectedTileId)?.label;
   }, [selectedTileId, view.players.east]);
   const actionHint = selectedTileLabel
-    ? `已选中 ${selectedTileLabel} · 再点确认`
+    ? t("hint.selectTile", { tile: tileDisplayLabel(selectedTileLabel, language) })
     : playableTileIds.length > 0 && !gameState.players.east.hosted
-      ? "等待选择出牌"
+      ? t("hint.waitDiscard")
       : undefined;
   const humanResponseActions = useMemo(() => {
     if (gameState.phase !== "discardResponse" || gameState.currentSeat !== "east" || gameState.players.east.hosted) return [];
@@ -239,12 +323,23 @@ export default function App() {
           .join("-")}`
       : "";
   const responsePrompt = pendingSpecialWin
-    ? `开局${pendingSpecialWin.winType === "threeGold" ? "三金倒" : "抢金"}`
+    ? t("response.disabledSpecial", { type: translateChineseGameText(pendingSpecialWin.winType === "threeGold" ? "三金倒" : "抢金", language) })
     : gameState.pendingAddedKong
-      ? `${seatLabel(gameState.pendingAddedKong.seat)}补杠 ${tileLabel(gameState.pendingAddedKong.tile)}`
+      ? t("response.pendingAddedKong", {
+          seat: seatDisplayLabel(gameState.pendingAddedKong.seat, language),
+          tile: tileDisplayLabel(tileLabel(gameState.pendingAddedKong.tile), language),
+        })
       : gameState.lastDiscard
-        ? `${seatLabel(gameState.lastDiscard.fromSeat)}打出 ${tileLabel(gameState.lastDiscard.tile)}`
-        : "等待响应";
+        ? t("response.pendingDiscard", {
+            seat: seatDisplayLabel(gameState.lastDiscard.fromSeat, language),
+            tile: tileDisplayLabel(tileLabel(gameState.lastDiscard.tile), language),
+          })
+        : t("response.waiting");
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = t("app.title");
+  }, [language, t]);
 
   useEffect(() => {
     if (!running) return;
@@ -254,6 +349,24 @@ export default function App() {
     }, intervalMs);
     return () => window.clearInterval(timer);
   }, [hostedSpeed, running]);
+
+  useEffect(() => {
+    if (!running) return;
+    if (playMode !== "practice" || practiceOpening.step !== "playing") return;
+    if (gameState.phase !== "draw" || gameState.currentSeat !== "east" || gameState.players.east.hosted) return;
+    if (!legalActions.some((action) => action.type === "draw" && action.seat === "east")) return;
+
+    const timer = window.setTimeout(() => {
+      setSelectedAction("出牌");
+      setSelectedTileId(undefined);
+      setGameState((state) => {
+        if (state.phase !== "draw" || state.currentSeat !== "east" || state.players.east.hosted) return state;
+        return advanceSystemUntilDecision(reduceGame(state, { type: "draw", seat: "east" }));
+      });
+    }, 180);
+
+    return () => window.clearTimeout(timer);
+  }, [gameState.currentSeat, gameState.phase, gameState.players.east.hosted, legalActions, playMode, practiceOpening.step, running]);
 
   useEffect(() => {
     if (selectedTileId && !playableTileIds.includes(selectedTileId)) setSelectedTileId(undefined);
@@ -294,7 +407,17 @@ export default function App() {
     setGameState((state) => stepHosted(state));
   }
 
+  function finishRound() {
+    setRunning(false);
+    setSelectedTileId(undefined);
+    setGameState((state) => completeRoundByHostedRobots(state));
+  }
+
   function resetDemo() {
+    if (playMode === "practice") {
+      resetPracticeOpening();
+      return;
+    }
     setGameState(createDemoGame(demoScenario));
     setRunning(false);
     setRevealRobots(false);
@@ -302,9 +425,82 @@ export default function App() {
     setSelectedTileId(undefined);
   }
 
+  function startPractice() {
+    const opening = createPracticeOpening();
+    updatePracticeUrl();
+    setPlayMode("practice");
+    setPracticeOpening(opening);
+    setDemoScenario("default");
+    setGameState(createReadyGame(initialHosted, { seed: opening.seed }));
+    setRunning(false);
+    setRevealRobots(false);
+    setSelectedAction("出牌");
+    setSelectedTileId(undefined);
+  }
+
+  function resetPracticeOpening() {
+    const opening = createPracticeOpening();
+    setPracticeOpening(opening);
+    setGameState(createReadyGame(initialHosted, { seed: opening.seed }));
+    setRunning(false);
+    setRevealRobots(false);
+    setSelectedAction("出牌");
+    setSelectedTileId(undefined);
+  }
+
+  function openPracticeTiles() {
+    setPracticeOpening((opening) => ({ ...opening, step: "dealer", dealer: undefined, dealerDice: undefined, goldDice: undefined }));
+    setRunning(false);
+  }
+
+  function rollPracticeDealer() {
+    const dealerDice = rollDicePair();
+    const dealer = dealerFromDice(dealerDice);
+    setPracticeOpening((opening) => ({ ...opening, step: "gold", source: "initial", dealer, dealerDice, goldDice: undefined }));
+    setGameState(createReadyGame(initialHosted, { seed: practiceOpening.seed, dealer }));
+    setRunning(false);
+    setSelectedTileId(undefined);
+  }
+
+  function rollPracticeGold() {
+    const goldDice = rollDicePair();
+    const dealer = practiceOpening.dealer ?? gameState.dealer;
+    const dealtState = advanceOpeningToGoldReveal(
+      createGame(hostedMapFromGameState(gameState), {
+        dealer,
+        round: gameState.round,
+        scores: scoreMapFromGameState(gameState),
+        seed: practiceOpening.seed,
+        wallOffset: wallOffsetFromDice(goldDice, dealer),
+      }),
+    );
+    setPracticeOpening((opening) => ({ ...opening, step: "playing", goldDice }));
+    setGameState(advanceSystemUntilDecision(reduceGame(dealtState, { type: "revealGold" })));
+    setRunning(true);
+    setSelectedTileId(undefined);
+  }
+
+  function startPracticeNextRound() {
+    const nextRound = createNextReadyRound(gameState);
+    setPracticeOpening({
+      step: "gold",
+      seed: gameState.step + 20260715,
+      source: "nextRound",
+      dealer: nextRound.dealer,
+      dealerDice: undefined,
+      goldDice: undefined,
+    });
+    setGameState(nextRound);
+    setRunning(false);
+    setSelectedAction("出牌");
+    setSelectedTileId(undefined);
+  }
+
   function chooseDemoScenario(scenario: string) {
     const nextScenario = demoScenarios.some((option) => option.id === scenario) ? (scenario as DemoScenarioId) : "default";
     updateScenarioUrl(nextScenario);
+    setPlayMode("demo");
+    setPracticeOpening({ step: "playing", seed: newPracticeSeed() });
     setDemoScenario(nextScenario);
     setGameState(createDemoGame(nextScenario));
     setRunning(false);
@@ -316,6 +512,11 @@ export default function App() {
   function chooseSkin(skinId: MahjongSkinId) {
     updateSkinUrl(skinId);
     setSelectedSkinId(skinId);
+  }
+
+  function chooseLanguage(nextLanguage: Language) {
+    updateLanguageUrl(nextLanguage);
+    setLanguage(nextLanguage);
   }
 
   function chooseAction(label: string) {
@@ -336,6 +537,11 @@ export default function App() {
   function applyLegalAction(legalAction: LegalAction) {
     const gameAction = toGameAction(gameState, legalAction);
     if (!gameAction) return;
+
+    if (playMode === "practice" && gameAction.type === "startRound") {
+      startPracticeNextRound();
+      return;
+    }
 
     setSelectedTileId(undefined);
     setGameState((state) => advanceSystemUntilDecision(reduceGame(state, gameAction)));
@@ -362,22 +568,26 @@ export default function App() {
   return (
     <div className="app-shell">
       <div className="scene-layer">
-        <Suspense fallback={<div className="scene-loading">3D 桌面加载中</div>}>
+        <Suspense fallback={<div className="scene-loading">{t("app.loadingScene")}</div>}>
           <MahjongScene
             skinId={selectedSkinId}
-            players={view.players}
-            activeSeat={view.activeSeat}
-            dealer={view.dealer}
+            players={localizedView.players}
+            activeSeat={localizedView.activeSeat}
+            dealer={localizedView.dealer}
             revealRobots={revealPrivateTiles}
-            goldTile={view.goldTile}
-            settlement={view.settlement}
-            responseCue={view.responseCue}
-            actionCue={view.actionCue}
-            wallCount={view.wallCount}
-            latestLog={view.logs[0]}
+            goldTile={localizedView.goldTile}
+            goldReveal={localizedView.goldReveal}
+            settlement={localizedView.settlement}
+            responseCue={localizedView.responseCue}
+            actionCue={localizedView.actionCue}
+            wallCount={localizedView.wallCount}
+            wallHeadIndex={localizedView.wallHeadIndex}
+            wallTailIndex={localizedView.wallTailIndex}
+            latestLog={localizedView.logs[0]}
             latestLogId={gameState.logs[0]?.id}
             playableTileIds={playableTileIds}
             selectedTileId={selectedTileId}
+            showTableGuides={playMode !== "practice"}
             onTileClick={chooseTile}
             onClearTileSelection={() => setSelectedTileId(undefined)}
           />
@@ -385,26 +595,86 @@ export default function App() {
       </div>
 
       {humanResponseActions.length > 0 && (
-        <div className="response-panel" role="dialog" aria-label="响应窗口">
+        <div className="response-panel" role="dialog" aria-label={t("response.dialog")}>
           <div className="response-copy">
-            <span>响应窗口</span>
+            <span>{t("response.dialog")}</span>
             <strong>{responsePrompt}</strong>
           </div>
           <div className="response-actions">
             {humanResponseActions.map((action) => (
               <button className={`response-button ${action.type === "hu" ? "win" : ""}`} key={action.label} onClick={() => chooseResponse(action)}>
-                {action.label}
+                {actionDisplayLabel(action.label, language)}
               </button>
             ))}
           </div>
-          <div className="response-timer" aria-label={`倒计时 ${responseSeconds} 秒`}>
+          <div className="response-timer" aria-label={t("response.countdown", { seconds: responseSeconds })}>
             <div style={{ width: `${Math.max(0, responseSeconds / RESPONSE_SECONDS) * 100}%` }} />
           </div>
         </div>
       )}
 
+      {playMode === "practice" && practiceOpening.step !== "playing" && (
+        <div className="opening-panel" role="dialog" aria-label={t("opening.dialog")}>
+          <div className="opening-copy">
+            <span>{t("opening.dialog")}</span>
+            <strong>
+              {practiceOpening.step === "ready"
+                ? t("opening.openTiles")
+                : practiceOpening.step === "dealer"
+                  ? t("opening.rollDealer")
+                  : t("opening.rollGold", { dealer: seatDisplayLabel(practiceOpening.dealer ?? "east", language) })}
+            </strong>
+            <p>
+              {practiceOpening.step === "ready"
+                ? t("opening.openTilesDetail")
+                : practiceOpening.step === "dealer"
+                  ? t("opening.rollDealerDetail")
+                  : practiceOpening.source === "nextRound"
+                    ? t("opening.nextRoundGoldDetail", { dealer: seatDisplayLabel(practiceOpening.dealer ?? "east", language) })
+                    : t("opening.rollGoldDetail", {
+                        dealer: seatDisplayLabel(practiceOpening.dealer ?? "east", language),
+                        dice: practiceOpening.dealerDice?.join(" + "),
+                        total: diceTotal(practiceOpening.dealerDice),
+                      })}
+            </p>
+          </div>
+          <div className="opening-dice" aria-label={t("opening.dice")}>
+            {(practiceOpening.step === "gold" ? practiceOpening.dealerDice : practiceOpening.goldDice ?? practiceOpening.dealerDice)?.map((value, index) => (
+              <span key={`${value}-${index}`}>{value}</span>
+            )) ?? (
+              <>
+                <span>?</span>
+                <span>?</span>
+              </>
+            )}
+          </div>
+          <div className="opening-actions">
+            {practiceOpening.step === "ready" && (
+              <button className="opening-button primary" onClick={openPracticeTiles}>
+                {t("opening.openTiles")}
+              </button>
+            )}
+            {practiceOpening.step === "dealer" && (
+              <button className="opening-button primary" onClick={rollPracticeDealer}>
+                {t("opening.rollDealer")}
+              </button>
+            )}
+            {practiceOpening.step === "gold" && (
+              <button className="opening-button primary" onClick={rollPracticeGold}>
+                {t("opening.rollGoldButton")}
+              </button>
+            )}
+            <button className="opening-button" onClick={resetPracticeOpening}>
+              {t("opening.restart")}
+            </button>
+          </div>
+        </div>
+      )}
+
       <GameHud
-        view={view}
+        view={localizedView}
+        playMode={playMode}
+        language={language}
         running={running}
         revealRobots={revealRobots}
         hostedSpeed={hostedSpeed}
@@ -413,12 +683,16 @@ export default function App() {
         demoScenarios={demoScenarios}
         selectedDemoScenario={demoScenario}
         selectedAction={selectedAction}
+        playActionLabels={playLegalLabels}
         legalActionLabels={legalLabels}
         actionHint={actionHint}
+        onLanguage={chooseLanguage}
         onToggleSeat={toggleSeat}
         onToggleAllHosted={toggleAllHosted}
+        onStartPractice={startPractice}
         onToggleRunning={() => setRunning((value) => !value)}
         onHostedSpeed={setHostedSpeed}
+        onFinishRound={finishRound}
         onSkin={chooseSkin}
         onDemoScenario={chooseDemoScenario}
         onStep={runStep}

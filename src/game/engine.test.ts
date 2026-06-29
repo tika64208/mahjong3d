@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { advanceSystemUntilDecision, chooseRobotAction, createGame, createGameFromWall, getLegalActions, reduceGame, stepHosted } from "./engine";
+import {
+  advanceOpeningToGoldReveal,
+  advanceSystemUntilDecision,
+  chooseRobotAction,
+  completeRoundByHostedRobots,
+  createGame,
+  createGameFromWall,
+  createNextReadyRound,
+  createReadyGame,
+  getLegalActions,
+  reduceGame,
+  stepHosted,
+} from "./engine";
 import { createLongyanDeck, isFlower, SEAT_ORDER, tileLabel } from "./tiles";
 import type { Seat, Tile } from "./types";
 
@@ -35,12 +47,61 @@ describe("rules engine state machine", () => {
 
     expect(state.phase).toBe("dealerDiscard");
     expect(state.goldTile).toBeDefined();
+    expect(state.goldReveal?.tile.id).toBe(state.goldTile?.id);
+    expect(state.goldReveal?.wallIndex).toBe(state.wallTailIndex);
+    expect(state.reservedTiles.map((tile) => tile.id)).toContain(state.goldTile?.id);
     expect(state.currentSeat).toBe("east");
     expect(state.players.east.hand.length + (state.players.east.drawnTile ? 1 : 0)).toBe(14);
     expect(state.players.south.hand.length + (state.players.south.drawnTile ? 1 : 0)).toBe(13);
     expect(state.players.west.hand.length + (state.players.west.drawnTile ? 1 : 0)).toBe(13);
     expect(state.players.north.hand.length + (state.players.north.drawnTile ? 1 : 0)).toBe(13);
     expect(state.logs.some((entry) => entry.text.includes("翻金"))).toBe(true);
+  });
+
+  it("can start from a ready wall before dealing", () => {
+    const state = createReadyGame(hosted, { seed: 20260715 });
+
+    expect(state.phase).toBe("setup");
+    expect(state.wall).toHaveLength(144);
+    expect(state.players.east.hand).toHaveLength(0);
+    expect(state.goldTile).toBeUndefined();
+  });
+
+  it("applies a dice-derived wall offset before dealing", () => {
+    const base = createReadyGame(hosted, { seed: 20260715 });
+    const shifted = createReadyGame(hosted, { seed: 20260715, wallOffset: 14 });
+
+    expect(shifted.wall).toHaveLength(144);
+    expect(shifted.wall[0].id).toBe(base.wall[14].id);
+    expect(shifted.wall[143].id).toBe(base.wall[13].id);
+  });
+
+  it("supports a dice-selected dealer and stops before dealer gold reveal", () => {
+    const state = advanceOpeningToGoldReveal(createGame(hosted, { seed: 20260715, dealer: "west" }));
+
+    expect(state.dealer).toBe("west");
+    expect(state.currentSeat).toBe("west");
+    expect(state.phase).toBe("goldReveal");
+    expect(state.goldTile).toBeUndefined();
+    expect(state.players.west.hand.length + (state.players.west.drawnTile ? 1 : 0)).toBe(14);
+    expect(state.players.east.hand.length + (state.players.east.drawnTile ? 1 : 0)).toBe(13);
+  });
+
+  it("deals from the dealer in four-tile batches, then singles, then the dealer extra tile", () => {
+    const wall = Array.from({ length: 144 }, (_, index) => uniqueTile("1m", `deal-${String(index).padStart(3, "0")}`));
+    const state = createGameFromWall(hosted, wall, { dealer: "west" });
+
+    expect(state.phase).toBe("openingFlowerReplacement");
+    expect(state.wallHeadIndex).toBe(53);
+    expect(state.players.west.hand.map((tile) => tile.id)).toEqual(expect.arrayContaining(["deal-000", "deal-001", "deal-002", "deal-003"]));
+    expect(state.players.north.hand.map((tile) => tile.id)).toEqual(expect.arrayContaining(["deal-004", "deal-005", "deal-006", "deal-007"]));
+    expect(state.players.east.hand.map((tile) => tile.id)).toEqual(expect.arrayContaining(["deal-008", "deal-009", "deal-010", "deal-011"]));
+    expect(state.players.south.hand.map((tile) => tile.id)).toEqual(expect.arrayContaining(["deal-012", "deal-013", "deal-014", "deal-015"]));
+    expect(state.players.west.hand.map((tile) => tile.id)).toContain("deal-048");
+    expect(state.players.north.hand.map((tile) => tile.id)).toContain("deal-049");
+    expect(state.players.east.hand.map((tile) => tile.id)).toContain("deal-050");
+    expect(state.players.south.hand.map((tile) => tile.id)).toContain("deal-051");
+    expect(state.players.west.drawnTile?.id).toBe("deal-052");
   });
 
   it("advances hosted robot play through actual discard state", () => {
@@ -51,6 +112,85 @@ describe("rules engine state machine", () => {
     expect(afterStep.currentSeat).toBe("south");
     expect(afterStep.phase).toBe("draw");
     expect(afterStep.logs[0].text).toContain("东家：打出");
+  });
+
+  it("merges and sorts a retained drawn tile when discarding from the original hand", () => {
+    const deck = createLongyanDeck();
+    const hand = ["3m", "1m", "5p"].map((code) => takeTileByCode(deck, code));
+    const drawnTile = takeTileByCode(deck, "2m");
+    const discard = hand.find((tile) => tileLabel(tile) === "五筒")!;
+    const base = advanceSystemUntilDecision(createGame(hosted, 20260715));
+    const state = {
+      ...base,
+      phase: "discard" as const,
+      currentSeat: "east" as const,
+      pendingResponses: [],
+      pendingSpecialWins: [],
+      lastDiscard: undefined,
+      players: {
+        ...base.players,
+        east: { ...base.players.east, hand, drawnTile, melds: [], discards: [] },
+        south: { ...base.players.south, hand: [], drawnTile: undefined, melds: [], discards: [] },
+        west: { ...base.players.west, hand: [], drawnTile: undefined, melds: [], discards: [] },
+        north: { ...base.players.north, hand: [], drawnTile: undefined, melds: [], discards: [] },
+      },
+    };
+
+    const afterDiscard = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
+
+    expect(afterDiscard.players.east.drawnTile).toBeUndefined();
+    expect(afterDiscard.players.east.hand.map(tileLabel)).toEqual(["一万", "二万", "三万"]);
+    expect(afterDiscard.players.east.discards.map(tileLabel)).toEqual(["五筒"]);
+  });
+
+  it("does not overwrite a retained drawn tile when drawing again", () => {
+    const deck = createLongyanDeck();
+    const retainedDrawnTile = takeTileByCode(deck, "2m");
+    const nextDrawnTile = takeTileByCode(deck, "3m");
+    const base = advanceSystemUntilDecision(createGame(hosted, 20260715));
+    const state = {
+      ...base,
+      phase: "draw" as const,
+      currentSeat: "east" as const,
+      wall: [nextDrawnTile],
+      pendingResponses: [],
+      pendingSpecialWins: [],
+      lastDiscard: undefined,
+      players: {
+        ...base.players,
+        east: { ...base.players.east, hand: [takeTileByCode(deck, "1m")], drawnTile: retainedDrawnTile, melds: [], discards: [] },
+      },
+    };
+
+    const afterDraw = reduceGame(state, { type: "draw", seat: "east" });
+
+    expect(afterDraw.players.east.hand.map(tileLabel)).toEqual(["一万", "二万"]);
+    expect(afterDraw.players.east.drawnTile && tileLabel(afterDraw.players.east.drawnTile)).toBe("三万");
+  });
+
+  it("can finish a full hosted round to settlement", () => {
+    const initial = advanceSystemUntilDecision(createGame(hosted, 20260715));
+
+    const settled = completeRoundByHostedRobots(initial);
+
+    expect(settled.phase).toBe("roundEnded");
+    expect(settled.settlement).toBeDefined();
+    expect(settled.logs.some((entry) => entry.text.includes("本局进入快速托管") || entry.text.includes("本局流局") || entry.text.includes("胡"))).toBe(
+      true,
+    );
+  });
+
+  it("finishes a manual-player round by temporary robot hosting while preserving hosting settings", () => {
+    const manualEast = { ...hosted, east: false };
+    const initial = advanceSystemUntilDecision(createGame(manualEast, 20260715));
+
+    const settled = completeRoundByHostedRobots(initial);
+
+    expect(settled.phase).toBe("roundEnded");
+    expect(settled.players.east.hosted).toBe(false);
+    expect(settled.players.south.hosted).toBe(true);
+    expect(settled.players.west.hosted).toBe(true);
+    expect(settled.players.north.hosted).toBe(true);
   });
 
   it("robot discard strategy preserves sequences and pairs before isolated honors", () => {
@@ -134,10 +274,14 @@ describe("rules engine state machine", () => {
       currentSeat: "east" as const,
       goldTile: undefined,
       goldIndicator: undefined,
+      goldReveal: undefined,
+      reservedTiles: [],
+      wallHeadIndex: 142,
+      wallTailIndex: 143,
       pendingResponses: [],
       pendingSpecialWins: [],
       lastDiscard: undefined,
-      wall: [spring, red],
+      wall: [red, spring],
       players: {
         ...base.players,
         east: {
@@ -158,6 +302,9 @@ describe("rules engine state machine", () => {
     expect(afterReveal.phase).toBe("dealerDiscard");
     expect(afterReveal.goldTile).toMatchObject({ honor: "red" });
     expect(afterReveal.goldIndicator).toMatchObject({ honor: "red" });
+    expect(afterReveal.goldReveal?.tile.id).toBe(red.id);
+    expect(afterReveal.goldReveal?.wallIndex).toBe(142);
+    expect(afterReveal.reservedTiles.map((tile) => tile.id)).toContain(red.id);
     expect(afterReveal.players.east.flowers.map(tileLabel)).toEqual(["夏", "秋", "冬", "春"]);
     expect(afterReveal.players.east.flowerKongSets).toEqual(["season"]);
     expect(afterReveal.players.east.score).toBe(126);
@@ -297,7 +444,7 @@ describe("rules engine state machine", () => {
     expect(getLegalActions(response).map((action) => action.label)).toEqual(["碰", "过"]);
   });
 
-  it("prioritizes Hu responses over lower-priority Peng and open Kong claims", () => {
+  it("does not open discard Hu even when another player could win", () => {
     const { state, discard } = responseScenario({
       eastHand: ["5m"],
       southHand: ["5m", "5m", "5m"],
@@ -307,9 +454,9 @@ describe("rules engine state machine", () => {
     const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
 
     expect(response.phase).toBe("discardResponse");
-    expect(response.currentSeat).toBe("west");
-    expect(response.pendingResponses).toEqual([{ seat: "west", actions: ["hu"] }]);
-    expect(getLegalActions(response).map((action) => action.label)).toEqual(["胡", "过"]);
+    expect(response.currentSeat).toBe("south");
+    expect(response.pendingResponses).toEqual([{ seat: "south", actions: ["openKong", "peng"] }]);
+    expect(getLegalActions(response).map((action) => action.label)).toEqual(["公杠", "碰", "过"]);
   });
 
   it("prioritizes open Kong responses over lower-priority Peng claims", () => {
@@ -545,7 +692,7 @@ describe("rules engine state machine", () => {
     expect(afterKongAttempt.logs[0].text).toContain("补杠失败");
   });
 
-  it("opens a rob-kong Hu response before completing an added Kong", () => {
+  it("finalizes added Kong directly because rob-kong Hu is not allowed", () => {
     const { state, discard } = responseScenario({
       eastHand: ["5m"],
       southHand: ["5m", "5m"],
@@ -560,33 +707,27 @@ describe("rules engine state machine", () => {
     const legalKong = getLegalActions(readyToKong).find((action) => action.type === "addedKong");
     if (legalKong?.type !== "addedKong") throw new Error("Missing added Kong action");
 
-    const robWindow = reduceGame(readyToKong, {
+    const afterKong = reduceGame(readyToKong, {
       type: "addedKong",
       seat: "south",
       tileId: legalKong.tileId,
       meldId: legalKong.meldId,
     });
 
-    expect(robWindow.phase).toBe("discardResponse");
-    expect(robWindow.currentSeat).toBe("west");
-    expect(robWindow.pendingAddedKong).toMatchObject({ seat: "south", meldId: legalKong.meldId });
-    expect(robWindow.players.south.melds[0]).toMatchObject({ type: "peng" });
-    expect(robWindow.players.east.score).toBe(120);
-    expect(robWindow.players.south.score).toBe(96);
-    expect(robWindow.players.west.score).toBe(104);
-    expect(robWindow.players.north.score).toBe(88);
-    expect(getLegalActions(robWindow).map((action) => action.label)).toEqual(["胡", "过"]);
-
-    const afterHu = reduceGame(robWindow, { type: "hu", seat: "west" });
-    expect(afterHu.phase).toBe("roundEnded");
-    expect(afterHu.winner).toBe("west");
-    expect(afterHu.winType).toBe("robKong");
-    expect(afterHu.settlement).toMatchObject({ type: "win", winner: "west", winType: "robKong", discarder: "south" });
-    expect(afterHu.players.west.score).toBe(112);
-    expect(afterHu.players.south.score).toBe(88);
+    expect(afterKong.phase).toBe("draw");
+    expect(afterKong.currentSeat).toBe("south");
+    expect(afterKong.pendingAddedKong).toBeUndefined();
+    expect(afterKong.pendingResponses).toHaveLength(0);
+    expect(afterKong.players.south.melds[0]).toMatchObject({ type: "openKong", fromSeat: "east" });
+    expect(afterKong.players.south.melds[0].tiles).toHaveLength(4);
+    expect(afterKong.players.east.score).toBe(118);
+    expect(afterKong.players.south.score).toBe(100);
+    expect(afterKong.players.west.score).toBe(103);
+    expect(afterKong.players.north.score).toBe(87);
+    expect(afterKong.logs.some((entry) => entry.text.includes("系统：计分") && entry.text.includes("南家 +4（明杠收入）"))).toBe(true);
   });
 
-  it("finalizes added Kong after rob-kong responders pass", () => {
+  it("keeps added Kong finalization stable when another hand could have robbed it", () => {
     const { state, discard } = responseScenario({
       eastHand: ["5m"],
       southHand: ["5m", "5m"],
@@ -600,60 +741,42 @@ describe("rules engine state machine", () => {
     );
     const legalKong = getLegalActions(readyToKong).find((action) => action.type === "addedKong");
     if (legalKong?.type !== "addedKong") throw new Error("Missing added Kong action");
-    const robWindow = reduceGame(readyToKong, {
+    const afterKong = reduceGame(readyToKong, {
       type: "addedKong",
       seat: "south",
       tileId: legalKong.tileId,
       meldId: legalKong.meldId,
     });
 
-    const afterPass = reduceGame(robWindow, { type: "pass", seat: "west" });
-
-    expect(afterPass.phase).toBe("draw");
-    expect(afterPass.currentSeat).toBe("south");
-    expect(afterPass.pendingAddedKong).toBeUndefined();
-    expect(afterPass.pendingResponses).toHaveLength(0);
-    expect(afterPass.players.south.melds[0]).toMatchObject({ type: "openKong", fromSeat: "east" });
-    expect(afterPass.players.south.melds[0].tiles).toHaveLength(4);
-    expect(afterPass.players.south.hand.filter((tile) => tile.rank === 5 && tile.suit === "wan")).toHaveLength(0);
-    expect(afterPass.players.east.score).toBe(118);
-    expect(afterPass.players.south.score).toBe(100);
-    expect(afterPass.players.west.score).toBe(103);
-    expect(afterPass.players.north.score).toBe(87);
+    expect(afterKong.phase).toBe("draw");
+    expect(afterKong.currentSeat).toBe("south");
+    expect(afterKong.pendingAddedKong).toBeUndefined();
+    expect(afterKong.pendingResponses).toHaveLength(0);
+    expect(afterKong.players.south.melds[0]).toMatchObject({ type: "openKong", fromSeat: "east" });
+    expect(afterKong.players.south.melds[0].tiles).toHaveLength(4);
+    expect(afterKong.players.south.hand.filter((tile) => tile.rank === 5 && tile.suit === "wan")).toHaveLength(0);
+    expect(afterKong.players.east.score).toBe(118);
+    expect(afterKong.players.south.score).toBe(100);
+    expect(afterKong.players.west.score).toBe(103);
+    expect(afterKong.players.north.score).toBe(87);
   });
 
-  it("claims Hu from a discard and ends the round", () => {
+  it("does not allow Hu from another player's discard", () => {
     const { state, discard } = responseScenario({
       eastHand: ["red"],
       southHand: ["1m", "2m", "3m", "2p", "3p", "4p", "5s", "6s", "7s", "east", "east", "east", "red"],
     });
     const response = reduceGame(state, { type: "discard", seat: "east", tileId: discard.id });
 
-    expect(getLegalActions(response).map((action) => action.label)).toContain("胡");
+    expect(response.phase).toBe("draw");
+    expect(response.currentSeat).toBe("south");
+    expect(response.players.east.discards.map(tileLabel)).toContain("红中");
+    expect(getLegalActions(response).map((action) => action.label)).toEqual(["摸牌"]);
 
     const afterHu = reduceGame(response, { type: "hu", seat: "south" });
-    expect(afterHu.phase).toBe("roundEnded");
-    expect(afterHu.winner).toBe("south");
-    expect(afterHu.winType).toBe("discard");
-    expect(afterHu.settlement).toMatchObject({
-      type: "win",
-      winner: "south",
-      winType: "discard",
-      discarder: "east",
-      nextDealer: "south",
-      dealerContinues: false,
-    });
-    expect(afterHu.players.east.score).toBe(117);
-    expect(afterHu.players.south.score).toBe(101);
-    expect(afterHu.players.west.score).toBe(103);
-    expect(afterHu.players.north.score).toBe(87);
-
-    const nextRound = reduceGame(afterHu, { type: "startRound" });
-    expect(nextRound.round).toBe(2);
-    expect(nextRound.dealer).toBe("south");
-    expect(nextRound.currentSeat).toBe("south");
-    expect(nextRound.players.east.score).toBe(117);
-    expect(nextRound.players.south.score).toBe(101);
+    expect(afterHu.phase).toBe("draw");
+    expect(afterHu.winner).toBeUndefined();
+    expect(afterHu.logs[0].text).toContain("当前不能胡牌");
   });
 
   it("passes a response and commits the discard to the river", () => {
@@ -713,30 +836,18 @@ describe("rules engine state machine", () => {
     expect(afterHu.settlement?.summary).toContain("七对自摸");
   });
 
-  it("allows three-gold instant Hu from a non-standard active hand", () => {
+  it("does not allow three-gold as a standalone instant Hu", () => {
     const state = robotDiscardScenario({
       eastHand: ["red", "red", "red", "1m", "4m", "7m", "2p", "5p", "8p", "1s", "4s", "7s", "east", "south"],
       goldCode: "red",
     });
 
-    expect(getLegalActions(state).map((action) => action.label)).toContain("胡");
+    expect(getLegalActions(state).map((action) => action.label)).not.toContain("胡");
 
     const afterHu = reduceGame(state, { type: "hu", seat: "east" });
-    expect(afterHu.phase).toBe("roundEnded");
-    expect(afterHu.winner).toBe("east");
-    expect(afterHu.winType).toBe("threeGold");
-    expect(afterHu.settlement).toMatchObject({
-      type: "win",
-      winner: "east",
-      winType: "threeGold",
-      nextDealer: "east",
-      dealerContinues: true,
-    });
-    expect(afterHu.settlement?.summary).toContain("三金倒");
-    expect(afterHu.players.east.score).toBe(144);
-    expect(afterHu.players.south.score).toBe(88);
-    expect(afterHu.players.west.score).toBe(96);
-    expect(afterHu.players.north.score).toBe(80);
+    expect(afterHu.phase).toBe("dealerDiscard");
+    expect(afterHu.winner).toBeUndefined();
+    expect(afterHu.logs[0].text).toContain("牌型不成立");
   });
 
   it("declares You Jin by discarding the non-gold half of a gold pair", () => {
@@ -987,7 +1098,7 @@ describe("rules engine state machine", () => {
     expect(labels).not.toContain("补杠");
   });
 
-  it("opens an opening Qiang Jin window after gold reveal when taking gold completes a hand", () => {
+  it("does not open an opening Qiang Jin window after gold reveal", () => {
     const state = openingSpecialState({
       goldCode: "red",
       eastHand: ["1m", "4m", "7m", "2p", "5p", "8p", "1s", "4s", "7s", "east", "south", "west", "north", "white"],
@@ -996,32 +1107,13 @@ describe("rules engine state machine", () => {
 
     const afterReveal = reduceGame(state, { type: "revealGold" });
 
-    expect(afterReveal.phase).toBe("discardResponse");
-    expect(afterReveal.currentSeat).toBe("south");
-    expect(afterReveal.pendingSpecialWins).toEqual([{ seat: "south", winType: "qiangJin" }]);
-    expect(getLegalActions(afterReveal).map((action) => action.label)).toEqual(["胡", "过"]);
-    expect(chooseRobotAction(afterReveal, "south")).toEqual({ type: "hu", seat: "south" });
-
-    const afterHu = reduceGame(afterReveal, { type: "hu", seat: "south" });
-    expect(afterHu.phase).toBe("roundEnded");
-    expect(afterHu.winner).toBe("south");
-    expect(afterHu.winType).toBe("qiangJin");
-    expect(afterHu.settlement).toMatchObject({
-      type: "win",
-      winner: "south",
-      winType: "qiangJin",
-      basePoints: 4,
-      nextDealer: "south",
-      dealerContinues: false,
-    });
-    expect(afterHu.settlement?.summary).toContain("抢金");
-    expect(afterHu.players.east.score).toBe(112);
-    expect(afterHu.players.south.score).toBe(112);
-    expect(afterHu.players.west.score).toBe(100);
-    expect(afterHu.players.north.score).toBe(84);
+    expect(afterReveal.phase).toBe("dealerDiscard");
+    expect(afterReveal.currentSeat).toBe("east");
+    expect(afterReveal.pendingSpecialWins).toHaveLength(0);
+    expect(getLegalActions(afterReveal).map((action) => action.label)).toEqual(["出牌"]);
   });
 
-  it("continues to dealer discard when an opening Qiang Jin opportunity is passed", () => {
+  it("rejects pass when no opening Qiang Jin response exists", () => {
     const state = openingSpecialState({
       goldCode: "red",
       eastHand: ["1m", "4m", "7m", "2p", "5p", "8p", "1s", "4s", "7s", "east", "south", "west", "north", "white"],
@@ -1033,10 +1125,10 @@ describe("rules engine state machine", () => {
     expect(afterPass.phase).toBe("dealerDiscard");
     expect(afterPass.currentSeat).toBe("east");
     expect(afterPass.pendingSpecialWins).toHaveLength(0);
-    expect(getLegalActions(afterPass).map((action) => action.label)).toEqual(["出牌"]);
+    expect(afterPass.logs[0].text).toContain("过牌失败");
   });
 
-  it("prioritizes three-gold over opening Qiang Jin", () => {
+  it("does not open a three-gold special window after gold reveal", () => {
     const state = openingSpecialState({
       goldCode: "red",
       eastHand: ["red", "red", "red", "1m", "4m", "7m", "2p", "5p", "8p", "1s", "4s", "7s", "east", "south"],
@@ -1045,10 +1137,10 @@ describe("rules engine state machine", () => {
 
     const afterReveal = reduceGame(state, { type: "revealGold" });
 
-    expect(afterReveal.phase).toBe("discardResponse");
+    expect(afterReveal.phase).toBe("dealerDiscard");
     expect(afterReveal.currentSeat).toBe("east");
-    expect(afterReveal.pendingSpecialWins).toEqual([{ seat: "east", winType: "threeGold" }]);
-    expect(getLegalActions(afterReveal).map((action) => action.label)).toEqual(["胡", "过"]);
+    expect(afterReveal.pendingSpecialWins).toHaveLength(0);
+    expect(getLegalActions(afterReveal).map((action) => action.label)).toEqual(["出牌"]);
   });
 
   it("settles wall draw as dealer continuation with no score delta", () => {
@@ -1070,6 +1162,28 @@ describe("rules engine state machine", () => {
     expect(afterDraw.players.east.score).toBe(120);
     expect(afterDraw.players.south.score).toBe(96);
   });
+
+  it("keeps the revealed gold fixed at the wall tail while later draws consume the wall head", () => {
+    const state = advanceSystemUntilDecision(createGame(hosted, 20260715));
+    const beforeHeadIndex = state.wallHeadIndex;
+    const beforeTailIndex = state.wallTailIndex;
+    const goldId = state.goldTile?.id;
+
+    const afterDraw = reduceGame(
+      {
+        ...state,
+        phase: "draw" as const,
+        currentSeat: "south" as const,
+        pendingDraw: undefined,
+      },
+      { type: "draw", seat: "south" },
+    );
+
+    expect(afterDraw.wallHeadIndex).toBe(beforeHeadIndex + 1);
+    expect(afterDraw.wallTailIndex).toBe(beforeTailIndex);
+    expect(afterDraw.goldReveal?.wallIndex).toBe(beforeTailIndex);
+    expect(afterDraw.reservedTiles.map((tile) => tile.id)).toContain(goldId);
+  });
 });
 
 function scriptedWallWithEastOpeningFlower(): Tile[] {
@@ -1086,7 +1200,7 @@ function scriptedWallWithEastOpeningFlower(): Tile[] {
     dealTiles.push(tile);
   }
 
-  return [...dealTiles, replacement, gold, ...deck];
+  return [...dealTiles, replacement, ...deck, gold];
 }
 
 function takeTile(deck: Tile[], predicate: (tile: Tile) => boolean): Tile {
@@ -1248,6 +1362,10 @@ function openingSpecialState({
     currentSeat: "east" as const,
     goldTile: undefined,
     goldIndicator: undefined,
+    goldReveal: undefined,
+    reservedTiles: [],
+    wallHeadIndex: 143,
+    wallTailIndex: 143,
     pendingResponses: [],
     pendingSpecialWins: [],
     lastDiscard: undefined,

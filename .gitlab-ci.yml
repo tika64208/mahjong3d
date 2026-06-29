@@ -38,5 +38,8 @@ pages:
   artifacts:
     paths:
       - public
+  environment:
+    name: gitlab-pages
+    url: $CI_PAGES_URL
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

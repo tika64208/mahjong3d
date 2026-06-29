@@ -18,7 +18,7 @@ import {
 import { OrbitControls as OrbitControlsImpl } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { seatConfig, TILE_DEPTH, TILE_HEIGHT, TILE_WIDTH, type Vec3 } from "../../demoData/seatLayout";
-import type { ActionCueView, PlayerView, ResponseCueView, SettlementView, ViewTile } from "../../game/presentation";
+import type { ActionCueView, GameView, PlayerView, ResponseCueView, SettlementView, ViewTile } from "../../game/presentation";
 import type { Seat } from "../../game/types";
 import { SEAT_ORDER } from "../../game/tiles";
 import { DEFAULT_MAHJONG_SKIN_ID, getMahjongSkin, type MahjongSkin, type MahjongSkinId } from "../../mahjongSkins";
@@ -40,7 +40,9 @@ type OpponentSeat = Exclude<Seat, "east">;
 const OPPONENT_HAND_SCALE = 0.72;
 const OPPONENT_HAND_STEP = 0.28;
 const OPPONENT_DRAWN_SLOT_GAP = 0.34;
+const HUMAN_DRAWN_EMPTY_SLOT_COUNT = 1;
 const MELD_GROUP_GAP = 0.22;
+const DISCARD_TILE_SCALE = 0.78;
 const DISCARD_GRID_COLUMNS = 6;
 const DISCARD_MAT_ROWS = 3;
 const HAND_RACK_OUTWARD: Record<Seat, Vec3> = {
@@ -51,17 +53,17 @@ const HAND_RACK_OUTWARD: Record<Seat, Vec3> = {
 };
 const OPPONENT_HAND_LAYOUT: Record<OpponentSeat, { center: Vec3; step: Vec3; rotationY: number }> = {
   south: {
-    center: [3.52, 0.17, 0],
+    center: [4.04, 0.17, 0],
     step: [0, 0, OPPONENT_HAND_STEP],
     rotationY: -Math.PI / 2,
   },
   west: {
-    center: [0, 0.17, -3.12],
+    center: [0, 0.17, -3.48],
     step: [-OPPONENT_HAND_STEP, 0, 0],
     rotationY: 0,
   },
   north: {
-    center: [-3.52, 0.17, 0],
+    center: [-4.04, 0.17, 0],
     step: [0, 0, -OPPONENT_HAND_STEP],
     rotationY: Math.PI / 2,
   },
@@ -126,6 +128,7 @@ const FLAT_TILE_HIT_GEOMETRY = new RoundedBoxGeometry(TILE_WIDTH * 1.1, TILE_HEI
 const STANDING_TILE_HIT_GEOMETRY = new RoundedBoxGeometry(TILE_WIDTH * 1.1, TILE_DEPTH * 1.08, TILE_HEIGHT * 1.1, 3, TILE_CORNER_RADIUS);
 const TABLE_DICE_SIZE = 0.13;
 const TABLE_DICE_GEOMETRY = new RoundedBoxGeometry(TABLE_DICE_SIZE, TABLE_DICE_SIZE, TABLE_DICE_SIZE, 4, 0.018);
+const CENTER_CONSOLE_RECESSED_Y = -0.018;
 const INNER_RAIL_LONG_GEOMETRY = new RoundedBoxGeometry(8.42, 0.07, 0.2, 4, 0.035);
 const INNER_RAIL_SHORT_GEOMETRY = new RoundedBoxGeometry(0.2, 0.07, 6.16, 4, 0.035);
 const OUTER_RAIL_LONG_BEVEL_GEOMETRY = new RoundedBoxGeometry(8.92, 0.044, 0.07, 4, 0.024);
@@ -462,9 +465,10 @@ function GoldRevealCue({ goldTile, latestLog, latestLogId }: { goldTile?: ViewTi
   const skin = useSceneSkin();
   const startTimeRef = useRef(0);
   const [visible, setVisible] = useState(false);
-  const isGoldReveal = Boolean(goldTile && latestLog?.includes("翻金"));
+  const isEnglish = Boolean(latestLog && /reveals gold|gold is/i.test(latestLog));
+  const isGoldReveal = Boolean(goldTile && (latestLog?.includes("翻金") || isEnglish));
   const tileTexture = useTileFaceTexture(goldTile?.label, goldTile?.kind ?? "gold", skin.id);
-  const labelTexture = useMemo(() => makeLabelTexture("翻金", "#ffe37d"), []);
+  const labelTexture = useMemo(() => makeLabelTexture(isEnglish ? "Gold" : "翻金", "#ffe37d"), [isEnglish]);
 
   useEffect(() => {
     startTimeRef.current = 0;
@@ -523,7 +527,8 @@ function SettlementCue({ settlement }: { settlement?: SettlementView }) {
   const plaqueRef = useRef<MeshBasicMaterial>(null);
   const ringRef = useRef<MeshBasicMaterial>(null);
   const accent = settlement?.type === "draw" ? "#cfd7c2" : "#ffe37d";
-  const label = settlement?.type === "draw" ? "流局" : settlement ? `${settlement.winnerLabel ?? ""} 胡牌` : "";
+  const isEnglish = Boolean(settlement && /East|South|West|North|wall draw|wins/i.test(`${settlement.winnerLabel ?? ""} ${settlement.summary}`));
+  const label = settlement?.type === "draw" ? (isEnglish ? "Wall Draw" : "流局") : settlement ? `${settlement.winnerLabel ?? ""} ${isEnglish ? "Wins" : "胡牌"}` : "";
   const texture = useMemo(() => (settlement ? makeLabelTexture(label, accent) : undefined), [accent, label, settlement]);
 
   useEffect(() => {
@@ -560,6 +565,7 @@ function SettlementCue({ settlement }: { settlement?: SettlementView }) {
 function responseAccentColor(accent: ResponseCueView["accent"]) {
   if (accent === "win" || accent === "special") return "#ffe37d";
   if (accent === "kong") return "#f1c45f";
+  if (accent === "pass") return "#c7d2c7";
   return "#87e5bd";
 }
 
@@ -719,6 +725,7 @@ const TileMesh = memo(function TileMesh({
   dimmed = false,
   interactive = false,
   selected = false,
+  animate = true,
   onTileClick,
 }: {
   tile: ViewTile;
@@ -730,6 +737,7 @@ const TileMesh = memo(function TileMesh({
   dimmed?: boolean;
   interactive?: boolean;
   selected?: boolean;
+  animate?: boolean;
   onTileClick?: (tileId: string) => void;
 }) {
   const skin = useSceneSkin();
@@ -737,9 +745,9 @@ const TileMesh = memo(function TileMesh({
   const cueMaterialRef = useRef<MeshBasicMaterial>(null);
   const standingYOffset = posture === "standing" ? (TILE_DEPTH - TILE_HEIGHT) / 2 : 0;
   const initialY = position[1] + standingYOffset;
-  const animatedPositionRef = useRef(new Vector3(position[0], initialY + 0.34, position[2]));
+  const animatedPositionRef = useRef(new Vector3(position[0], initialY + (animate ? 0.34 : 0), position[2]));
   const targetPositionRef = useRef(new Vector3(position[0], initialY, position[2]));
-  const animatedScaleRef = useRef(scale * 0.92);
+  const animatedScaleRef = useRef(animate ? scale * 0.92 : scale);
   const [hovered, setHovered] = useState(false);
   const { texture, bumpTexture } = useTileFaceTextures(faceUp ? tile.label : undefined, tile.kind, skin.id);
   const isStanding = posture === "standing";
@@ -747,7 +755,7 @@ const TileMesh = memo(function TileMesh({
   const bodyGeometry = isStanding ? STANDING_TILE_GEOMETRY : FLAT_TILE_GEOMETRY;
   const hitGeometry = isStanding ? STANDING_TILE_HIT_GEOMETRY : FLAT_TILE_HIT_GEOMETRY;
   const lifted = selected ? 0.22 : interactive && hovered ? 0.12 : 0;
-  const visualScale = interactive && hovered ? scale * 1.035 : scale;
+    const visualScale = interactive && hovered ? scale * 1.035 : scale;
   const facePlaneSize: [number, number] = faceUp ? [TILE_WIDTH * 0.96, TILE_DEPTH * 0.98] : [TILE_WIDTH * 0.94, TILE_DEPTH * 0.94];
   const facePanelPosition: Vec3 = isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.003] : [0, TILE_HEIGHT / 2 + 0.003, 0];
   const faceTexturePosition: Vec3 = isStanding ? [0, 0, TILE_HEIGHT / 2 + 0.007] : [0, TILE_HEIGHT / 2 + 0.007, 0];
@@ -759,8 +767,13 @@ const TileMesh = memo(function TileMesh({
     const scaleEase = Math.min(1, delta * 10);
     const cuePulse = (Math.sin(clock.elapsedTime * 4.2) + 1) / 2;
     targetPositionRef.current.set(position[0], position[1] + standingYOffset + lifted, position[2]);
-    animatedPositionRef.current.lerp(targetPositionRef.current, positionEase);
-    animatedScaleRef.current += (visualScale - animatedScaleRef.current) * scaleEase;
+    if (animate) {
+      animatedPositionRef.current.lerp(targetPositionRef.current, positionEase);
+      animatedScaleRef.current += (visualScale - animatedScaleRef.current) * scaleEase;
+    } else {
+      animatedPositionRef.current.copy(targetPositionRef.current);
+      animatedScaleRef.current = visualScale;
+    }
 
     if (groupRef.current) {
       groupRef.current.position.copy(animatedPositionRef.current);
@@ -1065,7 +1078,7 @@ function TileGrid({
             position={[position[0] + jitter.offset[0], position[1], position[2] + jitter.offset[2]]}
             rotationY={rotationY + jitter.rotation}
             faceUp
-            scale={0.88}
+            scale={DISCARD_TILE_SCALE}
           />
         );
       })}
@@ -1196,9 +1209,9 @@ function PendingDiscardTile({ tile, position, rotationY }: { tile: ViewTile; pos
 
   return (
     <>
-      <TileMesh tile={tile} position={position} rotationY={rotationY} faceUp scale={0.9} />
+      <TileMesh tile={tile} position={position} rotationY={rotationY} faceUp scale={DISCARD_TILE_SCALE} />
       <mesh position={[position[0], position[1] + TILE_HEIGHT / 2 + 0.024, position[2]]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.34, 0.42, 72]} />
+        <ringGeometry args={[0.3, 0.38, 72]} />
         <meshBasicMaterial ref={ringRef} color="#ffe37d" transparent opacity={0.36} depthWrite={false} side={DoubleSide} />
       </mesh>
     </>
@@ -1209,17 +1222,30 @@ function HandRack({ seat, start, step, tileCount, scale = 1 }: { seat: Seat; sta
   const skin = useSceneSkin();
   const lastIndex = Math.max(0, tileCount - 1);
   const end = addVec(start, step, lastIndex);
-  const center: Vec3 = [(start[0] + end[0]) / 2, 0.105, (start[2] + end[2]) / 2];
+  const isHumanRack = seat === "east";
+  const rackY = isHumanRack ? 0.072 : 0.105;
+  const center: Vec3 = [(start[0] + end[0]) / 2, rackY, (start[2] + end[2]) / 2];
   const isHorizontal = Math.abs(step[0]) >= Math.abs(step[2]);
   const stepLength = Math.hypot(step[0], step[2]);
   const length = Math.max(0.85, stepLength * lastIndex + TILE_WIDTH * scale + 0.24);
   const outward = HAND_RACK_OUTWARD[seat];
   const isRealTableSkin = isRealTableSkinId(skin.id);
-  const baseArgs: [number, number, number] = isHorizontal ? [length, 0.07, 0.31] : [0.31, 0.07, length];
-  const rearLipArgs: [number, number, number] = isHorizontal ? [length + 0.1, 0.1, 0.045] : [0.045, 0.1, length + 0.1];
-  const frontLipArgs: [number, number, number] = isHorizontal ? [length + 0.02, 0.035, 0.032] : [0.032, 0.035, length + 0.02];
-  const rearLipPosition: Vec3 = [center[0] + outward[0] * 0.145, center[1] + 0.078, center[2] + outward[2] * 0.145];
-  const frontLipPosition: Vec3 = [center[0] - outward[0] * 0.128, center[1] + 0.044, center[2] - outward[2] * 0.128];
+  const baseHeight = isHumanRack ? 0.05 : 0.07;
+  const rearLipHeight = isHumanRack ? 0.034 : 0.1;
+  const frontLipHeight = isHumanRack ? 0.024 : 0.035;
+  const baseArgs: [number, number, number] = isHorizontal ? [length, baseHeight, 0.31] : [0.31, baseHeight, length];
+  const rearLipArgs: [number, number, number] = isHorizontal ? [length + 0.1, rearLipHeight, 0.045] : [0.045, rearLipHeight, length + 0.1];
+  const frontLipArgs: [number, number, number] = isHorizontal ? [length + 0.02, frontLipHeight, 0.032] : [0.032, frontLipHeight, length + 0.02];
+  const rearLipPosition: Vec3 = [
+    center[0] + outward[0] * 0.145,
+    center[1] + (isHumanRack ? 0.019 : 0.078),
+    center[2] + outward[2] * 0.145,
+  ];
+  const frontLipPosition: Vec3 = [
+    center[0] - outward[0] * 0.128,
+    center[1] + (isHumanRack ? 0.014 : 0.044),
+    center[2] - outward[2] * 0.128,
+  ];
   const baseColor = isRealTableSkin ? "#d9dbcf" : "#06251d";
   const rearLipColor = isRealTableSkin ? "#83b8e8" : "#b98a31";
   const frontLipColor = isRealTableSkin ? "#a8a79b" : "#6d4a18";
@@ -1246,7 +1272,7 @@ function HandRack({ seat, start, step, tileCount, scale = 1 }: { seat: Seat; sta
         <meshStandardMaterial color={frontLipColor} roughness={0.58} metalness={isRealTableSkin ? 0.08 : 0.16} />
       </mesh>
       {groovePositions.map((position, index) => (
-        <group key={`hand-rack-groove-${seat}-${index}`} position={[position[0], center[1] + 0.044, position[2]]}>
+        <group key={`hand-rack-groove-${seat}-${index}`} position={[position[0], center[1] + (isHumanRack ? 0.018 : 0.044), position[2]]}>
           <mesh castShadow receiveShadow>
             <boxGeometry args={grooveArgs} />
             <meshStandardMaterial color={grooveColor} roughness={0.68} metalness={isRealTableSkin ? 0.05 : 0.02} transparent opacity={isRealTableSkin ? 0.42 : 0.36} />
@@ -1271,25 +1297,40 @@ function DrawnTileDock({ seat, position, occupied }: { seat: Seat; position: Vec
   const skin = useSceneSkin();
   const isRealTableSkin = isRealTableSkinId(skin.id);
   const outward = HAND_RACK_OUTWARD[seat];
+  const isHumanDock = seat === "east";
   const isHorizontal = seat === "east" || seat === "west";
   const lateral: Vec3 = isHorizontal ? [1, 0, 0] : [0, 0, 1];
-  const center: Vec3 = [position[0], 0.105, position[2]];
-  const baseArgs: [number, number, number] = isHorizontal ? [TILE_WIDTH * 1.42, 0.072, 0.34] : [0.34, 0.072, TILE_WIDTH * 1.42];
+  const center: Vec3 = [position[0], isHumanDock ? 0.072 : 0.105, position[2]];
+  const baseHeight = isHumanDock ? 0.052 : 0.072;
+  const rearLipHeight = isHumanDock ? 0.034 : 0.108;
+  const frontLipHeight = isHumanDock ? 0.024 : 0.04;
+  const stopHeight = isHumanDock ? 0.042 : 0.082;
+  const baseArgs: [number, number, number] = isHorizontal ? [TILE_WIDTH * 1.42, baseHeight, 0.34] : [0.34, baseHeight, TILE_WIDTH * 1.42];
   const padArgs: [number, number, number] = isHorizontal ? [TILE_WIDTH * 1.16, 0.014, 0.2] : [0.2, 0.014, TILE_WIDTH * 1.16];
-  const rearLipArgs: [number, number, number] = isHorizontal ? [TILE_WIDTH * 1.5, 0.108, 0.046] : [0.046, 0.108, TILE_WIDTH * 1.5];
-  const frontLipArgs: [number, number, number] = isHorizontal ? [TILE_WIDTH * 1.34, 0.04, 0.034] : [0.034, 0.04, TILE_WIDTH * 1.34];
-  const stopArgs: [number, number, number] = isHorizontal ? [0.042, 0.082, 0.28] : [0.28, 0.082, 0.042];
+  const rearLipArgs: [number, number, number] = isHorizontal ? [TILE_WIDTH * 1.5, rearLipHeight, 0.046] : [0.046, rearLipHeight, TILE_WIDTH * 1.5];
+  const frontLipArgs: [number, number, number] = isHorizontal ? [TILE_WIDTH * 1.34, frontLipHeight, 0.034] : [0.034, frontLipHeight, TILE_WIDTH * 1.34];
+  const stopArgs: [number, number, number] = isHorizontal ? [0.042, stopHeight, 0.28] : [0.28, stopHeight, 0.042];
   const grooveArgs: [number, number, number] = isHorizontal ? [0.012, 0.016, 0.18] : [0.18, 0.016, 0.012];
-  const rearLipPosition: Vec3 = [center[0] + outward[0] * 0.148, center[1] + 0.08, center[2] + outward[2] * 0.148];
-  const frontLipPosition: Vec3 = [center[0] - outward[0] * 0.132, center[1] + 0.046, center[2] - outward[2] * 0.132];
+  const rearLipPosition: Vec3 = [
+    center[0] + outward[0] * 0.148,
+    center[1] + (isHumanDock ? 0.019 : 0.08),
+    center[2] + outward[2] * 0.148,
+  ];
+  const frontLipPosition: Vec3 = [
+    center[0] - outward[0] * 0.132,
+    center[1] + (isHumanDock ? 0.014 : 0.046),
+    center[2] - outward[2] * 0.132,
+  ];
   const baseColor = isRealTableSkin ? "#d9dbcf" : "#06251d";
   const padColor = isRealTableSkin ? "#b9bbb0" : "#082b21";
   const rearLipColor = isRealTableSkin ? "#83b8e8" : "#b98a31";
   const frontLipColor = isRealTableSkin ? "#a8a79b" : "#6d4a18";
   const grooveColor = isRealTableSkin ? "#70766e" : "#02120d";
-  const stopPositions = [-1, 1].map((side) => [center[0] + lateral[0] * side * TILE_WIDTH * 0.72, center[1] + 0.055, center[2] + lateral[2] * side * TILE_WIDTH * 0.72] as Vec3);
+  const stopPositions = [-1, 1].map(
+    (side) => [center[0] + lateral[0] * side * TILE_WIDTH * 0.72, center[1] + (isHumanDock ? 0.022 : 0.055), center[2] + lateral[2] * side * TILE_WIDTH * 0.72] as Vec3,
+  );
   const groovePositions = [-1, 1].map(
-    (side) => [center[0] + lateral[0] * side * TILE_WIDTH * 0.34, center[1] + 0.043, center[2] + lateral[2] * side * TILE_WIDTH * 0.34] as Vec3,
+    (side) => [center[0] + lateral[0] * side * TILE_WIDTH * 0.34, center[1] + (isHumanDock ? 0.018 : 0.043), center[2] + lateral[2] * side * TILE_WIDTH * 0.34] as Vec3,
   );
 
   return (
@@ -1625,7 +1666,7 @@ function DiceWellDetails() {
       </mesh>
       <mesh position={[0, 0.145, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.28, 0.36, 0.132, 72, 1, true]} />
-        <meshStandardMaterial color="#d9f6ff" roughness={0.12} metalness={0.02} transparent opacity={0.22} side={DoubleSide} />
+        <meshStandardMaterial color="#d9f6ff" roughness={0.12} metalness={0.02} transparent opacity={0.22} side={DoubleSide} depthWrite={false} />
       </mesh>
       <mesh position={[0, 0.214, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.27, 0.33, 72]} />
@@ -1654,7 +1695,7 @@ function DealerToken({ dealer }: { dealer: Seat }) {
     if (ref.current) ref.current.rotation.y += delta * 0.18;
   });
   return (
-    <group position={[0, 0.205, 0]}>
+    <group position={[0, CENTER_CONSOLE_RECESSED_Y, 0]}>
       <mesh receiveShadow castShadow>
         <cylinderGeometry args={[0.72, 0.72, 0.08, 96]} />
         <meshStandardMaterial color={skin.colors.centerOuter} roughness={skin.colors.tableTrimRoughness} metalness={skin.colors.tableTrimMetalness} />
@@ -1889,20 +1930,70 @@ const WALL_TOTAL_TILES = WALL_TILES_PER_SIDE * 4;
 const WALL_TILE_SCALE = 0.78;
 const WALL_STACK_STEP = TILE_WIDTH * WALL_TILE_SCALE + 0.012;
 const WALL_LAYER_Y = TILE_HEIGHT * WALL_TILE_SCALE + 0.006;
+const WALL_HORIZONTAL_Z = 3.02;
+const WALL_VERTICAL_X = 2.7;
+const WALL_CORNER_CLEARANCE = 0.035;
+const WALL_CORNER_CENTER_GAP = ((TILE_WIDTH + TILE_DEPTH) * WALL_TILE_SCALE) / 2 + WALL_CORNER_CLEARANCE;
 const WALL_CONSUME_ORDER: Seat[] = ["west", "north", "east", "south"];
 
-function visualWallTileCountForSide(side: Seat, wallCount: number) {
-  const clampedWallCount = Math.max(0, Math.min(WALL_TOTAL_TILES, wallCount));
-  const consumedTiles = WALL_TOTAL_TILES - clampedWallCount;
-  const sideIndex = WALL_CONSUME_ORDER.indexOf(side);
-  const consumedBeforeSide = sideIndex * WALL_TILES_PER_SIDE;
-  const consumedOnSide = Math.max(0, Math.min(WALL_TILES_PER_SIDE, consumedTiles - consumedBeforeSide));
-  return WALL_TILES_PER_SIDE - consumedOnSide;
+type WallRevealPlacement = {
+  side: Seat;
+  stackIndex: number;
+  position: Vec3;
+  rotationY: number;
+};
+
+function wallSideStartIndex(side: Seat) {
+  return WALL_CONSUME_ORDER.indexOf(side) * WALL_TILES_PER_SIDE;
 }
 
-function consumedWallStackCountForSide(side: Seat, wallCount: number) {
-  const consumedTilesOnSide = WALL_TILES_PER_SIDE - visualWallTileCountForSide(side, wallCount);
-  return Math.floor(consumedTilesOnSide / 2);
+function wallTileIndexForStack(side: Seat, stackIndex: number, layer: 0 | 1) {
+  return wallSideStartIndex(side) + stackIndex * 2 + layer;
+}
+
+function isWallTileVisible(tileIndex: number, wallHeadIndex: number, wallTailIndex: number) {
+  return tileIndex >= wallHeadIndex && tileIndex <= wallTailIndex;
+}
+
+function visibleWallStackIndexes(side: Seat, wallHeadIndex: number, wallTailIndex: number, goldReveal?: GameView["goldReveal"]) {
+  const indexes: number[] = [];
+  const revealPlacement = goldReveal ? wallRevealPlacement(goldReveal.wallIndex) : undefined;
+
+  for (let stackIndex = 0; stackIndex < WALL_STACKS_PER_SIDE; stackIndex += 1) {
+    const bottomIndex = wallTileIndexForStack(side, stackIndex, 0);
+    const topIndex = wallTileIndexForStack(side, stackIndex, 1);
+    const hasGold = revealPlacement?.side === side && revealPlacement.stackIndex === stackIndex;
+    if (hasGold || isWallTileVisible(bottomIndex, wallHeadIndex, wallTailIndex) || isWallTileVisible(topIndex, wallHeadIndex, wallTailIndex)) {
+      indexes.push(stackIndex);
+    }
+  }
+
+  return indexes;
+}
+
+function wallTileRotationY(side: Seat) {
+  const isHorizontal = side === "east" || side === "west";
+  return isHorizontal ? (side === "east" ? 0 : Math.PI) : side === "south" ? Math.PI / 2 : -Math.PI / 2;
+}
+
+function wallRevealPlacement(wallIndex: number): WallRevealPlacement | undefined {
+  if (!Number.isFinite(wallIndex)) return undefined;
+
+  const normalized = Math.max(0, Math.min(WALL_TOTAL_TILES - 1, Math.trunc(wallIndex)));
+  const side = WALL_CONSUME_ORDER[Math.floor(normalized / WALL_TILES_PER_SIDE)];
+  if (!side) return undefined;
+
+  const tileOffset = normalized % WALL_TILES_PER_SIDE;
+  const stackIndex = Math.floor(tileOffset / 2);
+  const { start, step } = pinwheelWallLayout(side);
+  const base = addVec(start, step, stackIndex);
+
+  return {
+    side,
+    stackIndex,
+    position: [base[0], base[1] + WALL_LAYER_Y, base[2]],
+    rotationY: wallTileRotationY(side),
+  };
 }
 
 function WallTray({ start, step, stackCount, isHorizontal }: { start: Vec3; step: Vec3; stackCount: number; isHorizontal: boolean }) {
@@ -2007,31 +2098,55 @@ function WallBreakMarker({ position, isHorizontal }: { position: Vec3; isHorizon
   );
 }
 
-function WallSegment({ side, wallCount }: { side: Seat; wallCount: number }) {
-  const sideTileCount = visualWallTileCountForSide(side, wallCount);
-  const stackCount = Math.min(WALL_STACKS_PER_SIDE, Math.ceil(sideTileCount / 2));
-  const consumedStacks = consumedWallStackCountForSide(side, wallCount);
+function pinwheelWallLayout(side: Seat): { start: Vec3; step: Vec3 } {
+  switch (side) {
+    case "east":
+      return {
+        start: [-WALL_VERTICAL_X + WALL_CORNER_CENTER_GAP, 0.14, WALL_HORIZONTAL_Z],
+        step: [WALL_STACK_STEP, 0, 0],
+      };
+    case "south":
+      return {
+        start: [WALL_VERTICAL_X, 0.14, WALL_HORIZONTAL_Z - WALL_CORNER_CENTER_GAP],
+        step: [0, 0, -WALL_STACK_STEP],
+      };
+    case "west":
+      return {
+        start: [WALL_VERTICAL_X - WALL_CORNER_CENTER_GAP, 0.14, -WALL_HORIZONTAL_Z],
+        step: [-WALL_STACK_STEP, 0, 0],
+      };
+    case "north":
+      return {
+        start: [-WALL_VERTICAL_X, 0.14, -WALL_HORIZONTAL_Z + WALL_CORNER_CENTER_GAP],
+        step: [0, 0, WALL_STACK_STEP],
+      };
+  }
+
+  throw new Error(`Unknown wall side: ${side}`);
+}
+
+function WallSegment({
+  side,
+  wallHeadIndex,
+  wallTailIndex,
+  goldReveal,
+}: {
+  side: Seat;
+  wallHeadIndex: number;
+  wallTailIndex: number;
+  goldReveal?: GameView["goldReveal"];
+}) {
+  const visibleStacks = visibleWallStackIndexes(side, wallHeadIndex, wallTailIndex, goldReveal);
+  const firstVisibleStack = visibleStacks[0] ?? 0;
+  const lastVisibleStack = visibleStacks[visibleStacks.length - 1] ?? -1;
+  const stackCount = visibleStacks.length > 0 ? lastVisibleStack - firstVisibleStack + 1 : 0;
   const isHorizontal = side === "east" || side === "west";
-  const rotationY = isHorizontal ? (side === "east" ? 0 : Math.PI) : side === "south" ? Math.PI / 2 : -Math.PI / 2;
-  const start: Vec3 =
-    side === "east"
-      ? [-2.96, 0.14, 2.06]
-      : side === "west"
-        ? [2.96, 0.14, -2.06]
-        : side === "south"
-          ? [2.86, 0.14, -2.56]
-          : [-2.86, 0.14, 2.56];
-  const step: Vec3 =
-    side === "east"
-      ? [WALL_STACK_STEP, 0, 0]
-      : side === "west"
-        ? [-WALL_STACK_STEP, 0, 0]
-        : side === "south"
-          ? [0, 0, WALL_STACK_STEP]
-          : [0, 0, -WALL_STACK_STEP];
-  const visibleStart = addVec(start, step, consumedStacks);
-  const showBreakMarker = sideTileCount > 0 && sideTileCount < WALL_TILES_PER_SIDE;
-  const breakMarkerPosition = addVec(start, step, Math.max(0, consumedStacks) - 0.5);
+  const rotationY = wallTileRotationY(side);
+  const { start, step } = pinwheelWallLayout(side);
+  const visibleStart = addVec(start, step, firstVisibleStack);
+  const revealPlacement = goldReveal ? wallRevealPlacement(goldReveal.wallIndex) : undefined;
+  const showBreakMarker = visibleStacks.length > 0 && firstVisibleStack > 0;
+  const breakMarkerPosition = addVec(start, step, Math.max(0, firstVisibleStack) - 0.5);
 
   return (
     <>
@@ -2039,13 +2154,18 @@ function WallSegment({ side, wallCount }: { side: Seat; wallCount: number }) {
       {showBreakMarker && <WallBreakMarker position={[breakMarkerPosition[0], 0.18, breakMarkerPosition[2]]} isHorizontal={isHorizontal} />}
       {Array.from({ length: stackCount }, (_, stackIndex) => {
         const base = addVec(visibleStart, step, stackIndex);
+        const absoluteStackIndex = firstVisibleStack + stackIndex;
+        const bottomIndex = wallTileIndexForStack(side, absoluteStackIndex, 0);
+        const topIndex = wallTileIndexForStack(side, absoluteStackIndex, 1);
+        const hasBottomTile = isWallTileVisible(bottomIndex, wallHeadIndex, wallTailIndex);
         const bottomTile = { id: `${side}-wall-${stackIndex}-bottom`, label: "背", kind: "normal" as const };
         const topTile = { id: `${side}-wall-${stackIndex}-top`, label: "背", kind: "normal" as const };
-        const hasTopTile = stackIndex * 2 + 1 < sideTileCount;
+        const isRevealedGoldStack = revealPlacement?.side === side && revealPlacement.stackIndex === absoluteStackIndex;
+        const hasTopTile = isWallTileVisible(topIndex, wallHeadIndex, wallTailIndex) && !isRevealedGoldStack;
 
         return (
           <group key={`${side}-wall-stack-${stackIndex}`}>
-            <TileMesh tile={bottomTile} position={base} rotationY={rotationY} faceUp={false} scale={WALL_TILE_SCALE} />
+            {hasBottomTile && <TileMesh tile={bottomTile} position={base} rotationY={rotationY} faceUp={false} scale={WALL_TILE_SCALE} />}
             {hasTopTile && (
               <TileMesh
                 tile={topTile}
@@ -2059,6 +2179,28 @@ function WallSegment({ side, wallCount }: { side: Seat; wallCount: number }) {
         );
       })}
     </>
+  );
+}
+
+function WallGoldRevealTile({ goldReveal }: { goldReveal?: GameView["goldReveal"] }) {
+  const markerRef = useRef<MeshBasicMaterial>(null);
+  const placement = useMemo(() => (goldReveal ? wallRevealPlacement(goldReveal.wallIndex) : undefined), [goldReveal]);
+
+  useFrame(({ clock }) => {
+    if (!markerRef.current || !goldReveal) return;
+    markerRef.current.opacity = 0.18 + (Math.sin(clock.elapsedTime * 4.2) + 1) * 0.08;
+  });
+
+  if (!goldReveal || !placement) return null;
+
+  return (
+    <group>
+      <mesh position={[placement.position[0], placement.position[1] - 0.038, placement.position[2]]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.24, 0.31, 52]} />
+        <meshBasicMaterial ref={markerRef} color="#ffe37d" transparent opacity={0.22} side={DoubleSide} depthWrite={false} />
+      </mesh>
+      <TileMesh tile={goldReveal.tile} position={placement.position} rotationY={placement.rotationY} faceUp scale={WALL_TILE_SCALE} animate={false} />
+    </group>
   );
 }
 
@@ -2373,7 +2515,7 @@ function RealTableOuterRimDetails() {
       <OuterRailBevelStrip position={[0, 0.394, -4.13]} geometry={OUTER_RAIL_LONG_BEVEL_GEOMETRY} highlight />
       <OuterRailBevelStrip position={[5.08, 0.394, 0]} geometry={OUTER_RAIL_SHORT_BEVEL_GEOMETRY} highlight />
       <OuterRailBevelStrip position={[-5.08, 0.394, 0]} geometry={OUTER_RAIL_SHORT_BEVEL_GEOMETRY} highlight />
-      <OuterRailBevelStrip position={[0, 0.342, 3.48]} geometry={OUTER_RAIL_LONG_BEVEL_GEOMETRY} />
+      <OuterRailBevelStrip position={[0, 0.2, 3.48]} geometry={OUTER_RAIL_LONG_BEVEL_GEOMETRY} />
       <OuterRailBevelStrip position={[0, 0.342, -3.48]} geometry={OUTER_RAIL_LONG_BEVEL_GEOMETRY} />
       <OuterRailBevelStrip position={[4.44, 0.342, 0]} geometry={OUTER_RAIL_SHORT_BEVEL_GEOMETRY} />
       <OuterRailBevelStrip position={[-4.44, 0.342, 0]} geometry={OUTER_RAIL_SHORT_BEVEL_GEOMETRY} />
@@ -2392,13 +2534,13 @@ function InnerRailCushions() {
   const outerTrimColor = isRealTableSkin ? "#b7b2a5" : "#a97924";
   const highlightColor = isRealTableSkin ? "#f4f0df" : "#f1d17a";
   const rails: Array<{ key: string; position: Vec3; geometry: typeof INNER_RAIL_LONG_GEOMETRY }> = [
-    { key: "front", position: [0, 0.334, 3.46], geometry: INNER_RAIL_LONG_GEOMETRY },
+    { key: "front", position: [0, 0.14, 3.46], geometry: INNER_RAIL_LONG_GEOMETRY },
     { key: "back", position: [0, 0.334, -3.46], geometry: INNER_RAIL_LONG_GEOMETRY },
     { key: "right", position: [4.45, 0.334, 0], geometry: INNER_RAIL_SHORT_GEOMETRY },
     { key: "left", position: [-4.45, 0.334, 0], geometry: INNER_RAIL_SHORT_GEOMETRY },
   ];
   const highlightLines: Array<{ key: string; position: Vec3; size: [number, number, number] }> = [
-    { key: "front-highlight", position: [0, 0.376, 3.355], size: [8.02, 0.012, 0.024] },
+    { key: "front-highlight", position: [0, 0.096, 3.355], size: [8.02, 0.008, 0.024] },
     { key: "back-highlight", position: [0, 0.376, -3.355], size: [8.02, 0.012, 0.024] },
     { key: "right-highlight", position: [4.345, 0.376, 0], size: [0.024, 0.012, 5.78] },
     { key: "left-highlight", position: [-4.345, 0.376, 0], size: [0.024, 0.012, 5.78] },
@@ -2552,6 +2694,7 @@ function PlayerAreas({
   revealRobots,
   playableTileIds,
   selectedTileId,
+  showTableGuides,
   onTileClick,
 }: {
   player: PlayerView;
@@ -2559,6 +2702,7 @@ function PlayerAreas({
   revealRobots: boolean;
   playableTileIds: string[];
   selectedTileId?: string;
+  showTableGuides: boolean;
   onTileClick?: (tileId: string) => void;
 }) {
   const config = seatConfig[player.seat];
@@ -2575,14 +2719,17 @@ function PlayerAreas({
   const handScale = opponentLayout ? OPPONENT_HAND_SCALE : 0.98;
   const handStep = opponentLayout ? opponentLayout.step : config.handStep;
   const privateSlotCount = player.hand.length + (player.drawnTile ? 1 + OPPONENT_DRAWN_SLOT_GAP : 0);
-  const handStart = opponentLayout ? lineStartFromCenter(opponentLayout.center, handStep, privateSlotCount) : config.handStart;
-  const drawnPosition = opponentLayout ? addVec(handStart, handStep, player.hand.length + OPPONENT_DRAWN_SLOT_GAP) : config.drawnPosition;
+  const humanSlotCount = player.hand.length + (player.drawnTile ? 1 + HUMAN_DRAWN_EMPTY_SLOT_COUNT : 0);
+  const humanHandCenter: Vec3 = [0, config.handStart[1], config.handStart[2]];
+  const handStart = opponentLayout ? lineStartFromCenter(opponentLayout.center, handStep, privateSlotCount) : lineStartFromCenter(humanHandCenter, handStep, humanSlotCount);
+  const humanDrawnPosition = addVec(handStart, handStep, player.hand.length + HUMAN_DRAWN_EMPTY_SLOT_COUNT);
+  const drawnPosition = opponentLayout ? addVec(handStart, handStep, player.hand.length + OPPONENT_DRAWN_SLOT_GAP) : humanDrawnPosition;
 
   return (
     <>
       <TableLabel text={`${player.seatLabel} ${player.role}`} position={config.labelPosition} rotationY={config.labelRotation} />
       <HandRack seat={player.seat} start={handStart} step={handStep} tileCount={isHumanSeat ? player.hand.length : privateSlotCount} scale={handScale} />
-      {isHumanSeat && <DrawnTileDock seat={player.seat} position={config.drawnPosition} occupied={Boolean(player.drawnTile)} />}
+      {isHumanSeat && <DrawnTileDock seat={player.seat} position={drawnPosition} occupied={Boolean(player.drawnTile)} />}
       <TileLine
         tiles={player.hand}
         start={handStart}
@@ -2620,7 +2767,7 @@ function PlayerAreas({
         faceUp={concealedVisible}
         scale={0.84}
       />
-      <DiscardZoneMat origin={config.discardOrigin} colStep={config.discardColStep} rowStep={config.discardRowStep} />
+      {showTableGuides && <DiscardZoneMat origin={config.discardOrigin} colStep={config.discardColStep} rowStep={config.discardRowStep} />}
       <TileGrid
         tiles={player.discards}
         pendingTile={player.pendingDiscard}
@@ -2640,14 +2787,18 @@ export function MahjongScene({
   dealer,
   revealRobots,
   goldTile,
+  goldReveal,
   settlement,
   responseCue,
   actionCue,
   wallCount,
+  wallHeadIndex,
+  wallTailIndex,
   latestLog,
   latestLogId,
   playableTileIds = [],
   selectedTileId,
+  showTableGuides = true,
   onTileClick,
   onClearTileSelection,
 }: {
@@ -2657,14 +2808,18 @@ export function MahjongScene({
   dealer: Seat;
   revealRobots: boolean;
   goldTile?: ViewTile;
+  goldReveal?: GameView["goldReveal"];
   settlement?: SettlementView;
   responseCue?: ResponseCueView;
   actionCue?: ActionCueView;
   wallCount: number;
+  wallHeadIndex: number;
+  wallTailIndex: number;
   latestLog?: string;
   latestLogId?: number;
   playableTileIds?: string[];
   selectedTileId?: string;
+  showTableGuides?: boolean;
   onTileClick?: (tileId: string) => void;
   onClearTileSelection?: () => void;
 }) {
@@ -2720,13 +2875,13 @@ export function MahjongScene({
             <TexturedTable />
             <TableHardwareDetails />
             <FeltWearOverlay />
-            <TableGuideLines />
+            {showTableGuides && <TableGuideLines />}
             <DealerToken dealer={dealer} />
             <SeatWindPlaques dealer={dealer} />
             <ActiveSeatMarker seat={activeSeat} />
             <ActionTrailCue actionCue={actionCue} latestLogId={latestLogId} />
             <ActionCue actionCue={actionCue} latestLogId={latestLogId} />
-            <GoldRevealCue goldTile={goldTile} latestLog={latestLog} latestLogId={latestLogId} />
+            <GoldRevealCue goldTile={goldReveal ? undefined : goldTile} latestLog={latestLog} latestLogId={latestLogId} />
             <SettlementCue settlement={settlement} />
             <ResponseCue responseCue={settlement ? undefined : responseCue} />
             {SEAT_ORDER.map((seat) => (
@@ -2737,12 +2892,14 @@ export function MahjongScene({
                 revealRobots={revealRobots}
                 playableTileIds={playableTileIds}
                 selectedTileId={selectedTileId}
+                showTableGuides={showTableGuides}
                 onTileClick={onTileClick}
               />
             ))}
             {SEAT_ORDER.map((seat) => (
-              <WallSegment key={`wall-${seat}`} side={seat} wallCount={wallCount} />
+              <WallSegment key={`wall-${seat}`} side={seat} wallHeadIndex={wallHeadIndex} wallTailIndex={wallTailIndex} goldReveal={goldReveal} />
             ))}
+            <WallGoldRevealTile goldReveal={goldReveal} />
             <CameraControls />
           </SceneModelProvider>
         </ScenePbrProvider>

@@ -659,6 +659,7 @@ When all four seats are hosted:
 - The project must build into static frontend assets.
 - The repository should include GitLab Pages or GitDocs deployment configuration.
 - README must include a playable link after deployment is configured.
+- `npm run challenge:check` must pass locally as the challenge validation gate.
 
 ## 11. Acceptance Criteria
 
@@ -683,6 +684,7 @@ The MVP is acceptable when:
 - Hidden and public tile areas follow the visibility rules in this document.
 - The user can switch between available Mahjong texture collections without restarting the demo.
 - The project can be deployed as a static playable site.
+- The repository contains the challenge-required documentation files and a local validation command for tests plus static deployment checks.
 
 ## 12. Iteration Scope
 

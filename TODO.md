@@ -46,12 +46,16 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Add typed domain models for tile zones and visibility.
 - Revisit deeper scene-level lazy loading if real GLB assets make the deployed bundle much larger.
 
-## Repository And Submission Still Needed
+## Repository And Submission Status
 
-- Add or enable an active GitLab Runner for the project/group/instance so the Pages pipeline can run.
-- Confirm GitLab Pages or GitDocs deployment runs successfully after a runner is available.
-- Update `README.md` with the final one-click playable link.
-- Finalize `RETROSPECTIVE.md` after deployment with the final playable link, pipeline outcome, and total time spent.
+- Repository exists under `rc-ai-learning` and the GitLab remote is configured.
+- Challenge-required files exist: `README.md`, `SPEC.md`, `ARCHITECTURE.md`, and `RETROSPECTIVE.md`.
+- `README.md` includes the configured GitLab Pages playable link.
+- `.gitlab-ci.yml` contains test, build, and Pages deployment jobs.
+- `package.json` includes `npm run challenge:check` as the local challenge gate.
+- A project runner has been registered on the local machine with the `jed-wu-longyanmahjong3d` tag.
+- Confirm GitLab Pages or GitDocs deployment after the next tagged pipeline completes.
+- Update `RETROSPECTIVE.md` with the verified hosted-link outcome after deployment completes.
 
 ## Rules Still Needed
 
@@ -68,11 +72,11 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - Git repository is initialized locally.
 - GitLab remote `git@git.ringcentral.com:rc-ai-learning/jed-wu-longyanmahjong3d.git` is configured.
 - Local `main` is pushed to and tracks `origin/main`.
-- GitLab pipelines for this project are pending/stuck because the project has no active runner.
-- GitLab CI/CD settings show `Project runners 0`, `Group runners 0`, and `Instance runners 0`.
-- `README.md`, `SPEC.md`, `ARCHITECTURE.md`, and `RETROSPECTIVE.md` exist.
+- Older GitLab pipelines may remain pending if they were created before the tagged runner configuration was pushed.
+- The local project runner is registered and running as a macOS shell runner.
+- `README.md`, `SPEC.md`, `ARCHITECTURE.md`, and `RETROSPECTIVE.md` exist and align with the challenge deliverables.
 - `.gitlab-ci.yml` contains test, build, and Pages jobs.
-- `npm test`, `npm run build`, and `npm run verify:static` pass locally.
+- `npm run challenge:check` is the current local validation command for tests plus static deployment checks.
 - The 3D Mahjong scene is lazy-loaded into its own production chunk, and `npm run verify:static` enforces a tighter app-entry budget.
 - Current rules tests cover flower Kong scoring for dealer, non-dealer, and duplicate-prevention cases.
 - Current rules tests cover gold reveal reroll when the indicator is a flower.

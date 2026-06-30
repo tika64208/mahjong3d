@@ -138,6 +138,7 @@ http://localhost:5173/?scenario=wall-draw
 ## Scripts
 
 ```bash
+npm run challenge:check
 npm test
 npm run build
 npm run deploy:check
@@ -151,6 +152,8 @@ npm run assets:faces
 npm run assets:photo-faces
 npm run assets:glb
 ```
+
+`npm run challenge:check` runs the full local challenge gate: tests plus static deployment checks.
 
 `npm run deploy:check` runs the production build and verifies that:
 
@@ -170,6 +173,8 @@ Pipeline stages:
 1. `test`: runs `npm test`
 2. `build`: runs `npm run deploy:check` and stores `dist/`
 3. `pages`: rebuilds/verifies, moves `dist/` to GitLab's required `public/` artifact directory, and exposes the `gitlab-pages` environment using `$CI_PAGES_URL`
+
+CI jobs use the project runner tag `jed-wu-longyanmahjong3d`. A runner with that tag must be online for the pipeline to leave the pending state.
 
 The Vite config uses relative asset paths:
 
@@ -193,7 +198,7 @@ Playable URL after the default-branch Pages job succeeds:
 
 [https://rc-ai-learning.pages.git.ringcentral.com/jed-wu-longyanmahjong3d/?mode=play&skin=photo-reference](https://rc-ai-learning.pages.git.ringcentral.com/jed-wu-longyanmahjong3d/?mode=play&skin=photo-reference)
 
-If the pipeline is pending or stuck, enable an active project, group, or instance GitLab Runner and rerun the default-branch pipeline.
+If the pipeline is pending or stuck, confirm that a project, group, or instance GitLab Runner with the `jed-wu-longyanmahjong3d` tag is online, then rerun the default-branch pipeline.
 
 ## Project Structure
 

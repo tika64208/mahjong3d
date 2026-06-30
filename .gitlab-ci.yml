@@ -1,5 +1,9 @@
 image: node:20
 
+default:
+  tags:
+    - jed-wu-longyanmahjong3d
+
 stages:
   - test
   - build
@@ -13,6 +17,7 @@ cache:
     - .npm/
 
 before_script:
+  - export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
   - npm ci --cache .npm --prefer-offline
 
 test:

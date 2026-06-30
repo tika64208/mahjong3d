@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "./components/hud/GameHud";
 import {
   advanceOpeningToGoldReveal,
@@ -307,6 +307,9 @@ export default function App() {
   const [selectedSkinId, setSelectedSkinId] = useState<MahjongSkinId>(() => skinFromUrl());
   const [language, setLanguage] = useState<Language>(() => languageFromUrl());
   const [tableDice, setTableDice] = useState<DicePair>(() => rollDicePair());
+  const [diceRollKey, setDiceRollKey] = useState(0);
+  const [diceRolling, setDiceRolling] = useState(false);
+  const diceRollTimerRef = useRef<number | undefined>();
 
   const view = useMemo(() => toGameView(gameState), [gameState]);
   const localizedView = useMemo(() => localizeGameView(view, language), [language, view]);
@@ -394,6 +397,12 @@ export default function App() {
   }, [playableTileIds, selectedTileId]);
 
   useEffect(() => {
+    return () => {
+      if (diceRollTimerRef.current) window.clearTimeout(diceRollTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
     setResponseSeconds(RESPONSE_SECONDS);
   }, [responseWindowKey]);
 
@@ -472,6 +481,10 @@ export default function App() {
   function randomizeTableDice() {
     const dice = rollDicePair(tableDice);
     setTableDice(dice);
+    setDiceRollKey((key) => key + 1);
+    setDiceRolling(true);
+    if (diceRollTimerRef.current) window.clearTimeout(diceRollTimerRef.current);
+    diceRollTimerRef.current = window.setTimeout(() => setDiceRolling(false), 760);
     return dice;
   }
 
@@ -605,7 +618,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell" data-table-dice={tableDice.join("-")}>
+    <div className="app-shell" data-table-dice={tableDice.join("-")} data-dice-roll-key={diceRollKey}>
       <div className="scene-layer">
         <Suspense fallback={<div className="scene-loading">{t("app.loadingScene")}</div>}>
           <MahjongScene
@@ -627,6 +640,8 @@ export default function App() {
             playableTileIds={playableTileIds}
             selectedTileId={selectedTileId}
             dice={tableDice}
+            diceRollKey={diceRollKey}
+            diceRolling={diceRolling}
             showTableGuides={playMode !== "practice"}
             onTileClick={chooseTile}
             onDiceRoll={randomizeTableDice}
@@ -679,7 +694,13 @@ export default function App() {
                       })}
             </p>
           </div>
-          <button className="opening-dice" type="button" onClick={rollOpeningDice} disabled={practiceOpening.step === "ready"} aria-label={t("opening.dice")}>
+          <button
+            className={`opening-dice ${diceRolling ? "rolling" : ""}`}
+            type="button"
+            onClick={rollOpeningDice}
+            disabled={practiceOpening.step === "ready"}
+            aria-label={t("opening.dice")}
+          >
             {(practiceOpening.step === "gold" ? practiceOpening.dealerDice : practiceOpening.goldDice ?? practiceOpening.dealerDice)?.map((value, index) => (
               <span key={`${value}-${index}`}>{value}</span>
             )) ?? (

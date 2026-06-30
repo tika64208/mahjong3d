@@ -3013,9 +3013,9 @@ export function MahjongScene({
             {showTableGuides && <TableGuideLines />}
             <DealerToken dealer={dealer} dice={dice} diceRollKey={diceRollKey} diceRolling={diceRolling} onDiceRoll={onDiceRoll} />
             <SeatWindPlaques dealer={dealer} />
-            <ActiveSeatMarker seat={activeSeat} />
-            <ActionTrailCue actionCue={actionCue} latestLogId={latestLogId} />
-            <ActionCue actionCue={actionCue} latestLogId={latestLogId} />
+            {showTableGuides && <ActiveSeatMarker seat={activeSeat} />}
+            {showTableGuides && <ActionTrailCue actionCue={actionCue} latestLogId={latestLogId} />}
+            {showTableGuides && <ActionCue actionCue={actionCue} latestLogId={latestLogId} />}
             <GoldRevealCue goldTile={goldReveal ? undefined : goldTile} latestLog={latestLog} latestLogId={latestLogId} />
             <SettlementCue settlement={settlement} />
             <ResponseCue responseCue={settlement ? undefined : responseCue} />

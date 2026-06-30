@@ -3009,7 +3009,7 @@ export function MahjongScene({
             <RoomEnvironment />
             <TexturedTable />
             <TableHardwareDetails />
-            <FeltWearOverlay />
+            {showTableGuides && <FeltWearOverlay />}
             {showTableGuides && <TableGuideLines />}
             <DealerToken dealer={dealer} dice={dice} diceRollKey={diceRollKey} diceRolling={diceRolling} onDiceRoll={onDiceRoll} />
             <SeatWindPlaques dealer={dealer} />

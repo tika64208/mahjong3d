@@ -83,9 +83,9 @@ Response-window reference:
 
 ![Rob-kong response demo](docs/screenshots/rob-kong-response.png)
 
-Settlement reference:
+Three-gold hand reference:
 
-![Three-gold settlement demo](docs/screenshots/three-gold-settlement.png)
+![Three-gold hand demo](docs/screenshots/three-gold-settlement.png)
 
 Opening-special prototype reference:
 

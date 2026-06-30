@@ -22,9 +22,12 @@ import {
   createEastGoldSevenPairsDemoGame,
   createEastOpenKongDemoGame,
   createEastPengDemoGame,
+  createEastQiangJinDemoGame,
   createEastResponseDemoGame,
+  createEastRobKongDemoGame,
   createEastSevenPairsDemoGame,
   createEastSelfHuDemoGame,
+  createEastThreeGoldDemoGame,
   createEastTripleYouDemoGame,
   createEastTripleYouHuDemoGame,
   createEastYouJinDemoGame,
@@ -54,11 +57,14 @@ const demoScenarios = [
   { id: "east-response", label: "响应" },
   { id: "east-peng", label: "碰" },
   { id: "east-open-kong", label: "公杠" },
+  { id: "east-rob-kong", label: "抢杠" },
   { id: "east-self-hu", label: "自摸" },
   { id: "east-seven-pairs", label: "七对" },
   { id: "east-gold-seven-pairs", label: "金七" },
+  { id: "east-three-gold", label: "三金" },
   { id: "east-concealed-kong", label: "暗杠" },
   { id: "east-added-kong", label: "补杠" },
+  { id: "east-qiang-jin", label: "抢金" },
   { id: "east-you-jin", label: "游金" },
   { id: "east-double-you", label: "双游" },
   { id: "east-triple-you", label: "三游" },
@@ -119,6 +125,9 @@ function createDemoGame(scenario: DemoScenarioId) {
   if (scenario === "east-open-kong") {
     return createEastOpenKongDemoGame();
   }
+  if (scenario === "east-rob-kong") {
+    return createEastRobKongDemoGame();
+  }
   if (scenario === "east-self-hu") {
     return createEastSelfHuDemoGame();
   }
@@ -128,11 +137,17 @@ function createDemoGame(scenario: DemoScenarioId) {
   if (scenario === "east-gold-seven-pairs") {
     return createEastGoldSevenPairsDemoGame();
   }
+  if (scenario === "east-three-gold") {
+    return createEastThreeGoldDemoGame();
+  }
   if (scenario === "east-concealed-kong") {
     return createEastConcealedKongDemoGame();
   }
   if (scenario === "east-added-kong") {
     return createEastAddedKongDemoGame();
+  }
+  if (scenario === "east-qiang-jin") {
+    return createEastQiangJinDemoGame();
   }
   if (scenario === "east-you-jin") {
     return createEastYouJinDemoGame();

@@ -58,7 +58,7 @@ Practice mode starts from a realistic opening flow:
 - Clickable 3D hand tiles for human discard selection
 - Compact practice HUD and collapsible developer console
 - Robot hosting, hosted speed controls, single-step, pause/resume, and finish-round automation
-- Deterministic demo scenarios for response, Peng, Kong, Hu, You Jin, flower Kong, gold reroll, and wall draw
+- Deterministic demo scenarios for response, Peng, Kong, rob Kong, Hu, three-gold, Qiang Jin, You Jin, flower Kong, gold reroll, and wall draw
 - Rule tests for deck creation, deal flow, flower replacement, gold reveal, legal actions, robot choices, scoring, and settlement
 - Static GitLab Pages deployment pipeline
 
@@ -79,7 +79,7 @@ Main 3D table:
 
 ![3D Mahjong UI demo](docs/screenshots/ui-demo.png)
 
-Response-window reference:
+Rob-kong response-window reference:
 
 ![Rob-kong response demo](docs/screenshots/rob-kong-response.png)
 
@@ -87,7 +87,7 @@ Three-gold hand reference:
 
 ![Three-gold hand demo](docs/screenshots/three-gold-settlement.png)
 
-Opening-special prototype reference:
+Semi-self-draw special-response reference:
 
 ![Qiang Jin response demo](docs/screenshots/qiang-jin-response.png)
 
@@ -129,6 +129,9 @@ Useful local URLs:
 http://localhost:5173/?mode=play
 http://localhost:5173/?mode=play&lang=zh
 http://localhost:5173/?mode=play&skin=photo-reference
+http://localhost:5173/?scenario=east-rob-kong&skin=photo-reference
+http://localhost:5173/?scenario=east-three-gold&skin=photo-reference
+http://localhost:5173/?scenario=east-qiang-jin&skin=photo-reference
 http://localhost:5173/?scenario=east-self-hu
 http://localhost:5173/?scenario=east-you-jin
 http://localhost:5173/?scenario=gold-flower-reroll
@@ -194,11 +197,11 @@ SSH remote:
 git@git.ringcentral.com:rc-ai-learning/jed-wu-longyanmahjong3d.git
 ```
 
-Playable URL after the default-branch Pages job succeeds:
+Playable URL:
 
 [http://jed-wu-longyanmahjong3d-cef776.pages.git.ringcentral.com/?mode=play&skin=photo-reference](http://jed-wu-longyanmahjong3d-cef776.pages.git.ringcentral.com/?mode=play&skin=photo-reference)
 
-The RingCentral GitLab Pages HTTPS wildcard currently redirects this project to the project-specific Pages host above. The HTTP project host returns the published static game successfully.
+Use the project-specific Pages host above as the reviewer entry point. CI also exposes the Pages environment URL through `$CI_PAGES_URL`.
 
 If the pipeline is pending or stuck, confirm that a project, group, or instance GitLab Runner with the `jed-wu-longyanmahjong3d` tag is online, then rerun the default-branch pipeline.
 
@@ -229,9 +232,8 @@ TODO.md                           Remaining tasks and release notes
 
 ## Status
 
-The game is playable locally and configured for GitLab Pages. The remaining work is mostly refinement:
+The game is playable locally and from the GitLab Pages link above. The remaining work is mostly refinement:
 
 - More Longyan scoring variants and edge-case rules
 - Higher-fidelity 3D assets and animations
-- Final deployed-link verification after the GitLab Pages pipeline runs successfully
-- Final retrospective update after deployment is confirmed
+- Final retrospective polish after any last demo feedback

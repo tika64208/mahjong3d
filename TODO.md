@@ -54,8 +54,8 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - `.gitlab-ci.yml` contains test, build, and Pages deployment jobs.
 - `package.json` includes `npm run challenge:check` as the local challenge gate.
 - A project runner has been registered on the local machine with the `jed-wu-longyanmahjong3d` tag.
-- Confirm GitLab Pages or GitDocs deployment after the next tagged pipeline completes.
-- Update `RETROSPECTIVE.md` with the verified hosted-link outcome after deployment completes.
+- The project-specific GitLab Pages playable link is configured and has been verified to return the static game.
+- Keep the tagged runner online for future default-branch Pages refreshes.
 
 ## Rules Still Needed
 
@@ -159,5 +159,5 @@ Reference target: premium casino-style 3D table UI, similar to the reviewed blac
 - The opponent hidden-hand racks are tightened and pulled inward from the table edge for a more believable 3D table layout.
 - Settlement automatically reveals robot private hands and concealed Kongs for showdown review.
 - `npm run verify:static` checks relative asset paths, required screenshots, JavaScript bundle budgets, and the lazy 3D scene chunk.
-- README screenshots exist for the main table, rob-kong response, three-gold settlement, Qiang Jin response, and wall-draw settlement.
-- GitLab Pages appears to be behind GitLab OAuth on `*.pages.git.ringcentral.com`; final one-click playable verification still needs an active runner and a successful Pages pipeline.
+- README screenshots exist for the main table, rob-kong response, three-gold hand state, Qiang Jin response, and wall-draw settlement.
+- The project-specific GitLab Pages host returns the published static game; future one-click playable refreshes depend on keeping the tagged runner online.

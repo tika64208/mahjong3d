@@ -1,6 +1,6 @@
 # Retrospective
 
-This document captures the AI-native development workflow used for the Longyan Mahjong 3D challenge project. The game is playable locally, configured for GitLab Pages, and has a project runner registered; the hosted Pages link still needs a successful default-branch pipeline before it can be fully verified.
+This document captures the AI-native development workflow used for the Longyan Mahjong 3D challenge project. The game is playable locally and from GitLab Pages, and a tagged project runner is registered for default-branch test, build, and Pages deployment jobs.
 
 ## AI Tools Used
 
@@ -80,12 +80,12 @@ This excludes waiting time for GitLab Runner availability and any future optiona
 - Deterministic states are a strong collaboration pattern for AI tools because they make visual and rules bugs reproducible.
 - Robot hosting is a high-leverage pattern for turn-based game development.
 - Static deployment needs its own local verification because asset paths, chunk sizes, and missing docs assets are easy to miss.
-- The README should clearly separate "configured for one-click play" from "hosted link verified" when CI infrastructure is blocked.
+- The README should keep one-click play, local setup, CI status, and known limitations separate so reviewers can quickly tell what is playable now versus what remains future work.
 
 ## Current Remaining Gaps
 
-- Keep the registered GitLab Runner online and verify the next default-branch Pages pipeline.
-- Verify the GitLab Pages link after the `pages` job succeeds.
+- Keep the registered GitLab Runner online for future default-branch Pages refreshes.
+- Re-check the GitLab Pages link after deployment or CI configuration changes.
 - Complete advanced Longyan scoring variants and additional local-rule edge cases.
 - Replace generated/demo visual assets with higher-fidelity authored assets if time allows.
-- Record the optional 3-5 minute demo video after the hosted link is verified.
+- Record the optional 3-5 minute demo video after final demo feedback.

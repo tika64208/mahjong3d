@@ -184,8 +184,13 @@ function createPracticeOpening(seed = newPracticeSeed()): PracticeOpening {
   return { step: "ready", seed, source: "initial" };
 }
 
-function rollDicePair(): DicePair {
-  return [(Math.floor(Math.random() * 6) + 1) as DicePair[0], (Math.floor(Math.random() * 6) + 1) as DicePair[1]];
+function rollDicePair(previous?: DicePair): DicePair {
+  let dice: DicePair = [1, 1];
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    dice = [(Math.floor(Math.random() * 6) + 1) as DicePair[0], (Math.floor(Math.random() * 6) + 1) as DicePair[1]];
+    if (!previous || dice[0] !== previous[0] || dice[1] !== previous[1]) break;
+  }
+  return dice;
 }
 
 function diceTotal(dice?: DicePair) {
@@ -301,6 +306,7 @@ export default function App() {
   const [hostedSpeed, setHostedSpeed] = useState<HostedSpeedLabel>("中");
   const [selectedSkinId, setSelectedSkinId] = useState<MahjongSkinId>(() => skinFromUrl());
   const [language, setLanguage] = useState<Language>(() => languageFromUrl());
+  const [tableDice, setTableDice] = useState<DicePair>(() => rollDicePair());
 
   const view = useMemo(() => toGameView(gameState), [gameState]);
   const localizedView = useMemo(() => localizeGameView(view, language), [language, view]);
@@ -463,13 +469,19 @@ export default function App() {
     setSelectedTileId(undefined);
   }
 
+  function randomizeTableDice() {
+    const dice = rollDicePair(tableDice);
+    setTableDice(dice);
+    return dice;
+  }
+
   function openPracticeTiles() {
     setPracticeOpening((opening) => ({ ...opening, step: "dealer", dealer: undefined, dealerDice: undefined, goldDice: undefined }));
     setRunning(false);
   }
 
   function rollPracticeDealer() {
-    const dealerDice = rollDicePair();
+    const dealerDice = randomizeTableDice();
     const dealer = dealerFromDice(dealerDice);
     setPracticeOpening((opening) => ({ ...opening, step: "gold", source: "initial", dealer, dealerDice, goldDice: undefined }));
     setGameState(createReadyGame(initialHosted, { seed: practiceOpening.seed, dealer }));
@@ -478,7 +490,7 @@ export default function App() {
   }
 
   function rollPracticeGold() {
-    const goldDice = rollDicePair();
+    const goldDice = randomizeTableDice();
     const dealer = practiceOpening.dealer ?? gameState.dealer;
     const dealtState = advanceOpeningToGoldReveal(
       createGame(hostedMapFromGameState(gameState), {
@@ -493,6 +505,18 @@ export default function App() {
     setGameState(advanceSystemUntilDecision(reduceGame(dealtState, { type: "revealGold" })));
     setRunning(true);
     setSelectedTileId(undefined);
+  }
+
+  function rollOpeningDice() {
+    if (practiceOpening.step === "dealer") {
+      rollPracticeDealer();
+      return;
+    }
+    if (practiceOpening.step === "gold") {
+      rollPracticeGold();
+      return;
+    }
+    randomizeTableDice();
   }
 
   function startPracticeNextRound() {
@@ -581,7 +605,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-table-dice={tableDice.join("-")}>
       <div className="scene-layer">
         <Suspense fallback={<div className="scene-loading">{t("app.loadingScene")}</div>}>
           <MahjongScene
@@ -602,8 +626,10 @@ export default function App() {
             latestLogId={gameState.logs[0]?.id}
             playableTileIds={playableTileIds}
             selectedTileId={selectedTileId}
+            dice={tableDice}
             showTableGuides={playMode !== "practice"}
             onTileClick={chooseTile}
+            onDiceRoll={randomizeTableDice}
             onClearTileSelection={() => setSelectedTileId(undefined)}
           />
         </Suspense>
@@ -653,7 +679,7 @@ export default function App() {
                       })}
             </p>
           </div>
-          <div className="opening-dice" aria-label={t("opening.dice")}>
+          <button className="opening-dice" type="button" onClick={rollOpeningDice} disabled={practiceOpening.step === "ready"} aria-label={t("opening.dice")}>
             {(practiceOpening.step === "gold" ? practiceOpening.dealerDice : practiceOpening.goldDice ?? practiceOpening.dealerDice)?.map((value, index) => (
               <span key={`${value}-${index}`}>{value}</span>
             )) ?? (
@@ -662,7 +688,7 @@ export default function App() {
                 <span>?</span>
               </>
             )}
-          </div>
+          </button>
           <div className="opening-actions">
             {practiceOpening.step === "ready" && (
               <button className="opening-button primary" onClick={openPracticeTiles}>

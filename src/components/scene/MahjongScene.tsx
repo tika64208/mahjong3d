@@ -36,6 +36,7 @@ function lineStartFromCenter(center: Vec3, step: Vec3, tileCount: number): Vec3 
 }
 
 type OpponentSeat = Exclude<Seat, "east">;
+type DicePair = [number, number];
 
 const OPPONENT_HAND_SCALE = 0.72;
 const OPPONENT_HAND_STEP = 0.28;
@@ -1587,6 +1588,23 @@ function dicePipOffsets(value: number) {
   return patterns[value] ?? patterns[1];
 }
 
+function normalizeDiceValue(value: number) {
+  return Math.min(6, Math.max(1, Math.round(value)));
+}
+
+function sideDiceValue(topValue: number, offset: number) {
+  const opposite: Record<number, number> = {
+    1: 6,
+    2: 5,
+    3: 4,
+    4: 3,
+    5: 2,
+    6: 1,
+  };
+  const candidates = [1, 2, 3, 4, 5, 6].filter((value) => value !== topValue && value !== opposite[topValue]);
+  return candidates[offset % candidates.length] ?? 1;
+}
+
 function DicePipFace({ value, face }: { value: number; face: "top" | "front" | "right" }) {
   const half = TABLE_DICE_SIZE / 2 + 0.002;
   const radius = TABLE_DICE_SIZE * 0.052;
@@ -1603,6 +1621,44 @@ function DicePipFace({ value, face }: { value: number; face: "top" | "front" | "
         );
       })}
     </>
+  );
+}
+
+function DiceRollHitArea({ onDiceRoll }: { onDiceRoll?: () => void }) {
+  const [hovered, setHovered] = useState(false);
+
+  useEffect(() => {
+    if (!onDiceRoll || !hovered) return;
+    const previousCursor = document.body.style.cursor;
+    document.body.style.cursor = "pointer";
+    return () => {
+      document.body.style.cursor = previousCursor;
+    };
+  }, [hovered, onDiceRoll]);
+
+  if (!onDiceRoll) return null;
+
+  return (
+    <group position={[0, 0.18, 0]}>
+      <mesh
+        onClick={(event) => {
+          event.stopPropagation();
+          onDiceRoll();
+        }}
+        onPointerEnter={(event) => {
+          event.stopPropagation();
+          setHovered(true);
+        }}
+        onPointerLeave={() => setHovered(false)}
+      >
+        <cylinderGeometry args={[0.41, 0.41, 0.18, 72]} />
+        <meshBasicMaterial color="#f6dc76" transparent opacity={hovered ? 0.09 : 0.02} depthWrite={false} />
+      </mesh>
+      <mesh position={[0, 0.092, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.34, 0.39, 72]} />
+        <meshBasicMaterial color="#f6dc76" transparent opacity={hovered ? 0.46 : 0.16} depthWrite={false} side={DoubleSide} />
+      </mesh>
+    </group>
   );
 }
 
@@ -1688,9 +1744,11 @@ function DiceWellDetails() {
   );
 }
 
-function DealerToken({ dealer }: { dealer: Seat }) {
+function DealerToken({ dealer, dice, onDiceRoll }: { dealer: Seat; dice: DicePair; onDiceRoll?: () => void }) {
   const ref = useRef<Group>(null);
   const skin = useSceneSkin();
+  const firstDieTop = normalizeDiceValue(dice[0]);
+  const secondDieTop = normalizeDiceValue(dice[1]);
   useFrame((_, delta) => {
     if (ref.current) ref.current.rotation.y += delta * 0.18;
   });
@@ -1717,9 +1775,22 @@ function DealerToken({ dealer }: { dealer: Seat }) {
       </mesh>
       <DiceWellDetails />
       <group ref={ref} position={[0, 0.083, 0]}>
-        <TableDie position={[-0.072, 0.04, 0.03]} rotation={[0.08, 0.32, -0.05]} topValue={5} frontValue={2} rightValue={6} />
-        <TableDie position={[0.078, 0.04, -0.026]} rotation={[-0.04, 0.88, 0.06]} topValue={3} frontValue={4} rightValue={1} />
+        <TableDie
+          position={[-0.072, 0.04, 0.03]}
+          rotation={[0.08, 0.32, -0.05]}
+          topValue={firstDieTop}
+          frontValue={sideDiceValue(firstDieTop, 0)}
+          rightValue={sideDiceValue(firstDieTop, 1)}
+        />
+        <TableDie
+          position={[0.078, 0.04, -0.026]}
+          rotation={[-0.04, 0.88, 0.06]}
+          topValue={secondDieTop}
+          frontValue={sideDiceValue(secondDieTop, 2)}
+          rightValue={sideDiceValue(secondDieTop, 3)}
+        />
       </group>
+      <DiceRollHitArea onDiceRoll={onDiceRoll} />
       <CenterButton position={CENTER_SEAT_LIGHTS.south.position} color="#e94d4d" active={dealer === "south"} />
       <CenterButton position={CENTER_SEAT_LIGHTS.north.position} color="#e94d4d" active={dealer === "north"} />
       <CenterButton position={CENTER_SEAT_LIGHTS.east.position} color="#f5f1d8" active={dealer === "east"} />
@@ -2798,8 +2869,10 @@ export function MahjongScene({
   latestLogId,
   playableTileIds = [],
   selectedTileId,
+  dice = [5, 3],
   showTableGuides = true,
   onTileClick,
+  onDiceRoll,
   onClearTileSelection,
 }: {
   skinId?: MahjongSkinId;
@@ -2819,8 +2892,10 @@ export function MahjongScene({
   latestLogId?: number;
   playableTileIds?: string[];
   selectedTileId?: string;
+  dice?: DicePair;
   showTableGuides?: boolean;
   onTileClick?: (tileId: string) => void;
+  onDiceRoll?: () => void;
   onClearTileSelection?: () => void;
 }) {
   const sceneSkin = getMahjongSkin(skinId);
@@ -2876,7 +2951,7 @@ export function MahjongScene({
             <TableHardwareDetails />
             <FeltWearOverlay />
             {showTableGuides && <TableGuideLines />}
-            <DealerToken dealer={dealer} />
+            <DealerToken dealer={dealer} dice={dice} onDiceRoll={onDiceRoll} />
             <SeatWindPlaques dealer={dealer} />
             <ActiveSeatMarker seat={activeSeat} />
             <ActionTrailCue actionCue={actionCue} latestLogId={latestLogId} />

@@ -6,9 +6,9 @@ The project is a playable prototype: it uses a real WebGL 3D engine, a TypeScrip
 
 ## Play Online
 
-[Play Longyan Mahjong 3D on GitLab Pages](https://rc-ai-learning.pages.git.ringcentral.com/jed-wu-longyanmahjong3d/?mode=play&skin=photo-reference)
+[Play Longyan Mahjong 3D on GitLab Pages](http://jed-wu-longyanmahjong3d-cef776.pages.git.ringcentral.com/?mode=play&skin=photo-reference)
 
-The link opens practice mode directly with the photo-reference tile skin. If GitLab shows a 404 or an OAuth prompt, wait for the default-branch `pages` pipeline to finish and open the link from a logged-in RingCentral GitLab session.
+The link opens practice mode directly with the photo-reference tile skin. If GitLab shows a 404, wait for the default-branch `pages` pipeline to finish and retry.
 
 ## Project Overview
 
@@ -196,7 +196,9 @@ git@git.ringcentral.com:rc-ai-learning/jed-wu-longyanmahjong3d.git
 
 Playable URL after the default-branch Pages job succeeds:
 
-[https://rc-ai-learning.pages.git.ringcentral.com/jed-wu-longyanmahjong3d/?mode=play&skin=photo-reference](https://rc-ai-learning.pages.git.ringcentral.com/jed-wu-longyanmahjong3d/?mode=play&skin=photo-reference)
+[http://jed-wu-longyanmahjong3d-cef776.pages.git.ringcentral.com/?mode=play&skin=photo-reference](http://jed-wu-longyanmahjong3d-cef776.pages.git.ringcentral.com/?mode=play&skin=photo-reference)
+
+The RingCentral GitLab Pages HTTPS wildcard currently redirects this project to the project-specific Pages host above. The HTTP project host returns the published static game successfully.
 
 If the pipeline is pending or stuck, confirm that a project, group, or instance GitLab Runner with the `jed-wu-longyanmahjong3d` tag is online, then rerun the default-branch pipeline.
 

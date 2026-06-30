@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "AI-Native Development Challenge project: a playable 3D Longyan Mahjong browser game.",
-  "homepage": "https://rc-ai-learning.pages.git.ringcentral.com/jed-wu-longyanmahjong3d/?mode=play&skin=photo-reference",
+  "homepage": "http://jed-wu-longyanmahjong3d-cef776.pages.git.ringcentral.com/?mode=play&skin=photo-reference",
   "repository": {
     "type": "git",
     "url": "git@git.ringcentral.com:rc-ai-learning/jed-wu-longyanmahjong3d.git"

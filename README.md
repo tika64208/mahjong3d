@@ -75,9 +75,9 @@ Supporting project files include source code, generated visual assets, screensho
 
 ## Screenshots
 
-Main 3D table:
+Playable 3D table cover:
 
-![3D Mahjong UI demo](docs/screenshots/ui-demo.png)
+![Playable 3D Mahjong table cover](docs/screenshots/ui-demo.png)
 
 Rob-kong response-window reference:
 

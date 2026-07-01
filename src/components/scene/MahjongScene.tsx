@@ -1025,6 +1025,7 @@ function GroupedTileLine({
   faceUp,
   scale,
   dimmed,
+  showTray = true,
 }: {
   groups: TileGroup[];
   start: Vec3;
@@ -1033,6 +1034,7 @@ function GroupedTileLine({
   faceUp: boolean;
   scale?: number;
   dimmed?: boolean;
+  showTray?: boolean;
 }) {
   const direction = normalizedLineStep(step);
   let tileOffset = 0;
@@ -1044,7 +1046,7 @@ function GroupedTileLine({
         tileOffset += group.tiles.length;
         return (
           <group key={group.key}>
-            <MeldGroupTray start={groupStart} step={step} tileCount={group.tiles.length} scale={scale} />
+            {showTray && <MeldGroupTray start={groupStart} step={step} tileCount={group.tiles.length} scale={scale} />}
             <TileLine tiles={group.tiles} start={groupStart} step={step} rotationY={rotationY} faceUp={faceUp} scale={scale} dimmed={dimmed} />
           </group>
         );
@@ -2331,10 +2333,11 @@ function WallGoldRevealTile({ goldReveal }: { goldReveal?: GameView["goldReveal"
   );
 }
 
-function TexturedTable() {
+function TexturedTable({ showTableGuides = true }: { showTableGuides?: boolean }) {
   const pbr = usePbrAssets();
   const { table } = useModelAssets();
   const skin = useSceneSkin();
+  const showFeltTexture = showTableGuides;
   const materials = useMemo(
     () => ({
       wood: new MeshStandardMaterial({
@@ -2347,13 +2350,13 @@ function TexturedTable() {
         normalScale: TABLE_WOOD_NORMAL_SCALE,
       }),
       felt: new MeshStandardMaterial({
-        map: pbr.felt.map,
-        normalMap: pbr.felt.normalMap,
-        roughnessMap: pbr.felt.roughnessMap,
+        map: showFeltTexture ? pbr.felt.map : null,
+        normalMap: showFeltTexture ? pbr.felt.normalMap : null,
+        roughnessMap: showFeltTexture ? pbr.felt.roughnessMap : null,
         color: skin.colors.tableFelt,
         roughness: 0.94,
         metalness: 0.01,
-        normalScale: FELT_NORMAL_SCALE,
+        normalScale: showFeltTexture ? FELT_NORMAL_SCALE : undefined,
       }),
       gold: new MeshStandardMaterial({
         map: pbr.gold.map,
@@ -2382,6 +2385,7 @@ function TexturedTable() {
       pbr.wood.map,
       pbr.wood.normalMap,
       pbr.wood.roughnessMap,
+      showFeltTexture,
       skin.colors.centerOuter,
       skin.colors.tableFelt,
       skin.colors.tableFrame,
@@ -2773,10 +2777,10 @@ function RailMoldedGrooves() {
   );
 }
 
-function TableHardwareDetails() {
+function TableHardwareDetails({ showTableGuides = true }: { showTableGuides?: boolean }) {
   return (
     <group>
-      <RailMoldedGrooves />
+      {showTableGuides && <RailMoldedGrooves />}
       <RealTableOuterRimDetails />
       <InnerRailCushions />
       <TableSidePanel position={[0, 0.336, 3.77]} rotationY={0} />
@@ -2885,7 +2889,15 @@ function PlayerAreas({
         />
       )}
       <TileLine tiles={player.flowers} start={config.flowerStart} step={config.flowerStep} rotationY={config.flowerRotation} faceUp scale={0.82} />
-      <GroupedTileLine groups={exposedGroups} start={config.meldStart} step={config.meldStep} rotationY={config.meldRotation} faceUp scale={0.84} />
+      <GroupedTileLine
+        groups={exposedGroups}
+        start={config.meldStart}
+        step={config.meldStep}
+        rotationY={config.meldRotation}
+        faceUp
+        scale={0.84}
+        showTray={showTableGuides}
+      />
       <GroupedTileLine
         groups={concealedKongGroups}
         start={config.concealedStart}
@@ -2893,6 +2905,7 @@ function PlayerAreas({
         rotationY={config.meldRotation}
         faceUp={concealedVisible}
         scale={0.84}
+        showTray={showTableGuides}
       />
       {showTableGuides && <DiscardZoneMat origin={config.discardOrigin} colStep={config.discardColStep} rowStep={config.discardRowStep} />}
       <TileGrid
@@ -3007,8 +3020,8 @@ export function MahjongScene({
         <ScenePbrProvider skinId={skinId}>
           <SceneModelProvider>
             <RoomEnvironment />
-            <TexturedTable />
-            <TableHardwareDetails />
+            <TexturedTable showTableGuides={showTableGuides} />
+            <TableHardwareDetails showTableGuides={showTableGuides} />
             {showTableGuides && <FeltWearOverlay />}
             {showTableGuides && <TableGuideLines />}
             <DealerToken dealer={dealer} dice={dice} diceRollKey={diceRollKey} diceRolling={diceRolling} onDiceRoll={onDiceRoll} />

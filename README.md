@@ -2,13 +2,17 @@
 
 A browser-based 3D Longyan Mahjong game built for the AI-Native Development Challenge.
 
-The project is a playable prototype: it uses a real WebGL 3D engine, a TypeScript rules engine, robot-hosted opponents, photo-style Mahjong tile textures, and a static deployment target so reviewers can play from GitLab without cloning the repository.
+The project is a playable prototype: it uses a real WebGL 3D engine, a TypeScript rules engine, robot-hosted opponents, photo-style Mahjong tile textures, and a static deployment target so reviewers can play online without cloning the repository.
 
 ## Play Online
 
-[Play Longyan Mahjong 3D on GitLab Pages](http://jed-wu-longyanmahjong3d-cef776.pages.git.ringcentral.com/?mode=play&skin=photo-reference)
+[Play Longyan Mahjong 3D on GitHub Pages](https://tika64208.github.io/mahjong3d/?mode=play&skin=photo-reference)
 
-The link opens practice mode directly with the photo-reference tile skin. If GitLab shows a 404, wait for the default-branch `pages` pipeline to finish and retry.
+The link opens practice mode directly with the photo-reference tile skin. If GitHub Pages shows a 404, wait for the `Deploy GitHub Pages` workflow on the default branch to finish and retry.
+
+Alternate GitLab Pages host:
+
+[http://jed-wu-longyanmahjong3d-cef776.pages.git.ringcentral.com/?mode=play&skin=photo-reference](http://jed-wu-longyanmahjong3d-cef776.pages.git.ringcentral.com/?mode=play&skin=photo-reference)
 
 ## Project Overview
 
@@ -60,7 +64,7 @@ Practice mode starts from a realistic opening flow:
 - Robot hosting, hosted speed controls, single-step, pause/resume, and finish-round automation
 - Deterministic demo scenarios for response, Peng, Kong, rob Kong, Hu, three-gold, Qiang Jin, You Jin, flower Kong, gold reroll, and wall draw
 - Rule tests for deck creation, deal flow, flower replacement, gold reveal, legal actions, robot choices, scoring, and settlement
-- Static GitLab Pages deployment pipeline
+- Static GitHub Pages and GitLab Pages deployment pipelines
 
 ## Challenge Deliverables
 
@@ -103,6 +107,7 @@ Wall-draw settlement reference:
 - Three.js
 - `@react-three/fiber`
 - Vitest
+- GitHub Pages
 - GitLab Pages
 
 ## Setup
@@ -162,12 +167,54 @@ npm run assets:glb
 
 - `dist/index.html` exists
 - local asset references are present
-- production asset paths are relative for GitLab Pages project subpaths
+- production asset paths are relative for GitHub Pages and GitLab Pages project subpaths
 - JavaScript chunks stay within the current static-deploy bundle budgets
 - the 3D scene remains lazy-loaded
 - README screenshot files exist
 
 ## Deployment
+
+The Vite config uses relative asset paths:
+
+```ts
+base: "./"
+```
+
+That allows the game to run from a project subpath on GitHub Pages or GitLab Pages instead of requiring a domain root.
+
+### GitHub Pages
+
+GitHub Pages deployment is configured in `.github/workflows/pages.yml`.
+
+On every push to `main`, GitHub Actions:
+
+1. installs dependencies with `npm ci`
+2. runs `npm run deploy:check`
+3. publishes `dist/` to the `gh-pages` branch
+
+Repository:
+
+[https://github.com/tika64208/mahjong3d](https://github.com/tika64208/mahjong3d)
+
+HTTPS remote:
+
+```text
+https://github.com/tika64208/mahjong3d.git
+```
+
+Playable URL:
+
+[https://tika64208.github.io/mahjong3d/?mode=play&skin=photo-reference](https://tika64208.github.io/mahjong3d/?mode=play&skin=photo-reference)
+
+To refresh GitHub Pages manually:
+
+```bash
+git push github main
+```
+
+You can also trigger **Deploy GitHub Pages** from the repository Actions tab.
+
+### GitLab Pages
 
 GitLab Pages deployment is configured in `.gitlab-ci.yml`.
 
@@ -178,14 +225,6 @@ Pipeline stages:
 3. `pages`: rebuilds/verifies, moves `dist/` to GitLab's required `public/` artifact directory, and exposes the `gitlab-pages` environment using `$CI_PAGES_URL`
 
 CI jobs use the project runner tag `jed-wu-longyanmahjong3d`. A runner with that tag must be online for the pipeline to leave the pending state.
-
-The Vite config uses relative asset paths:
-
-```ts
-base: "./"
-```
-
-That allows the game to run from a GitLab Pages project subpath instead of requiring a domain root.
 
 Repository:
 
@@ -200,8 +239,6 @@ git@git.ringcentral.com:rc-ai-learning/jed-wu-longyanmahjong3d.git
 Playable URL:
 
 [http://jed-wu-longyanmahjong3d-cef776.pages.git.ringcentral.com/?mode=play&skin=photo-reference](http://jed-wu-longyanmahjong3d-cef776.pages.git.ringcentral.com/?mode=play&skin=photo-reference)
-
-Use the project-specific Pages host above as the reviewer entry point. CI also exposes the Pages environment URL through `$CI_PAGES_URL`.
 
 If the pipeline is pending or stuck, confirm that a project, group, or instance GitLab Runner with the `jed-wu-longyanmahjong3d` tag is online, then rerun the default-branch pipeline.
 
@@ -232,7 +269,7 @@ TODO.md                           Remaining tasks and release notes
 
 ## Status
 
-The game is playable locally and from the GitLab Pages link above. The remaining work is mostly refinement:
+The game is playable locally and from the GitHub Pages link above. The remaining work is mostly refinement:
 
 - More Longyan scoring variants and edge-case rules
 - Higher-fidelity 3D assets and animations

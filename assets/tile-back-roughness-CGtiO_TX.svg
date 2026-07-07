@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="rough" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c2c2c2"/>
+      <stop offset="0.45" stop-color="#9d9d9d"/>
+      <stop offset="1" stop-color="#7f7f7f"/>
+    </linearGradient>
+    <pattern id="scuffs" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M4 10 H30 M12 24 H35" stroke="#d7d7d7" stroke-width="1.4" opacity="0.28"/>
+      <path d="M0 34 L34 0" stroke="#737373" stroke-width="1.1" opacity="0.22"/>
+    </pattern>
+  </defs>
+  <rect width="512" height="512" fill="url(#rough)"/>
+  <rect width="512" height="512" fill="url(#scuffs)" opacity="0.72"/>
+  <path d="M-28 150 C112 72 282 76 540 130 L540 206 C302 144 116 144 -28 220 Z" fill="#707070" opacity="0.22"/>
+  <path d="M-10 405 C116 470 334 476 528 374 L528 512 L-10 512 Z" fill="#d0d0d0" opacity="0.2"/>
+  <rect x="28" y="28" width="456" height="456" rx="42" fill="none" stroke="#dfdfdf" stroke-width="10" opacity="0.44"/>
+  <rect x="46" y="46" width="420" height="420" rx="34" fill="none" stroke="#777777" stroke-width="8" opacity="0.38"/>
+  <rect x="72" y="72" width="368" height="368" rx="30" fill="none" stroke="#c7c7c7" stroke-width="4" opacity="0.3"/>
+  <g fill="none" stroke-linecap="round" opacity="0.24">
+    <ellipse cx="256" cy="256" rx="74" ry="52" stroke="#dddddd" stroke-width="5"/>
+    <ellipse cx="256" cy="256" rx="120" ry="86" stroke="#777777" stroke-width="4"/>
+    <path d="M86 112 C190 82 322 86 426 118" stroke="#ededed" stroke-width="4"/>
+    <path d="M92 416 C204 456 330 448 420 390" stroke="#6e6e6e" stroke-width="5"/>
+  </g>
+</svg>

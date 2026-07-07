@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="720" viewBox="0 0 512 720">
+  <defs>
+    <linearGradient id="tileBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2fa083"/>
+      <stop offset="55%" stop-color="#0f6e58"/>
+      <stop offset="100%" stop-color="#084434"/>
+    </linearGradient>
+    <filter id="backNoise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="3" seed="22"/>
+      <feColorMatrix type="matrix" values="0.15 0 0 0 0 0 0.25 0 0 0.06 0 0 0.18 0 0.05 0 0 0 0.38 0"/>
+      <feBlend mode="overlay" in2="SourceGraphic"/>
+    </filter>
+  </defs>
+  <rect x="18" y="18" width="476" height="684" rx="34" fill="url(#tileBack)" filter="url(#backNoise)"/>
+  <rect x="70" y="86" width="372" height="548" rx="30" fill="none" stroke="#d7c68a" stroke-width="14" opacity="0.7"/>
+  <rect x="94" y="116" width="324" height="488" rx="24" fill="none" stroke="#f5e8b0" stroke-width="4" opacity="0.38"/>
+  <g fill="none" stroke="#e5d28f" stroke-width="5" opacity="0.45">
+    <ellipse cx="256" cy="360" rx="54" ry="78"/>
+    <ellipse cx="256" cy="360" rx="94" ry="132"/>
+    <ellipse cx="256" cy="360" rx="132" ry="184"/>
+  </g>
+  <path d="M158 186 C240 130 310 140 370 210" fill="none" stroke="#f3dda2" stroke-width="7" opacity="0.2"/>
+  <path d="M150 528 C235 592 320 574 378 500" fill="none" stroke="#01281f" stroke-width="8" opacity="0.2"/>
+</svg>
